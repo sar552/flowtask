@@ -9,7 +9,8 @@
   --hover: #eff0f3;
   --text: #18181b;
   --text-2: #71717a;
-  --text-3: #a1a1aa;
+  /* metadata: as dark as needed for 4.5:1 on every light surface; set apart by size, not paleness */
+  --text-3: #6e6e78;
   --border: #e4e4e7;
   --border-strong: #d4d4d8;
   --accent: #5b5bd6;
@@ -19,6 +20,9 @@
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+  /* the palette's amber and green are 3.2:1 on white: words in those colours use these */
+  --warning-text: #b45309;
+  --success-text: #15803d;
   --info: #2563eb;
   --review: #7c3aed;
   --overlay: rgb(24 24 27 / 0.32);
@@ -37,7 +41,7 @@
   --hover: #24242a;
   --text: #f4f4f5;
   --text-2: #a1a1aa;
-  --text-3: #71717a;
+  --text-3: #8a8a93;
   --border: #2b2b30;
   --border-strong: #3a3a41;
   --accent: #818cf8;
@@ -47,6 +51,8 @@
   --success: #22c55e;
   --warning: #f59e0b;
   --danger: #f87171;
+  --warning-text: #f59e0b;
+  --success-text: #22c55e;
   --info: #60a5fa;
   --review: #a78bfa;
   --overlay: rgb(0 0 0 / 0.55);
@@ -69,8 +75,8 @@
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
+  --color-success: var(--success-text);
+  --color-warning: var(--warning-text);
   --color-danger: var(--danger);
   --color-info: var(--info);
   --color-review: var(--review);
@@ -108,10 +114,47 @@ body {
 ::selection {
   background: var(--accent-soft);
 }
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  border-radius: 4px;
+/* in the base layer so a component's outline-none (a text field whose caret shows focus) can override it */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: 4px;
+  }
+  /* Touch screens: a finger needs about 44 px. Small controls keep their look and get an
+     invisible hit area around them; menu rows simply grow. Kept in the base layer so that
+     utilities such as `absolute` still win over `position: relative`. */
+  @media (pointer: coarse) {
+    :where(button, a[href], [role='button'], summary) {
+      position: relative;
+    }
+    :where(button, a[href], [role='button'], summary)::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+    :where([role='option'], [role='menuitem'], [role='tab']) {
+      min-height: 44px;
+    }
+    /* Rows that already grew, and links inside running text (a tall hit area there would
+       catch taps meant for the lines above and below). */
+    :where([role='option'], [role='menuitem'], [role='tab'], .rich a)::after {
+      content: none;
+    }
+  }
+}
+/* Touch screens: fields at 16 px, or iOS Safari zooms the page whenever one takes focus.
+   Outside the layers on purpose, so it wins over the text-13 / text-14 utilities. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], [type='file']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 button {
   cursor: pointer;
@@ -195,4 +238,35 @@ button:disabled {
   to {
     background-position: -200% 0;
   }
+}
+
+/* report chart series (validated: light #5b5bd6/#f47230 on #fff, dark #818cf8/#e76624 on #111113) */
+:root { --series-1: #5b5bd6; --series-2: #f47230; }
+:root[data-theme='dark'] { --series-1: #818cf8; --series-2: #e76624; }
+/* task panel (TaskDetail): the fields read top to bottom in named groups, one label column */
+.prop-heading {
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.prop-list {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 9.5rem) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 2px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.prop-list > dt {
+  padding-block: 5px;
+  line-height: 1.25;
+  color: var(--text-2);
+}
+.prop-list > dd {
+  min-width: 0;
 }

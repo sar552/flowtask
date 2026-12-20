@@ -2,15 +2,18 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  Bell, BarChart3, Bookmark, Calendar, CalendarClock, CalendarDays, ChevronsLeft, ChevronsRight, CircleAlert,
-  Inbox, Layers, ListChecks, Lock, Monitor, Moon, Plus, Settings, Star, Sun, SunMedium, Activity, FileText, Timer, X,
+  ArrowLeft, Bell, BarChart3, Bookmark, Calendar, CalendarClock, CalendarDays, ChevronsLeft, ChevronsRight, CircleAlert,
+  Inbox, Layers, ListChecks, Lock, LogOut, Monitor, Moon, Plus, Settings, Star, Sun, SunMedium, Activity, FileText, Timer, X,
 } from '@lucide/vue'
+import { logout } from '@/lib/api'
 import Avatar from '@/components/ui/Avatar.vue'
 import Popover from '@/components/ui/Popover.vue'
 import MenuList from '@/components/ui/MenuList.vue'
 import Kbd from '@/components/ui/Kbd.vue'
 import ProjectDialog from './ProjectDialog.vue'
+import ProjectIcon from './ProjectIcon.vue'
 import { __ } from '@/lib/i18n'
+import { parseListQuery } from '@/lib/useListState'
 import { useSession } from '@/stores/session'
 import { useProjects } from '@/stores/projects'
 import { useCounts } from '@/stores/counts'
@@ -27,6 +30,7 @@ const views = useViews()
 const notifications = useNotifications()
 const ui = useUI()
 const projectDialog = ref(false)
+const LOGO = '/assets/flowtask/images/logo.svg'
 const collapsed = computed(() => !props.mobile && !!session.prefs.sidebar_collapsed)
 
 interface Item { to: string; label: string; icon: any; count?: number; alert?: boolean }
@@ -73,12 +77,41 @@ function create() {
   close()
   ui.openCreate()
 }
-function viewActive(v: ReturnType<typeof views.link>) {
-  return route.path === v.path && JSON.stringify({ ...route.query, task: undefined }) === JSON.stringify({ ...v.query, task: undefined })
+/** Same filters whatever order the URL lists them in; an open task (?task=) does not count. */
+function sameQuery(a: Record<string, unknown>, b: Record<string, unknown>) {
+  const norm = (q: Record<string, unknown>) => JSON.stringify(Object.keys(q).filter((k) => k !== 'task' && q[k] !== undefined && q[k] !== '').sort().map((k) => [k, String(q[k])]))
+  return norm(a) === norm(b)
 }
-function onViewMenu(v: (typeof views.list)[number], action: string) {
-  if (action === 'favorite') views.toggleFavorite(v)
-  else if (action === 'delete') views.remove(v.name).catch(ui.error)
+function viewActive(v: ReturnType<typeof views.link>) {
+  return route.path === v.path && sameQuery(route.query, v.query)
+}
+function viewOptions(v: (typeof views.list)[number]) {
+  const group = v.is_favorite ? favoriteViews.value : otherViews.value
+  const i = group.indexOf(v)
+  const link = views.link(v)
+  return [
+    { value: 'favorite', label: v.is_favorite ? __('Remove from favorites') : __('Add to favorites') },
+    { value: 'rename', label: __('Rename') },
+    // on the view's own page with other filters set: keep them in the view
+    ...(route.path === link.path && !viewActive(link) ? [{ value: 'update', label: __('Update with current filters') }] : []),
+    ...(i > 0 ? [{ value: 'up', label: __('Move up') }] : []),
+    ...(i < group.length - 1 ? [{ value: 'down', label: __('Move down') }] : []),
+    { value: 'delete', label: __('Delete view'), danger: true },
+  ]
+}
+async function onViewMenu(v: (typeof views.list)[number], action: string) {
+  // the store shows a message and puts things back if the server refuses
+  if (action === 'favorite') views.toggleFavorite(v).catch(() => undefined)
+  else if (action === 'delete') views.remove(v.name).catch(() => undefined)
+  else if (action === 'up' || action === 'down') views.move(v, action === 'up' ? -1 : 1).catch(() => undefined)
+  else if (action === 'update') {
+    const s = parseListQuery(route.query)
+    views.updateQuery(v, { route: route.path, search: s.search, sort: s.sort, group: s.group, filters: s.filters }, s.layout).catch(() => undefined)
+  }
+  else if (action === 'rename') {
+    const title = await ui.ask({ title: __('Rename view'), placeholder: v.title, needText: true, confirmLabel: __('Rename') })
+    if (title && title !== v.title) views.rename(v, title).catch(() => undefined)
+  }
 }
 </script>
 
@@ -89,10 +122,19 @@ function onViewMenu(v: (typeof views.list)[number], action: string) {
     :aria-label="__('Main navigation')"
   >
     <div class="flex h-14 shrink-0 items-center gap-2 px-3" :class="collapsed && 'justify-center px-0'">
-      <img src="/assets/flowtask/images/logo.svg" alt="" class="size-6 shrink-0" />
+      <!-- someone who came from the main Frappe/ERPNext system goes back the way people expect: top left -->
+      <a
+        v-if="session.user.desk"
+        href="/desk"
+        class="-ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+        :class="collapsed && 'ml-0'"
+        :title="__('Back to the main system')"
+        :aria-label="__('Back to the main system')"
+      ><ArrowLeft class="size-4" /></a>
+      <img v-if="!(collapsed && session.user.desk)" :src="LOGO" alt="" class="size-6 shrink-0" />
       <div v-if="!collapsed" class="min-w-0 flex-1">
         <p class="truncate text-body font-semibold leading-tight">FlowTask</p>
-        <p class="truncate text-meta text-faint">{{ session.settings.workspace_name }}</p>
+        <p v-if="session.settings.workspace_name && session.settings.workspace_name !== 'FlowTask'" class="truncate text-meta text-faint">{{ session.settings.workspace_name }}</p>
       </div>
       <button v-if="mobile" type="button" class="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-hover" :aria-label="__('Close menu')" @click="close"><X class="size-4" /></button>
     </div>
@@ -150,15 +192,23 @@ function onViewMenu(v: (typeof views.list)[number], action: string) {
         <ul class="flex flex-col gap-px">
           <li v-for="p in projects.favorites" :key="'p' + p.name">
             <RouterLink :to="`/projects/${p.name}`" class="flex h-8 items-center gap-2.5 rounded-md px-2.5" :class="isActive(`/projects/${p.name}`) ? 'bg-hover font-medium text-ink' : 'text-muted hover:bg-hover hover:text-ink'" @click="close">
-              <span class="size-2.5 shrink-0 rounded-[3px]" :style="{ background: p.color }" />
+              <ProjectIcon :icon="p.icon" :color="p.color" :size="14" />
               <span class="flex-1 truncate">{{ p.project_name }}</span>
             </RouterLink>
           </li>
-          <li v-for="v in favoriteViews" :key="'v' + v.name">
-            <RouterLink :to="views.link(v)" class="flex h-8 items-center gap-2.5 rounded-md px-2.5" :class="viewActive(views.link(v)) ? 'bg-hover font-medium text-ink' : 'text-muted hover:bg-hover hover:text-ink'" @click="close">
+          <li v-for="v in favoriteViews" :key="'v' + v.name" class="group relative">
+            <RouterLink :to="views.link(v)" class="flex h-8 items-center gap-2.5 rounded-md pr-8 pl-2.5" :class="viewActive(views.link(v)) ? 'bg-hover font-medium text-ink' : 'text-muted hover:bg-hover hover:text-ink'" @click="close">
               <Star class="size-3.5 shrink-0 fill-current text-warning" />
               <span class="flex-1 truncate">{{ v.title }}</span>
             </RouterLink>
+            <div class="absolute top-1 right-1 [@media(hover:hover)]:hidden group-focus-within:block group-hover:block">
+              <Popover :width="190" placement="bottom-end">
+                <template #trigger><button type="button" class="inline-flex size-6 items-center justify-center rounded text-faint hover:bg-surface hover:text-ink" :aria-label="__('View options')">⋯</button></template>
+                <template #default="{ close: done }">
+                  <MenuList :options="viewOptions(v)" @pick="(a) => (done(), onViewMenu(v, a))" />
+                </template>
+              </Popover>
+            </div>
           </li>
         </ul>
       </section>
@@ -171,7 +221,7 @@ function onViewMenu(v: (typeof views.list)[number], action: string) {
         <ul class="flex flex-col gap-px">
           <li v-for="p in projects.list" :key="p.name">
             <RouterLink :to="`/projects/${p.name}`" class="flex h-8 items-center gap-2.5 rounded-md px-2.5" :class="isActive(`/projects/${p.name}`) ? 'bg-hover font-medium text-ink' : 'text-muted hover:bg-hover hover:text-ink'" @click="close">
-              <span class="size-2.5 shrink-0 rounded-[3px]" :style="{ background: p.color }" />
+              <ProjectIcon :icon="p.icon" :color="p.color" :size="14" />
               <span class="flex-1 truncate">{{ p.project_name }}</span>
               <span v-if="p.progress?.open" class="text-meta text-faint tabular">{{ p.progress.open }}</span>
             </RouterLink>
@@ -190,11 +240,11 @@ function onViewMenu(v: (typeof views.list)[number], action: string) {
               <Bookmark class="size-3.5 shrink-0" />
               <span class="flex-1 truncate">{{ v.title }}</span>
             </RouterLink>
-            <div class="absolute top-1 right-1 hidden group-focus-within:block group-hover:block">
-              <Popover :width="170" placement="bottom-end">
+            <div class="absolute top-1 right-1 [@media(hover:hover)]:hidden group-focus-within:block group-hover:block">
+              <Popover :width="190" placement="bottom-end">
                 <template #trigger><button type="button" class="inline-flex size-6 items-center justify-center rounded text-faint hover:bg-surface hover:text-ink" :aria-label="__('View options')">⋯</button></template>
                 <template #default="{ close: done }">
-                  <MenuList :options="[{ value: 'favorite', label: __('Add to favorites') }, { value: 'delete', label: __('Delete view'), danger: true }]" @pick="(a) => (done(), onViewMenu(v, a))" />
+                  <MenuList :options="viewOptions(v)" @pick="(a) => (done(), onViewMenu(v, a))" />
                 </template>
               </Popover>
             </div>
@@ -218,6 +268,7 @@ function onViewMenu(v: (typeof views.list)[number], action: string) {
           <span v-if="!collapsed" class="truncate text-13 text-ink">{{ session.user.full_name }}</span>
         </RouterLink>
         <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :title="themeLabel" :aria-label="themeLabel" @click="session.cycleTheme()"><component :is="themeIcon" class="size-4" /></button>
+        <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :title="__('Log out')" :aria-label="__('Log out')" @click="logout()"><LogOut class="size-4" /></button>
         <button v-if="!mobile" type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :title="collapsed ? __('Expand sidebar') : __('Collapse sidebar')" :aria-label="collapsed ? __('Expand sidebar') : __('Collapse sidebar')" @click="session.setPref('sidebar_collapsed', collapsed ? 0 : 1)">
           <component :is="collapsed ? ChevronsRight : ChevronsLeft" class="size-4" />
         </button>

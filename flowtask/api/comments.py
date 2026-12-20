@@ -5,6 +5,7 @@ import re
 
 import frappe
 from frappe import _
+from frappe.utils import cint, get_datetime
 
 from flowtask import notify as nt
 from flowtask.permissions import access_level, can_read_task, is_staff
@@ -17,14 +18,15 @@ def mentioned_users(content: str) -> list[str]:
 
 
 def _task(name: str):
-	if not frappe.db.exists("FlowTask Task", name):
+	"""The task, if the session user may read it. A missing task and a hidden one give the same
+	answer, so nobody can probe which task numbers exist."""
+	task = frappe.get_doc("FlowTask Task", name) if frappe.db.exists("FlowTask Task", name) else None
+	if not task or not task.has_permission("read"):
 		frappe.throw(_("Task {0} not found").format(name), frappe.DoesNotExistError)
-	task = frappe.get_doc("FlowTask Task", name)
-	task.check_permission("read")
 	return task
 
 
-def post_comment(task, content: str, notify_event: str | None = "comment", internal: bool = False):
+def post_comment(task, content: str, notify_event: str | None = "comment", internal: bool = False, files_follow: bool = False):
 	"""Creates a comment (or an internal note) as the session user and tells the right people."""
 	doctype = "FlowTask Internal Note" if internal else "FlowTask Comment"
 	people = mentioned_users(content)
@@ -32,6 +34,7 @@ def post_comment(task, content: str, notify_event: str | None = "comment", inter
 	doc.task = task.name
 	doc.content = content
 	doc.mentions = json.dumps(people) if people else None
+	doc.flags.files_follow = files_follow
 	doc.insert()
 
 	actor = frappe.session.user
@@ -49,7 +52,8 @@ def post_comment(task, content: str, notify_event: str | None = "comment", inter
 
 
 @frappe.whitelist(methods=["POST"])
-def add_comment(task: str, content: str, internal: int = 0):
+def add_comment(task: str, content: str = "", internal: int = 0, files: int = 0):
+	"""`files`: how many files the browser is about to attach. With files the text may be empty."""
 	if not access_level():
 		frappe.throw(_("You do not have access to FlowTask"), frappe.PermissionError)
 	internal = bool(int(internal or 0))
@@ -64,7 +68,9 @@ def add_comment(task: str, content: str, internal: int = 0):
 		and doc_task.waiting_on == "Requester"
 		and user in (doc_task.requested_by, doc_task.owner)
 	)
-	comment = post_comment(doc_task, content, notify_event=None if replying else "comment", internal=internal)
+	comment = post_comment(
+		doc_task, content, notify_event=None if replying else "comment", internal=internal, files_follow=cint(files) > 0
+	)
 	if replying:
 		doc_task.reload()
 		doc_task.run_action("reply")
@@ -97,37 +103,30 @@ def comment_dict(doc, kind: str) -> dict:
 	}
 
 
+TIMELINE_CAP = 1000
+
+
 @frappe.whitelist()
 def timeline(task: str):
-	"""Comments, history and (for developers) internal notes, oldest first."""
+	"""Comments, history and (for developers) internal notes, oldest first.
+
+	On a very long thread the newest items are kept and `truncated` says that older ones exist."""
 	doc = _task(task)
 	staff = is_staff()
 	items = []
-	for row in frappe.get_list(
-		"FlowTask Comment",
-		filters={"task": doc.name},
-		fields=["name", "owner", "creation", "content", "edited_on"],
-		order_by="creation asc",
-		page_length=1000,
-	):
-		items.append({"kind": "comment", **row})
+	truncated = False
+	sources = [
+		("comment", "FlowTask Comment", ["name", "owner", "creation", "content", "edited_on", "original_content"]),
+		("activity", "FlowTask Activity", ["name", "owner", "creation", "activity_type", "from_value", "to_value", "reason", "is_internal"]),
+	]
 	if staff:
-		for row in frappe.get_list(
-			"FlowTask Internal Note",
-			filters={"task": doc.name},
-			fields=["name", "owner", "creation", "content", "edited_on"],
-			order_by="creation asc",
-			page_length=1000,
-		):
-			items.append({"kind": "note", **row})
-	for row in frappe.get_list(
-		"FlowTask Activity",
-		filters={"task": doc.name},
-		fields=["name", "owner", "creation", "activity_type", "from_value", "to_value", "reason", "is_internal"],
-		order_by="creation asc",
-		page_length=1000,
-	):
-		items.append({"kind": "activity", **row})
+		sources.insert(1, ("note", "FlowTask Internal Note", ["name", "owner", "creation", "content", "edited_on", "original_content"]))
+	for kind, doctype, fields in sources:
+		rows = frappe.get_list(
+			doctype, filters={"task": doc.name}, fields=fields, order_by="creation desc", limit=TIMELINE_CAP + 1
+		)
+		truncated = truncated or len(rows) > TIMELINE_CAP
+		items += [{"kind": kind, **row} for row in rows[:TIMELINE_CAP]]
 
 	by_doctype = {"FlowTask Comment": [], "FlowTask Internal Note": []}
 	for item in items:
@@ -135,17 +134,11 @@ def timeline(task: str):
 			by_doctype["FlowTask Comment"].append(item["name"])
 		elif item["kind"] == "note":
 			by_doctype["FlowTask Internal Note"].append(item["name"])
+	from flowtask.api.files import files_of
+
 	files = {}
 	for doctype, names in by_doctype.items():
-		if not names:
-			continue
-		for f in frappe.get_all(
-			"File",
-			filters={"attached_to_doctype": doctype, "attached_to_name": ["in", names]},
-			fields=["name", "file_name", "file_url", "file_size", "attached_to_name", "owner"],
-			order_by="creation asc",
-		):
-			files.setdefault(f.attached_to_name, []).append(f)
+		files.update(files_of(doctype, names))
 	for item in items:
 		item["files"] = files.get(item["name"], []) if item["kind"] != "activity" else []
 
@@ -156,46 +149,55 @@ def timeline(task: str):
 	for i in items:
 		if i["kind"] == "activity" and i["activity_type"] == "Assignment":
 			people.update([i.get("from_value"), i.get("to_value")])
-	return {"items": items, "users": user_cards(people)}
+	return {"items": items, "users": user_cards(people), "truncated": truncated}
+
+
+MAX_FEED_DEPTH = 2000
 
 
 @frappe.whitelist()
-def activity_feed(start: int = 0, limit: int = 40, mine: int = 0):
+def activity_feed(start: int = 0, limit: int = 40, mine: int = 0, before: str | None = None):
 	"""Recent history across every task the user may read, newest first.
 
 	Comments are included (internal notes only for developers). Rows come through
 	frappe.get_list, so the permission query conditions decide what is visible.
+	Page with `before` (the oldest `creation` already shown); `start` still works but is
+	capped, so no request can make the server read whole tables.
 	"""
 	if not access_level():
 		frappe.throw(_("You do not have access to FlowTask"), frappe.PermissionError)
-	start, limit = max(0, int(start or 0)), min(max(1, int(limit or 40)), 100)
+	start, limit = max(0, cint(start)), min(max(1, cint(limit) or 40), 100)
+	if start >= MAX_FEED_DEPTH:
+		return {"items": [], "has_more": False, "users": {}}
 	window = start + limit
 	user = frappe.session.user
-	own = {"owner": user} if int(mine or 0) else {}
+	filters = [["owner", "=", user]] if cint(mine) else []
+	if before:
+		filters.append(["creation", "<", str(get_datetime(before))])
 	items = []
 	for row in frappe.get_list(
 		"FlowTask Activity",
-		filters=own,
+		filters=filters,
 		fields=["name", "task", "owner", "creation", "activity_type", "from_value", "to_value", "reason"],
 		order_by="creation desc",
-		limit_page_length=window,
+		limit=window + 1,
 	):
 		items.append({"kind": "activity", **row})
 	for row in frappe.get_list(
 		"FlowTask Comment",
-		filters=own,
+		filters=filters,
 		fields=["name", "task", "owner", "creation", "content"],
 		order_by="creation desc",
-		limit_page_length=window,
+		limit=window + 1,
 	):
 		items.append({"kind": "comment", **row})
 	if is_staff():
 		for row in frappe.get_list(
 			"FlowTask Internal Note",
-			filters=own,
+			filters=filters,
 			fields=["name", "task", "owner", "creation", "content"],
 			order_by="creation desc",
-			limit_page_length=window,
+			limit=window + 1,
 		):
 			items.append({"kind": "note", **row})
 	items.sort(key=lambda x: x["creation"], reverse=True)
@@ -212,7 +214,7 @@ def activity_feed(start: int = 0, limit: int = 40, mine: int = 0):
 			"FlowTask Task",
 			filters={"name": ["in", task_names]},
 			fields=["name", "title", "status"],
-			page_length=len(task_names),
+			limit=len(task_names),
 		):
 			titles[t.name] = t
 	items = [dict(i, task_title=titles[i["task"]].title, task_status=titles[i["task"]].status) for i in items if i["task"] in titles]

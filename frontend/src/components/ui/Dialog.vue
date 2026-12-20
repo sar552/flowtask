@@ -8,6 +8,8 @@ let lastFocus: HTMLElement | null = null
 
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Escape') {
+    // an open menu inside the dialog closes first; the image viewer sits above everything
+    if (document.querySelector('[data-popover],[data-viewer]')) return
     e.stopPropagation()
     emit('close')
   } else if (e.key === 'Tab' && panel.value) {

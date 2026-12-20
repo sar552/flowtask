@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+// two roots (trigger + teleported panel): pass class and other attributes to the trigger
+defineOptions({ inheritAttrs: false })
+import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
 
-const props = withDefaults(defineProps<{ placement?: 'bottom-start' | 'bottom-end' | 'top-start'; width?: number; disabled?: boolean }>(), {
-  placement: 'bottom-start',
-  width: 240,
-})
+const props = withDefaults(
+  defineProps<{ placement?: 'bottom-start' | 'bottom-end' | 'top-start'; width?: number; disabled?: boolean; popup?: 'true' | 'menu' | 'listbox' | 'dialog' }>(),
+  { placement: 'bottom-start', width: 240, popup: 'true' },
+)
 const emit = defineEmits<{ open: []; close: [] }>()
 const open = ref(false)
 const trigger = ref<HTMLElement | null>(null)
@@ -75,11 +77,21 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', place)
   window.removeEventListener('scroll', place, true)
 })
+/** The trigger's button tells a screen reader that it opens a popup, and whether it is open. */
+function mark() {
+  const el = trigger.value?.querySelector<HTMLElement>('button,a,[tabindex]')
+  if (!el) return
+  el.setAttribute('aria-haspopup', props.popup)
+  el.setAttribute('aria-expanded', String(open.value))
+}
+onMounted(mark)
+onUpdated(mark)
+watch(open, () => nextTick(mark))
 defineExpose({ show, close, toggle, open })
 </script>
 
 <template>
-  <span ref="trigger" class="inline-flex min-w-0" @click.stop="toggle">
+  <span ref="trigger" v-bind="$attrs" class="inline-flex min-w-0" @click.stop="toggle">
     <slot name="trigger" :open="open" />
   </span>
   <Teleport to="body">
@@ -87,6 +99,7 @@ defineExpose({ show, close, toggle, open })
       <div
         v-if="open"
         ref="panel"
+        data-popover
         class="fixed z-50 overflow-hidden rounded-lg bg-canvas text-ink shadow-[var(--pop-shadow)]"
         :style="style"
         @click.stop

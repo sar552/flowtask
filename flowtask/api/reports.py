@@ -4,13 +4,13 @@ from collections import Counter, defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, date_diff, get_datetime, getdate, nowdate
+from frappe.utils import add_days, date_diff, get_datetime, getdate
 
-from flowtask.permissions import OPEN_STATUSES, is_staff, staff_users
+from flowtask.permissions import OPEN_STATUSES, is_staff, staff_users, user_today
 
 
 def _range(period: str, start: str | None, end: str | None):
-	today = getdate(nowdate())
+	today = user_today()
 	if period == "today":
 		return today, today
 	if period == "week":
@@ -31,26 +31,32 @@ def summary(period: str = "week", start: str | None = None, end: str | None = No
 		frappe.throw(_("Only developers and managers can see reports"), frappe.PermissionError)
 	start, end = _range(period, start, end)
 	s, e = f"{start} 00:00:00", f"{end} 23:59:59"
-	today = str(getdate(nowdate()))
+	today = str(user_today())
 	base = [["archived", "=", 0], ["visibility", "=", "Standard"]]
 
-	open_rows = frappe.get_list(
+	# open work is counted with GROUP BY in the database, so no row limit can cut it short
+	open_groups = frappe.get_list(
 		"FlowTask Task",
 		filters=base + [["status", "in", list(OPEN_STATUSES)]],
-		fields=["name", "priority", "project", "assigned_to", "due_date"],
-		page_length=20000,
+		fields=["priority", "project", "assigned_to", {"COUNT": "*", "as": "n"}],
+		group_by="priority, project, assigned_to",
 	)
+	overdue_groups = frappe.get_list(
+		"FlowTask Task",
+		filters=base + [["status", "in", list(OPEN_STATUSES)], ["due_date", "is", "set"], ["due_date", "<", today]],
+		fields=["assigned_to", {"COUNT": "*", "as": "n"}],
+		group_by="assigned_to",
+	)
+	# finished and created tasks are read row by row, but only inside the chosen range (at most a year)
 	completed = frappe.get_list(
 		"FlowTask Task",
 		filters=base + [["status", "=", "Done"], ["completed_on", ">=", s], ["completed_on", "<=", e]],
 		fields=["name", "creation", "completed_on", "assigned_to", "project"],
-		page_length=20000,
 	)
 	created = frappe.get_list(
 		"FlowTask Task",
 		filters=base + [["creation", ">=", s], ["creation", "<=", e]],
 		fields=["name", "creation", "requested_by", "department", "owner"],
-		page_length=20000,
 	)
 
 	hours = [
@@ -71,16 +77,22 @@ def summary(period: str = "week", start: str | None = None, end: str | None = No
 		per_day[str(getdate(r.completed_on))]["completed"] += 1
 
 	by_dev = defaultdict(lambda: {"open": 0, "completed": 0, "overdue": 0})
-	for r in open_rows:
-		if r.assigned_to:
-			by_dev[r.assigned_to]["open"] += 1
-			if r.due_date and str(r.due_date) < today:
-				by_dev[r.assigned_to]["overdue"] += 1
+	for g in open_groups:
+		if g.assigned_to:
+			by_dev[g.assigned_to]["open"] += g.n
+	for g in overdue_groups:
+		if g.assigned_to:
+			by_dev[g.assigned_to]["overdue"] += g.n
 	for r in completed:
 		if r.assigned_to:
 			by_dev[r.assigned_to]["completed"] += 1
 
-	projects = Counter(r.project for r in open_rows if r.project)
+	projects = Counter()
+	by_priority = Counter()
+	for g in open_groups:
+		by_priority[g.priority or "No Priority"] += g.n
+		if g.project:
+			projects[g.project] += g.n
 	project_names = {}
 	if projects:
 		project_names = {
@@ -90,8 +102,11 @@ def summary(period: str = "week", start: str | None = None, end: str | None = No
 			)
 		}
 
+	# employee requests only: Administrator is staff too, though staff_users() leaves it out
 	departments = Counter(
-		(r.department or _("No department")) for r in created if r.requested_by and r.requested_by not in staff
+		(r.department or _("No department"))
+		for r in created
+		if r.requested_by and r.requested_by not in staff and r.requested_by != "Administrator"
 	)
 
 	time_rows = frappe.get_list(
@@ -105,14 +120,14 @@ def summary(period: str = "week", start: str | None = None, end: str | None = No
 
 	return {
 		"range": {"start": str(start), "end": str(end)},
-		"open": len(open_rows),
+		"open": sum(g.n for g in open_groups),
 		"completed": len(completed),
-		"overdue": sum(1 for r in open_rows if r.due_date and str(r.due_date) < today),
-		"unassigned": sum(1 for r in open_rows if not r.assigned_to),
+		"overdue": sum(g.n for g in overdue_groups),
+		"unassigned": sum(g.n for g in open_groups if not g.assigned_to),
 		"avg_completion_hours": round(sum(hours) / len(hours), 1) if hours else None,
 		"tracked_minutes": int(sum(r.minutes or 0 for r in time_rows)),
 		"tracked_by_user": {r.user: int(r.minutes or 0) for r in time_rows},
-		"by_priority": dict(Counter(r.priority or "No Priority" for r in open_rows)),
+		"by_priority": dict(by_priority),
 		"by_project": [
 			{**project_names.get(k, {"name": k, "project_name": k, "color": None}), "open": v}
 			for k, v in projects.most_common(12)

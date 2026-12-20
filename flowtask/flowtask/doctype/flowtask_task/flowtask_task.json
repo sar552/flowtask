@@ -45,7 +45,8 @@
   "due_sort",
   "status_before_waiting",
   "due_soon_notified",
-  "overdue_notified"
+  "overdue_notified",
+  "request_notified"
  ],
  "fields": [
   {
@@ -329,11 +330,20 @@
    "label": "Overdue Notified",
    "permlevel": 2,
    "read_only": 1
+  },
+  {
+   "fieldname": "request_notified",
+   "fieldtype": "Check",
+   "label": "Request Notified",
+   "read_only": 1,
+   "hidden": 1,
+   "default": "0",
+   "permlevel": 2
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-20 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "FlowTask",
  "name": "FlowTask Task",

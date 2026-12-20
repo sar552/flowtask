@@ -1,0 +1,2627 @@
+# Translations template for FlowTask.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the FlowTask project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FlowTask 0.0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 18:27+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "A copy of each notification goes to your email address."
+msgstr ""
+
+msgid "A personal task stays with its owner"
+msgstr ""
+
+msgid "A task cannot be its own parent"
+msgstr ""
+
+#, python-brace-format
+msgid "A task cannot move from {0} to {1}"
+msgstr ""
+
+msgid "A task is assigned to you or a new request arrives."
+msgstr ""
+
+msgid "A task is due soon or overdue."
+msgstr ""
+
+msgid "Accept"
+msgstr ""
+
+msgid "Accept and assign to me"
+msgstr ""
+
+msgid "Accepted"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Activity"
+msgstr ""
+
+msgid "Actual Minutes"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Add a description…"
+msgstr ""
+
+msgid "Add a subtask"
+msgstr ""
+
+msgid "Add a task"
+msgstr ""
+
+msgid "Add a task above or set a due date on an existing one."
+msgstr ""
+
+msgid "Add a task for today"
+msgstr ""
+
+msgid "Add an item"
+msgstr ""
+
+msgid "Add description"
+msgstr ""
+
+msgid "Add note"
+msgstr ""
+
+msgid "Add tag"
+msgstr ""
+
+msgid "Add task"
+msgstr ""
+
+msgid "Add time"
+msgstr ""
+
+msgid "Add to favorites"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All Tasks"
+msgstr ""
+
+msgid "All developers"
+msgstr ""
+
+msgid "All projects"
+msgstr ""
+
+msgid "All tasks for today are done."
+msgstr ""
+
+msgid "Allow email notifications"
+msgstr ""
+
+msgid "Also send by email"
+msgstr ""
+
+msgid "Another timer is already running"
+msgstr ""
+
+msgid "Archive"
+msgstr ""
+
+msgid "Archive project"
+msgstr ""
+
+msgid "Archived"
+msgstr ""
+
+msgid "Ask for details"
+msgstr ""
+
+msgid "Ask for more information"
+msgstr ""
+
+msgid "Ask the requester"
+msgstr ""
+
+msgid "Ask to reopen"
+msgstr ""
+
+msgid "Asked requester"
+msgstr ""
+
+msgid "Assign to…"
+msgstr ""
+
+msgid "Assigned To"
+msgstr ""
+
+msgid "Assignee"
+msgstr ""
+
+msgid "Assignment"
+msgstr ""
+
+msgid "Assignments"
+msgstr ""
+
+msgid "Attach"
+msgstr ""
+
+msgid "Attach files"
+msgstr ""
+
+#, python-brace-format
+msgid "Attached {0} files"
+msgstr ""
+
+msgid "Attachments"
+msgstr ""
+
+msgid "Average completion time"
+msgstr ""
+
+msgid "Board"
+msgstr ""
+
+msgid "Board Order"
+msgstr ""
+
+msgid "Bug"
+msgstr ""
+
+msgid "Bulk actions"
+msgstr ""
+
+msgid "Calendar"
+msgstr ""
+
+msgid "Calendar view"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancel task"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+msgid "Check it and confirm, or ask to reopen if something is still wrong."
+msgstr ""
+
+msgid "Checklist"
+msgstr ""
+
+msgid "Choose the original task"
+msgstr ""
+
+msgid "Choose what FlowTask tells you about. You never get notified about your own actions."
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear all"
+msgstr ""
+
+msgid "Clear filters"
+msgstr ""
+
+msgid "Clear selection"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close dialog or panel"
+msgstr ""
+
+msgid "Close menu"
+msgstr ""
+
+msgid "Collapse column"
+msgstr ""
+
+msgid "Collapse sidebar"
+msgstr ""
+
+msgid "Color"
+msgstr ""
+
+msgid "Color must look like #5B5BD6"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Command palette"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Comments"
+msgstr ""
+
+msgid "Comments and mentions"
+msgstr ""
+
+msgid "Complete"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Completed On"
+msgstr ""
+
+msgid "Completed today"
+msgstr ""
+
+#, python-brace-format
+msgid "Completed {0}"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Confirm, it works"
+msgstr ""
+
+msgid "Confirmed"
+msgstr ""
+
+msgid "Confirmed By Requester On"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Copy link"
+msgstr ""
+
+msgid "Could not load tasks."
+msgstr ""
+
+msgid "Create a project"
+msgstr ""
+
+msgid "Create and add another"
+msgstr ""
+
+msgid "Create project"
+msgstr ""
+
+msgid "Create task"
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Created versus completed"
+msgstr ""
+
+msgid "Created versus completed per day"
+msgstr ""
+
+#, python-brace-format
+msgid "Created {0} by {1}"
+msgstr ""
+
+msgid "Custom range"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Dark theme"
+msgstr ""
+
+msgid "Date"
+msgstr ""
+
+msgid "Dates"
+msgstr ""
+
+msgid "Day"
+msgstr ""
+
+msgid "Default Assignee"
+msgstr ""
+
+msgid "Default Language"
+msgstr ""
+
+msgid "Default language"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete file"
+msgstr ""
+
+msgid "Delete time entry"
+msgstr ""
+
+msgid "Delete view"
+msgstr ""
+
+msgid "Department"
+msgstr ""
+
+msgid "Describe a problem or an idea; the developers will take it from there."
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Details (optional): what happened, where, what you expected. You can paste a screenshot."
+msgstr ""
+
+msgid "Developer"
+msgstr ""
+
+msgid "Developers only"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Discard changes?"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Done By"
+msgstr ""
+
+msgid "Done On"
+msgstr ""
+
+msgid "Done today"
+msgstr ""
+
+msgid "Drag to set your own order"
+msgstr ""
+
+msgid "Due"
+msgstr ""
+
+msgid "Due Date"
+msgstr ""
+
+msgid "Due Soon Notified"
+msgstr ""
+
+msgid "Due Sort"
+msgstr ""
+
+msgid "Due date"
+msgstr ""
+
+msgid "Due dates"
+msgstr ""
+
+msgid "Due soon"
+msgstr ""
+
+msgid "Duplicate"
+msgstr ""
+
+msgid "Duplicate Of"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit project"
+msgstr ""
+
+msgid "Edit task type"
+msgstr ""
+
+msgid "Edit team"
+msgstr ""
+
+msgid "Edited On"
+msgstr ""
+
+msgid "Email Notifications"
+msgstr ""
+
+msgid "Email notifications are turned off for this workspace."
+msgstr ""
+
+msgid "Employee requests by department"
+msgstr ""
+
+msgid "Employees can choose it"
+msgstr ""
+
+msgid "Employees can withdraw their unprocessed requests"
+msgstr ""
+
+msgid "Ended At"
+msgstr ""
+
+msgid "Enter the ID of the original task, for example FT-00012."
+msgstr ""
+
+msgid "Enter the minutes spent"
+msgstr ""
+
+msgid "Esc"
+msgstr ""
+
+msgid "Estimate"
+msgstr ""
+
+msgid "Estimate in minutes"
+msgstr ""
+
+msgid "Estimated Minutes"
+msgstr ""
+
+msgid "Everyone"
+msgstr ""
+
+msgid "Expand column"
+msgstr ""
+
+msgid "Expand sidebar"
+msgstr ""
+
+msgid "Favorite"
+msgstr ""
+
+msgid "Favorite Projects (JSON)"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "Feature Request"
+msgstr ""
+
+msgid "File not found"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "FlowTask Activity"
+msgstr ""
+
+msgid "FlowTask Checklist Item"
+msgstr ""
+
+msgid "FlowTask Comment"
+msgstr ""
+
+msgid "FlowTask Follower"
+msgstr ""
+
+msgid "FlowTask Internal Note"
+msgstr ""
+
+msgid "FlowTask Project"
+msgstr ""
+
+msgid "FlowTask Project Member"
+msgstr ""
+
+msgid "FlowTask Saved View"
+msgstr ""
+
+msgid "FlowTask Settings"
+msgstr ""
+
+msgid "FlowTask Task"
+msgstr ""
+
+msgid "FlowTask Task Type"
+msgstr ""
+
+msgid "FlowTask Team"
+msgstr ""
+
+msgid "FlowTask Team Member"
+msgstr ""
+
+msgid "FlowTask Time Entry"
+msgstr ""
+
+msgid "FlowTask User Preferences"
+msgstr ""
+
+msgid "Followers"
+msgstr ""
+
+msgid "Forms"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "General Task"
+msgstr ""
+
+msgid "Give your tasks a due date to plan ahead."
+msgstr ""
+
+msgid "Go to start"
+msgstr ""
+
+#, python-brace-format
+msgid "Go to {0}"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+#, python-brace-format
+msgid "Hello, {0}"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "Icon"
+msgstr ""
+
+msgid "Improvement"
+msgstr ""
+
+msgid "In Progress"
+msgstr ""
+
+msgid "In Review"
+msgstr ""
+
+msgid "In two weeks"
+msgstr ""
+
+msgid "Inbox"
+msgstr ""
+
+msgid "Info Requested"
+msgstr ""
+
+msgid "Internal"
+msgstr ""
+
+msgid "Internal note"
+msgstr ""
+
+msgid "Internal note — only developers see it"
+msgstr ""
+
+msgid "Internal notes"
+msgstr ""
+
+msgid "Invalid request"
+msgstr ""
+
+msgid "Invalid value"
+msgstr ""
+
+msgid "Invalid view"
+msgstr ""
+
+msgid "It was deleted, or you do not have access to it."
+msgstr ""
+
+msgid "Keyboard shortcuts"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Later"
+msgstr ""
+
+msgid "Lead"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Light theme"
+msgstr ""
+
+msgid "Link copied"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "List Columns (JSON)"
+msgstr ""
+
+msgid "Live updates paused. Reconnecting…"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Main navigation"
+msgstr ""
+
+msgid "Manual"
+msgstr ""
+
+msgid "Mark all as read"
+msgstr ""
+
+msgid "Mark as done"
+msgstr ""
+
+msgid "Mark as duplicate"
+msgstr ""
+
+msgid "Mark as not done"
+msgstr ""
+
+msgid "Mark duplicate"
+msgstr ""
+
+msgid "Marked as duplicate"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "Members only"
+msgstr ""
+
+msgid "Mentioned Users"
+msgstr ""
+
+msgid "Mine"
+msgstr ""
+
+msgid "Minutes"
+msgstr ""
+
+msgid "Month"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "More actions"
+msgstr ""
+
+msgid "Move a board card"
+msgstr ""
+
+msgid "Move to"
+msgstr ""
+
+msgid "Move to project…"
+msgstr ""
+
+msgid "My Requests"
+msgstr ""
+
+msgid "My Tasks"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New Request"
+msgstr ""
+
+msgid "New Task"
+msgstr ""
+
+msgid "New project"
+msgstr ""
+
+msgid "New request"
+msgstr ""
+
+msgid "New requests from employees appear here."
+msgstr ""
+
+msgid "New task"
+msgstr ""
+
+#, python-brace-format
+msgid "New task on {0}"
+msgstr ""
+
+msgid "New task type"
+msgstr ""
+
+msgid "New team"
+msgstr ""
+
+msgid "New type"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Next task"
+msgstr ""
+
+msgid "Next week"
+msgstr ""
+
+msgid "No Due Date"
+msgstr ""
+
+msgid "No Priority"
+msgstr ""
+
+msgid "No activity yet."
+msgstr ""
+
+msgid "No assigned tasks."
+msgstr ""
+
+msgid "No connection to the server"
+msgstr ""
+
+msgid "No connection. Changes will fail until it is back."
+msgstr ""
+
+msgid "No date"
+msgstr ""
+
+msgid "No department"
+msgstr ""
+
+msgid "No description"
+msgstr ""
+
+msgid "No employee requests in this period."
+msgstr ""
+
+msgid "No grouping"
+msgstr ""
+
+msgid "No internal notes yet."
+msgstr ""
+
+msgid "No new requests."
+msgstr ""
+
+msgid "No notifications yet."
+msgstr ""
+
+msgid "No open tasks in projects."
+msgstr ""
+
+msgid "No open tasks."
+msgstr ""
+
+msgid "No personal tasks."
+msgstr ""
+
+msgid "No project"
+msgstr ""
+
+msgid "No projects yet."
+msgstr ""
+
+msgid "No requests match your search."
+msgstr ""
+
+msgid "No requests yet."
+msgstr ""
+
+msgid "No tasks assigned to you."
+msgstr ""
+
+msgid "No tasks found."
+msgstr ""
+
+msgid "No tasks in this project yet."
+msgstr ""
+
+msgid "No tasks match these filters."
+msgstr ""
+
+msgid "No team"
+msgstr ""
+
+msgid "No teams yet. Without teams every developer sees every request."
+msgstr ""
+
+msgid "No time tracked this week."
+msgstr ""
+
+msgid "Not completed"
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "Note"
+msgstr ""
+
+msgid "Note (optional)"
+msgstr ""
+
+msgid "Nothing found"
+msgstr ""
+
+msgid "Nothing here yet."
+msgstr ""
+
+msgid "Nothing is overdue."
+msgstr ""
+
+msgid "Nothing planned for today."
+msgstr ""
+
+msgid "Nothing scheduled ahead."
+msgstr ""
+
+msgid "Nothing to change"
+msgstr ""
+
+msgid "Notification settings"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+#, python-brace-format
+msgid "Notifications ({0} unread)"
+msgstr ""
+
+msgid "Notify On Assignment"
+msgstr ""
+
+msgid "Notify On Comments"
+msgstr ""
+
+msgid "Notify On Due Dates"
+msgstr ""
+
+msgid "Notify On Status Change"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "One entry cannot be longer than 24 hours"
+msgstr ""
+
+msgid "Only a manager can archive tasks"
+msgstr ""
+
+msgid "Only a manager can change the requester"
+msgstr ""
+
+msgid "Only developers and managers can do this"
+msgstr ""
+
+msgid "Only developers and managers can see reports"
+msgstr ""
+
+msgid "Only developers and managers can track time"
+msgstr ""
+
+msgid "Only developers can change the checklist"
+msgstr ""
+
+msgid "Only developers can write internal notes"
+msgstr ""
+
+msgid "Only managers can do this"
+msgstr ""
+
+msgid "Only the author can edit this"
+msgstr ""
+
+msgid "Only the owner can change a personal task's visibility"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Open full page"
+msgstr ""
+
+msgid "Open menu"
+msgstr ""
+
+msgid "Open task"
+msgstr ""
+
+msgid "Open tasks"
+msgstr ""
+
+msgid "Open tasks by priority"
+msgstr ""
+
+msgid "Open tasks by project"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Original task ID, e.g. FT-00012"
+msgstr ""
+
+msgid "Other"
+msgstr ""
+
+msgid "Overdue"
+msgstr ""
+
+msgid "Overdue Notified"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Parent Task"
+msgstr ""
+
+msgid "Parent tasks cannot form a loop"
+msgstr ""
+
+msgid "Period"
+msgstr ""
+
+msgid "Personal"
+msgstr ""
+
+msgid "Personal (private tasks)"
+msgstr ""
+
+msgid "Personal Task"
+msgstr ""
+
+msgid "Personal task"
+msgstr ""
+
+msgid "Personal tasks are only available to developers"
+msgstr ""
+
+msgid "Personal tasks are visible only to you."
+msgstr ""
+
+msgid "Pick a date"
+msgstr ""
+
+msgid "Planning"
+msgstr ""
+
+msgid "Please check the entered values"
+msgstr ""
+
+msgid "Preferences"
+msgstr ""
+
+msgid "Preferences belong to their user"
+msgstr ""
+
+msgid "Press New Request to send your first one."
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Previous task"
+msgstr ""
+
+msgid "Previous week"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+msgid "Priority Rank"
+msgstr ""
+
+msgid "Private"
+msgstr ""
+
+msgid "Progress"
+msgstr ""
+
+msgid "Project"
+msgstr ""
+
+msgid "Project Name"
+msgstr ""
+
+msgid "Project actions"
+msgstr ""
+
+msgid "Project archived"
+msgstr ""
+
+msgid "Project created"
+msgstr ""
+
+msgid "Project restored"
+msgstr ""
+
+msgid "Project updated"
+msgstr ""
+
+msgid "Projects"
+msgstr ""
+
+msgid "Projects group related tasks, for example Website or Server Infrastructure."
+msgstr ""
+
+msgid "Query (JSON)"
+msgstr ""
+
+msgid "Question sent"
+msgstr ""
+
+msgid "Read all"
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Reason (optional)"
+msgstr ""
+
+msgid "Reason the requester will see"
+msgstr ""
+
+msgid "Received"
+msgstr ""
+
+msgid "Receives new requests"
+msgstr ""
+
+msgid "Reject"
+msgstr ""
+
+msgid "Reject request"
+msgstr ""
+
+msgid "Remind Days Before Due Date"
+msgstr ""
+
+msgid "Remind before the due date (days)"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove filter"
+msgstr ""
+
+msgid "Remove from favorites"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "Reopen Reason"
+msgstr ""
+
+msgid "Reopen Requested"
+msgstr ""
+
+msgid "Reopen asked"
+msgstr ""
+
+msgid "Reopened"
+msgstr ""
+
+msgid "Replied"
+msgstr ""
+
+msgid "Reply"
+msgstr ""
+
+msgid "Reply in the comments below. The request continues after your answer."
+msgstr ""
+
+msgid "Reports"
+msgstr ""
+
+msgid "Request rejected"
+msgstr ""
+
+msgid "Request sent"
+msgstr ""
+
+msgid "Request type"
+msgstr ""
+
+msgid "Request withdrawn"
+msgstr ""
+
+#, python-brace-format
+msgid "Request {0} sent. We will keep you posted here."
+msgstr ""
+
+msgid "Requested By"
+msgstr ""
+
+msgid "Requested Urgency"
+msgstr ""
+
+msgid "Requested urgency"
+msgstr ""
+
+msgid "Requester"
+msgstr ""
+
+msgid "Requesters Can Select"
+msgstr ""
+
+msgid "Requesters Can Withdraw Unprocessed Requests"
+msgstr ""
+
+msgid "Requests"
+msgstr ""
+
+msgid "Research"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restore project"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Same as my account"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save view"
+msgstr ""
+
+msgid "Saved view"
+msgstr ""
+
+msgid "Saved views"
+msgstr ""
+
+msgid "Saves the current filters, sorting and grouping."
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search requests"
+msgstr ""
+
+msgid "Search tasks"
+msgstr ""
+
+msgid "Search tasks or type a command"
+msgstr ""
+
+msgid "Search…"
+msgstr ""
+
+msgid "Select"
+msgstr ""
+
+msgid "Select a range"
+msgstr ""
+
+msgid "Select task"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Send Email Notifications"
+msgstr ""
+
+msgid "Send question"
+msgstr ""
+
+msgid "Send request"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings saved"
+msgstr ""
+
+msgid "Settings sections"
+msgstr ""
+
+msgid "Shift"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show chart"
+msgstr ""
+
+msgid "Show more"
+msgstr ""
+
+msgid "Show shortcuts"
+msgstr ""
+
+msgid "Show table"
+msgstr ""
+
+msgid "Sidebar Collapsed"
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Someone comments on your task or mentions you."
+msgstr ""
+
+msgid "Someone else changed this task. The latest version is now shown."
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "Sort"
+msgstr ""
+
+msgid "Sort Order"
+msgstr ""
+
+msgid "Source"
+msgstr ""
+
+msgid "Spent"
+msgstr ""
+
+msgid "Standard"
+msgstr ""
+
+msgid "Start Date"
+msgstr ""
+
+msgid "Start the timer on a task, or add time by hand from the task panel."
+msgstr ""
+
+msgid "Start timer"
+msgstr ""
+
+msgid "Started At"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Status Before Waiting"
+msgstr ""
+
+msgid "Status changes"
+msgstr ""
+
+msgid "Status changes, completion, reopening and questions."
+msgstr ""
+
+msgid "Stop timer"
+msgstr ""
+
+msgid "Submit"
+msgstr ""
+
+msgid "Subtasks"
+msgstr ""
+
+msgid "Support Request"
+msgstr ""
+
+#, python-brace-format
+msgid "Switch to {0}"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "System theme"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Take"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Target Date"
+msgstr ""
+
+msgid "Target date"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Task history cannot be deleted"
+msgstr ""
+
+msgid "Task history cannot be written directly"
+msgstr ""
+
+msgid "Task list"
+msgstr ""
+
+msgid "Task not found"
+msgstr ""
+
+msgid "Task title"
+msgstr ""
+
+msgid "Task type"
+msgstr ""
+
+msgid "Task type saved"
+msgstr ""
+
+msgid "Task types"
+msgstr ""
+
+#, python-brace-format
+msgid "Task {0} not found"
+msgstr ""
+
+msgid "Tasks by developer"
+msgstr ""
+
+msgid "Tasks you accept or that are assigned to you show up here."
+msgstr ""
+
+msgid "Team"
+msgstr ""
+
+msgid "Team For New Requests"
+msgstr ""
+
+msgid "Team Name"
+msgstr ""
+
+msgid "Team saved"
+msgstr ""
+
+msgid "Teams"
+msgstr ""
+
+msgid "Teams decide which developers see which requests."
+msgstr ""
+
+msgid "Thank you! Marked as confirmed."
+msgstr ""
+
+msgid "Thank you! The request is closed."
+msgstr ""
+
+msgid "The date range is too long"
+msgstr ""
+
+msgid "The description has unsaved changes."
+msgstr ""
+
+msgid "The developer asked a question."
+msgstr ""
+
+msgid "The developer needs more information"
+msgstr ""
+
+msgid "The end time is before the start time"
+msgstr ""
+
+msgid "The file could not be uploaded"
+msgstr ""
+
+msgid "The kinds of work people can submit."
+msgstr ""
+
+msgid "The link may be old, or you may not have access to it."
+msgstr ""
+
+msgid "The request is already being processed and cannot be edited"
+msgstr ""
+
+msgid "The requester asked to reopen"
+msgstr ""
+
+msgid "The requester sees this question and gets a notification."
+msgstr ""
+
+msgid "The requester will see the reason."
+msgstr ""
+
+msgid "The target date is before the start date"
+msgstr ""
+
+msgid "The task cannot be changed"
+msgstr ""
+
+msgid "The text is too long"
+msgstr ""
+
+msgid "The work is done"
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "This Week"
+msgstr ""
+
+msgid "This action is not available for this task"
+msgstr ""
+
+msgid "This month"
+msgstr ""
+
+msgid "This page does not exist."
+msgstr ""
+
+msgid "This request type cannot be selected"
+msgstr ""
+
+msgid "This week"
+msgstr ""
+
+msgid "Time"
+msgstr ""
+
+msgid "Time added"
+msgstr ""
+
+msgid "Time is recorded only for yourself"
+msgstr ""
+
+msgid "Timer"
+msgstr ""
+
+msgid "Timer stopped"
+msgstr ""
+
+msgid "Title"
+msgstr ""
+
+msgid "Title is required"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "To Do"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Today Order"
+msgstr ""
+
+msgid "Tomorrow"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Tracked time"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Type Name"
+msgstr ""
+
+msgid "Unassigned"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Unknown action"
+msgstr ""
+
+msgid "Unknown status"
+msgstr ""
+
+#, python-brace-format
+msgid "Unknown task type: {0}"
+msgstr ""
+
+msgid "Unknown view"
+msgstr ""
+
+msgid "Unread"
+msgstr ""
+
+msgid "Upcoming"
+msgstr ""
+
+msgid "Urgency"
+msgstr ""
+
+msgid "Urgent"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "View name"
+msgstr ""
+
+msgid "View options"
+msgstr ""
+
+msgid "View saved"
+msgstr ""
+
+msgid "Visibility"
+msgstr ""
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Waiting On"
+msgstr ""
+
+msgid "Waiting for your response"
+msgstr ""
+
+msgid "Week"
+msgstr ""
+
+msgid "What do you need to know?"
+msgstr ""
+
+msgid "What do you need? e.g. Invoice will not submit"
+msgstr ""
+
+msgid "What information do you need?"
+msgstr ""
+
+msgid "What is still not working?"
+msgstr ""
+
+msgid "Who can see it"
+msgstr ""
+
+msgid "Who receives new requests"
+msgstr ""
+
+msgid "Withdraw"
+msgstr ""
+
+msgid "Withdraw request"
+msgstr ""
+
+msgid "Without a person here, every developer and manager is notified."
+msgstr ""
+
+msgid "Work is done. Please check and confirm."
+msgstr ""
+
+msgid "Workspace"
+msgstr ""
+
+msgid "Workspace Name"
+msgstr ""
+
+msgid "Workspace name"
+msgstr ""
+
+msgid "Write a comment… Use @ to mention"
+msgstr ""
+
+msgid "Write something first"
+msgstr ""
+
+msgid "Write the reason"
+msgstr ""
+
+msgid "Write what information you need"
+msgstr ""
+
+msgid "Write why the task should be reopened"
+msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "You cannot change the status of this request"
+msgstr ""
+
+msgid "You cannot change this field"
+msgstr ""
+
+msgid "You cannot edit this task"
+msgstr ""
+
+msgid "You cannot track time on this task"
+msgstr ""
+
+msgid "You do not have access to FlowTask"
+msgstr ""
+
+msgid "You do not have access to FlowTask. Ask your administrator for a FlowTask role."
+msgstr ""
+
+msgid "You do not have permission to do this"
+msgstr ""
+
+msgid "added an internal note"
+msgstr ""
+
+msgid "archived the task"
+msgstr ""
+
+msgid "asked for more information"
+msgstr ""
+
+msgid "asked to reopen the task"
+msgstr ""
+
+#, python-brace-format
+msgid "assigned it to {0}"
+msgstr ""
+
+msgid "board"
+msgstr ""
+
+msgid "bug"
+msgstr ""
+
+msgid "calendar"
+msgstr ""
+
+#, python-brace-format
+msgid "changed the status to {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "changed the type to {0}"
+msgstr ""
+
+msgid "circle"
+msgstr ""
+
+msgid "commented"
+msgstr ""
+
+msgid "completed the task"
+msgstr ""
+
+msgid "confirmed the work is done"
+msgstr ""
+
+msgid "created the task"
+msgstr ""
+
+msgid "drop or paste"
+msgstr ""
+
+msgid "e.g. Website"
+msgstr ""
+
+msgid "edited"
+msgstr ""
+
+msgid "en"
+msgstr ""
+
+msgid "flag"
+msgstr ""
+
+msgid "flask"
+msgstr ""
+
+msgid "just now"
+msgstr ""
+
+msgid "life-buoy"
+msgstr ""
+
+msgid "list"
+msgstr ""
+
+#, python-brace-format
+msgid "marked it as a duplicate of {0}"
+msgstr ""
+
+msgid "me"
+msgstr ""
+
+msgid "min"
+msgstr ""
+
+msgid "minutes"
+msgstr ""
+
+#, python-brace-format
+msgid "moved it to {0}"
+msgstr ""
+
+msgid "removed it from the project"
+msgstr ""
+
+msgid "removed the assignee"
+msgstr ""
+
+msgid "removed the due date"
+msgstr ""
+
+msgid "renamed the task"
+msgstr ""
+
+msgid "reopened the task"
+msgstr ""
+
+msgid "replied to the question"
+msgstr ""
+
+msgid "restored the task"
+msgstr ""
+
+msgid "ru"
+msgstr ""
+
+#, python-brace-format
+msgid "set the due date to {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "set the priority to {0}"
+msgstr ""
+
+msgid "sparkles"
+msgstr ""
+
+msgid "to close"
+msgstr ""
+
+msgid "to move"
+msgstr ""
+
+msgid "to open"
+msgstr ""
+
+msgid "user"
+msgstr ""
+
+msgid "uz"
+msgstr ""
+
+msgid "wand"
+msgstr ""
+
+msgid "zap"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} added an internal note"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} asked to reopen the task"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} assigned a task to you"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} changed the status to {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} changes only through task actions"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} commented"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} completed"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} completed the task"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} confirmed the work is done"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} created"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} days ago"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} h"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} h ago"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} has no access to FlowTask"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is disabled"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is larger than 25 MB"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be deleted"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be disabled"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is not a developer and cannot be assigned"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is not a developer or manager"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} mentioned you"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} min ago"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} more"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} moved to {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} needs more information from you"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} of {1} done"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} on {1} will be removed."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} open"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} reopened the task"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} replied"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} selected"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} sent a new request"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} tasks"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} tasks could not be changed: {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} tasks updated"
+msgstr ""
+
+#, python-brace-format, python-format
+msgid "{0}% done"
+msgstr ""
+
+#, python-brace-format
+msgid "{0}h"
+msgstr ""
+
+#, python-brace-format
+msgid "{0}h {1}m"
+msgstr ""
+
+#, python-brace-format
+msgid "{0}m"
+msgstr ""
+
+msgid "Switch to light theme"
+msgstr ""
+
+msgid "Switch to dark theme"
+msgstr ""
+
+msgid "Use the system theme"
+msgstr ""
+
+msgid "The project has unsaved changes."
+msgstr ""
+
+msgid "Indigo"
+msgstr ""
+
+msgid "Blue"
+msgstr ""
+
+msgid "Cyan"
+msgstr ""
+
+msgid "Green"
+msgstr ""
+
+msgid "Yellow"
+msgstr ""
+
+msgid "Orange"
+msgstr ""
+
+msgid "Red"
+msgstr ""
+
+msgid "Pink"
+msgstr ""
+
+msgid "Purple"
+msgstr ""
+
+msgid "Gray"
+msgstr ""
+
+msgid "Signed in again. You can carry on."
+msgstr ""
+
+msgid "Still signed out. Sign in in the other tab first."
+msgstr ""
+
+msgid "Your session has ended. Sign in again in a new tab; what you typed here stays."
+msgstr ""
+
+msgid "Sign in"
+msgstr ""
+
+msgid "I have signed in"
+msgstr ""
+
+msgid "Reorder a board card"
+msgstr ""
+
+msgid "Move a task by a day"
+msgstr ""
+
+msgid "Move a task by a week"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Update with current filters"
+msgstr ""
+
+msgid "Move up"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+msgid "Rename view"
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Time saved"
+msgstr ""
+
+#, python-brace-format
+msgid "The timer ran for {0} and was stopped."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} more to check"
+msgstr ""
+
+msgid "Actual time"
+msgstr ""
+
+msgid "Hours"
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "It was right"
+msgstr ""
+
+#, python-brace-format
+msgid "Accept {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "View {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Open {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Download {0}"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+#, python-brace-format
+msgid "Delete {0}"
+msgstr ""
+
+msgid "The task cannot move further this way"
+msgstr ""
+
+#, python-brace-format
+msgid "Created: {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Due: {0}"
+msgstr ""
+
+msgid "Completion"
+msgstr ""
+
+msgid "Any"
+msgstr ""
+
+msgid "Accept…"
+msgstr ""
+
+msgid "Files to attach"
+msgstr ""
+
+#, python-brace-format
+msgid "Uploading {0}"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+#, python-brace-format
+msgid "Cancel upload of {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Remove {0}"
+msgstr ""
+
+msgid "Cancel upload"
+msgstr ""
+
+msgid "Some files were not attached. Retry them, or open the task and attach them later."
+msgstr ""
+
+msgid "Clear draft"
+msgstr ""
+
+#, python-brace-format
+msgid "Request {0} sent"
+msgstr ""
+
+msgid "Some files were not attached. Retry them, or open the request and attach them later."
+msgstr ""
+
+msgid "Open request"
+msgstr ""
+
+msgid "Your comment edit is not saved."
+msgstr ""
+
+#, python-brace-format
+msgid "Attaching {0} file to {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "Attaching {0} files to {1}"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+#, python-brace-format
+msgid "Select {0}"
+msgstr ""
+
+msgid "Time added. The timer is running on this task too, so check the time is not counted twice."
+msgstr ""
+
+#, python-brace-format
+msgid "Spent {0} of {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "Spent {0}"
+msgstr ""
+
+msgid "Only the latest 1000 entries of each kind are shown."
+msgstr ""
+
+#, python-brace-format
+msgid "First written as: {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Attached {0} file"
+msgstr ""
+
+msgid "Picture viewer"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "Actual size"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Download original"
+msgstr ""
+
+msgid "This picture cannot be shown here."
+msgstr ""
+
+msgid "Previous picture"
+msgstr ""
+
+msgid "Next picture"
+msgstr ""
+
+#, python-brace-format
+msgid "Picture {0} of {1}"
+msgstr ""
+
+msgid "Could not load this"
+msgstr ""
+
+msgid "Your session has ended. Sign in again, then reload this page."
+msgstr ""
+
+msgid "Upload cancelled"
+msgstr ""
+
+msgid "Your session has ended. Sign in again, then press Retry."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is too large for the server"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} could not be uploaded"
+msgstr ""
+
+#, python-brace-format
+msgid "Cancel {0} tasks"
+msgstr ""
+
+msgid "Reason the requesters will see"
+msgstr ""
+
+msgid "Cancel tasks"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} files"
+msgstr ""
+
+msgid "Files without an extension"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} cannot be attached. Allowed: {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "The file {0} is empty"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is larger than {1} MB"
+msgstr ""
+
+#, python-brace-format
+msgid "Could not save your settings: {0}"
+msgstr ""
+
+msgid "View updated"
+msgstr ""
+
+msgid "You have no activity yet."
+msgstr ""
+
+#, python-brace-format
+msgid "{0}: deadline removed"
+msgstr ""
+
+msgid "Move to date"
+msgstr ""
+
+msgid "Project not found"
+msgstr ""
+
+msgid "It may have been deleted, or you do not have access to it."
+msgstr ""
+
+msgid "No archived projects."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} task updated"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} task could not be changed: {1}"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} task"
+msgstr ""
+
+msgid "Clipboard"
+msgstr ""
+
+msgid "Sparkles"
+msgstr ""
+
+msgid "Magic wand"
+msgstr ""
+
+msgid "Life buoy"
+msgstr ""
+
+msgid "Flask"
+msgstr ""
+
+msgid "Person"
+msgstr ""
+
+msgid "Flag"
+msgstr ""
+
+msgid "Lightning"
+msgstr ""
+
+msgid "Circle"
+msgstr ""
+
+msgid "File type not allowed"
+msgstr ""
+
+#, python-brace-format
+msgid "This site does not accept {0} files"
+msgstr ""
+
+msgid "Only the author can attach files to a comment"
+msgstr ""
+
+msgid "The file has no name"
+msgstr ""
+
+msgid "File too large"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} could not be read. It may be damaged; try another file."
+msgstr ""
+
+msgid "File not saved"
+msgstr ""
+
+msgid "Choose a file to attach"
+msgstr ""
+
+#, python-brace-format
+msgid "Project {0} was not found."
+msgstr ""
+
+#, python-brace-format
+msgid "No active user {0} was found."
+msgstr ""
+
+msgid "This task does not exist, or you have no access to it."
+msgstr ""
+
+msgid "Someone else changed this task. Reload the list and try again."
+msgstr ""
+
+msgid "You cannot change this task."
+msgstr ""
+
+msgid "A required field of this task is empty."
+msgstr ""
+
+msgid "A value chosen for this task no longer exists."
+msgstr ""
+
+msgid "This task could not be saved."
+msgstr ""
+
+msgid "Time cannot be recorded for a future date"
+msgstr ""
+
+msgid "Stop the timer before changing this entry"
+msgstr ""
+
+msgid "Someone else changed this in the meantime. Reload and try again."
+msgstr ""
+
+msgid "Only the person who attached this file, or a manager, can remove it"
+msgstr ""
+
+msgid "Tasks cannot be deleted. Archive the task instead."
+msgstr ""
+
+#, python-brace-format
+msgid "{0} cannot be changed"
+msgstr ""
+
+msgid "This task type is turned off"
+msgstr ""
+
+msgid "Department comes from the requester's employee record"
+msgstr ""
+
+msgid "An employee's request stays visible to the team and managers"
+msgstr ""
+
+msgid "The task is assigned to someone else, so it cannot become personal"
+msgstr ""
+
+msgid "Subtasks that belong to other people keep this task visible"
+msgstr ""
+
+msgid "Write why the task is cancelled"
+msgstr ""
+
+msgid "Reason needed"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} is not in the team {1}. Choose someone from the team."
+msgstr ""
+
+msgid "Only developers and managers can add or remove followers"
+msgstr ""
+
+msgid "You cannot add subtasks to this task"
+msgstr ""
+
+msgid "This can no longer be undone"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} created a request on your behalf"
+msgstr ""
+
+#, python-brace-format
+msgid "{0} added you as a follower"
+msgstr ""
+
+msgid "Start date"
+msgstr ""
+
+msgid "Everyone in the team"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
+msgid "Globe"
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "Database"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Truck"
+msgstr ""
+
+msgid "Box"
+msgstr ""
+
+msgid "Shopping cart"
+msgstr ""
+
+msgid "Factory"
+msgstr ""
+
+msgid "Building"
+msgstr ""
+
+msgid "Briefcase"
+msgstr ""
+
+msgid "Chart"
+msgstr ""
+
+msgid "People"
+msgstr ""
+
+msgid "Wrench"
+msgstr ""
+
+msgid "The start date is after the due date"
+msgstr ""
+
+#, python-brace-format
+msgid "Account: {0}"
+msgstr ""
+
+msgid "Make personal"
+msgstr ""
+
+msgid "Show to the team"
+msgstr ""
+
+msgid "Make a subtask of…"
+msgstr ""
+
+msgid "Make a subtask of"
+msgstr ""
+
+msgid "Parent task number, e.g. 12 or FT-00012"
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Remove from parent"
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+msgid "No estimate"
+msgstr ""
+
+msgid "Set"
+msgstr ""
+
+msgid "Work"
+msgstr ""
+
+msgid "Request"
+msgstr ""
+
+msgid "Organize"
+msgstr ""
+
+msgid "Chosen by the requester. The team decides the priority."
+msgstr ""
+
+msgid "Open the task again before changing it, or send the version you edited."
+msgstr ""
+
+msgid "Back to the main system"
+msgstr ""
+
+msgid "You cannot change who is assigned to this task"
+msgstr ""
+
+#, python-brace-format
+msgid "Comments on FlowTask tasks are written in FlowTask, so the requester and the team see them and are notified. Open {0} in FlowTask."
+msgstr ""
+
+msgid "Use FlowTask"
+msgstr ""
+
+msgid "Only the assignee can complete this to-do."
+msgstr ""

@@ -46,8 +46,8 @@ function add() {
         >
           <Check v-if="it.done" class="size-3" :stroke-width="3" />
         </button>
-        <span class="flex-1 text-body" :class="it.done && 'text-muted line-through'">{{ it.title }}</span>
-        <button v-if="editable" type="button" class="hidden text-faint hover:text-danger group-hover:block" :aria-label="__('Remove')" @click="remove(i)"><X class="size-3.5" /></button>
+        <span class="flex-1 text-body" :class="it.done ? 'text-muted line-through' : ''">{{ it.title }}</span>
+        <button v-if="editable" type="button" class="text-faint hover:text-danger group-hover:block group-focus-within:block [@media(hover:hover)]:hidden" :aria-label="__('Remove')" @click="remove(i)"><X class="size-3.5" /></button>
       </li>
     </ul>
     <form v-if="editable" class="mt-1 flex items-center gap-2 px-1" @submit.prevent="add">

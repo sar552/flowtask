@@ -1,5 +1,5 @@
-import { computed, reactive, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onScopeDispose, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter, type LocationQuery } from 'vue-router'
 import type { Filters } from './types'
 
 export interface ListState {
@@ -14,13 +14,8 @@ const LIST_KEYS = ['status', 'priority', 'task_type', 'project', 'assigned_to', 
 const FLAG_KEYS = ['overdue', 'completed', 'archived'] as const
 const DATE_KEYS = ['created_from', 'created_to', 'due_from', 'due_to'] as const
 
-/** Filters, search, sort and grouping kept in the URL, so a view can be bookmarked or shared. */
-export function useListState(defaults: Partial<ListState> = {}) {
-  const route = useRoute()
-  const router = useRouter()
-
-  function read(): ListState {
-    const q = route.query
+/** A list page's state as its URL describes it (also used to update a saved view from the screen). */
+export function parseListQuery(q: LocationQuery, defaults: Partial<ListState> = {}): ListState {
     const filters: Filters = {}
     for (const k of LIST_KEYS) {
       const v = q[k]
@@ -36,13 +31,40 @@ export function useListState(defaults: Partial<ListState> = {}) {
       layout: q.layout === 'board' ? 'board' : defaults.layout || 'list',
       filters,
     }
-  }
+}
+
+/** Filters, search, sort and grouping kept in the URL, so a view can be bookmarked or shared. */
+export function useListState(defaults: Partial<ListState> = {}) {
+  const route = useRoute()
+  const router = useRouter()
+  const read = () => parseListQuery(route.query, defaults)
 
   const state = reactive<ListState>(read())
 
+  // Opening a task only adds ?task= to the URL; nothing else may change then, or the list
+  // reloads and the selection is lost. So copy over only what actually differs.
   watch(
     () => route.query,
-    () => Object.assign(state, read()),
+    () => {
+      const next = read()
+      if (JSON.stringify(next.filters) !== JSON.stringify(state.filters)) state.filters = next.filters
+      if (next.search !== state.search) state.search = next.search
+      if (next.sort !== state.sort) state.sort = next.sort
+      if (next.group !== state.group) state.group = next.group
+      if (next.layout !== state.layout) state.layout = next.layout
+    },
+  )
+
+  /** The search text the server sees: it follows the box 250 ms after typing stops. */
+  const search = ref(state.search)
+  let searchTimer: number | undefined
+  watch(
+    () => state.search,
+    (v) => {
+      window.clearTimeout(searchTimer)
+      if (!v) search.value = ''
+      else searchTimer = window.setTimeout(() => (search.value = v), 250)
+    },
   )
 
   let timer: number | undefined
@@ -69,6 +91,12 @@ export function useListState(defaults: Partial<ListState> = {}) {
     },
   )
 
+  // a page left within 250 ms of typing must not write its search onto the next page's URL
+  onScopeDispose(() => {
+    window.clearTimeout(timer)
+    window.clearTimeout(searchTimer)
+  })
+
   const activeFilters = computed(() => Object.keys(state.filters).filter((k) => {
     const v = (state.filters as any)[k]
     return Array.isArray(v) ? v.length : v !== undefined && v !== ''
@@ -79,5 +107,5 @@ export function useListState(defaults: Partial<ListState> = {}) {
     state.search = ''
   }
 
-  return { state, activeFilters, clear }
+  return { state, search, activeFilters, clear }
 }

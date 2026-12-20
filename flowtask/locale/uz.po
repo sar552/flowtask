@@ -1,0 +1,2632 @@
+# Uzbek translations for FlowTask.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the FlowTask project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FlowTask 0.0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 18:27+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: uz\n"
+"Language-Team: uz <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "A copy of each notification goes to your email address."
+msgstr "Har bir bildirishnomaning nusxasi elektron pochtangizga yuboriladi."
+
+msgid "A personal task stays with its owner"
+msgstr "Shaxsiy vazifa egasida qoladi"
+
+msgid "A task cannot be its own parent"
+msgstr "Vazifa o'ziga o'zi asosiy vazifa bo'la olmaydi"
+
+#, python-brace-format
+msgid "A task cannot move from {0} to {1}"
+msgstr "Vazifani «{0}» holatidan «{1}» holatiga o'tkazib bo'lmaydi"
+
+msgid "A task is assigned to you or a new request arrives."
+msgstr "Sizga vazifa biriktirilganda yoki yangi so'rov kelganda."
+
+msgid "A task is due soon or overdue."
+msgstr "Vazifa muddati yaqinlashganda yoki o'tib ketganda."
+
+msgid "Accept"
+msgstr "Qabul qilish"
+
+msgid "Accept and assign to me"
+msgstr "Qabul qilish va o'zimga biriktirish"
+
+msgid "Accepted"
+msgstr "Qabul qilindi"
+
+msgid "Active"
+msgstr "Faol"
+
+msgid "Activity"
+msgstr "Faollik"
+
+msgid "Actual Minutes"
+msgstr "Haqiqiy daqiqalar"
+
+msgid "Add"
+msgstr "Qo'shish"
+
+msgid "Add a description…"
+msgstr "Tavsif qo'shing…"
+
+msgid "Add a subtask"
+msgstr "Kichik vazifa qo'shish"
+
+msgid "Add a task"
+msgstr "Vazifa qo'shish"
+
+msgid "Add a task above or set a due date on an existing one."
+msgstr "Yuqorida vazifa qo'shing yoki mavjud vazifaga muddat belgilang."
+
+msgid "Add a task for today"
+msgstr "Bugun uchun vazifa qo'shish"
+
+msgid "Add an item"
+msgstr "Band qo'shish"
+
+msgid "Add description"
+msgstr "Tavsif qo'shish"
+
+msgid "Add note"
+msgstr "Eslatma qo'shish"
+
+msgid "Add tag"
+msgstr "Teg qo'shish"
+
+msgid "Add task"
+msgstr "Vazifa qo'shish"
+
+msgid "Add time"
+msgstr "Vaqt qo'shish"
+
+msgid "Add to favorites"
+msgstr "Sevimlilarga qo'shish"
+
+msgid "All"
+msgstr "Barchasi"
+
+msgid "All Tasks"
+msgstr "Barcha vazifalar"
+
+msgid "All developers"
+msgstr "Barcha dasturchilar"
+
+msgid "All projects"
+msgstr "Barcha loyihalar"
+
+msgid "All tasks for today are done."
+msgstr "Bugungi vazifalar bajarildi."
+
+msgid "Allow email notifications"
+msgstr "Elektron pochta bildirishnomalariga ruxsat berish"
+
+msgid "Also send by email"
+msgstr "Elektron pochtaga ham yuborish"
+
+msgid "Another timer is already running"
+msgstr "Boshqa taymer allaqachon ishlayapti"
+
+msgid "Archive"
+msgstr "Arxivlash"
+
+msgid "Archive project"
+msgstr "Loyihani arxivlash"
+
+msgid "Archived"
+msgstr "Arxivlangan"
+
+msgid "Ask for details"
+msgstr "Tafsilotlarni so'rash"
+
+msgid "Ask for more information"
+msgstr "Qo'shimcha ma'lumot so'rash"
+
+msgid "Ask the requester"
+msgstr "So'rovchidan so'rash"
+
+msgid "Ask to reopen"
+msgstr "Qayta ochishni so'rash"
+
+msgid "Asked requester"
+msgstr "So'rovchidan so'raldi"
+
+msgid "Assign to…"
+msgstr "Biriktirish…"
+
+msgid "Assigned To"
+msgstr "Kimga biriktirilgan"
+
+msgid "Assignee"
+msgstr "Mas'ul"
+
+msgid "Assignment"
+msgstr "Biriktirish"
+
+msgid "Assignments"
+msgstr "Biriktirishlar"
+
+msgid "Attach"
+msgstr "Fayl biriktirish"
+
+msgid "Attach files"
+msgstr "Fayllarni biriktirish"
+
+#, python-brace-format
+msgid "Attached {0} files"
+msgstr "{0} ta fayl biriktirildi"
+
+msgid "Attachments"
+msgstr "Fayllar"
+
+msgid "Average completion time"
+msgstr "O'rtacha bajarilish vaqti"
+
+msgid "Board"
+msgstr "Doska"
+
+msgid "Board Order"
+msgstr "Doskadagi tartib"
+
+msgid "Bug"
+msgstr "Xato"
+
+msgid "Bulk actions"
+msgstr "Ommaviy amallar"
+
+msgid "Calendar"
+msgstr "Taqvim"
+
+msgid "Calendar view"
+msgstr "Taqvim ko'rinishi"
+
+msgid "Cancel"
+msgstr "Bekor qilish"
+
+msgid "Cancel task"
+msgstr "Vazifani bekor qilish"
+
+msgid "Cancelled"
+msgstr "Bekor qilindi"
+
+msgid "Check it and confirm, or ask to reopen if something is still wrong."
+msgstr "Tekshirib ko'ring va tasdiqlang yoki biror narsa hali ham noto'g'ri bo'lsa, qayta ochishni so'rang."
+
+msgid "Checklist"
+msgstr "Nazorat ro'yxati"
+
+msgid "Choose the original task"
+msgstr "Asl vazifani tanlang"
+
+msgid "Choose what FlowTask tells you about. You never get notified about your own actions."
+msgstr "FlowTask sizga nimalar haqida xabar berishini tanlang. O'z harakatlaringiz haqida bildirishnoma kelmaydi."
+
+msgid "Clear"
+msgstr "Tozalash"
+
+msgid "Clear all"
+msgstr "Hammasini tozalash"
+
+msgid "Clear filters"
+msgstr "Filtrlarni tozalash"
+
+msgid "Clear selection"
+msgstr "Tanlovni bekor qilish"
+
+msgid "Close"
+msgstr "Yopish"
+
+msgid "Close dialog or panel"
+msgstr "Oyna yoki panelni yopish"
+
+msgid "Close menu"
+msgstr "Menyuni yopish"
+
+msgid "Collapse column"
+msgstr "Ustunni yig'ish"
+
+msgid "Collapse sidebar"
+msgstr "Yon panelni yig'ish"
+
+msgid "Color"
+msgstr "Rang"
+
+msgid "Color must look like #5B5BD6"
+msgstr "Rang #5B5BD6 ko'rinishida bo'lishi kerak"
+
+msgid "Columns"
+msgstr "Ustunlar"
+
+msgid "Command palette"
+msgstr "Buyruqlar paneli"
+
+msgid "Comment"
+msgstr "Izoh"
+
+msgid "Comments"
+msgstr "Izohlar"
+
+msgid "Comments and mentions"
+msgstr "Izohlar va eslatib o'tishlar"
+
+msgid "Complete"
+msgstr "Yakunlash"
+
+msgid "Completed"
+msgstr "Bajarilgan"
+
+msgid "Completed On"
+msgstr "Bajarilgan sana"
+
+msgid "Completed today"
+msgstr "Bugun bajarilgan"
+
+#, python-brace-format
+msgid "Completed {0}"
+msgstr "Bajarildi: {0}"
+
+msgid "Confirm"
+msgstr "Tasdiqlash"
+
+msgid "Confirm, it works"
+msgstr "Tasdiqlayman, ishlayapti"
+
+msgid "Confirmed"
+msgstr "Tasdiqlandi"
+
+msgid "Confirmed By Requester On"
+msgstr "So'rovchi tasdiqlagan sana"
+
+msgid "Content"
+msgstr "Mazmun"
+
+msgid "Copy link"
+msgstr "Havolani nusxalash"
+
+msgid "Could not load tasks."
+msgstr "Vazifalarni yuklab bo'lmadi."
+
+msgid "Create a project"
+msgstr "Loyiha yaratish"
+
+msgid "Create and add another"
+msgstr "Yaratish va yana qo'shish"
+
+msgid "Create project"
+msgstr "Loyiha yaratish"
+
+msgid "Create task"
+msgstr "Vazifa yaratish"
+
+msgid "Created"
+msgstr "Yaratilgan"
+
+msgid "Created versus completed"
+msgstr "Yaratilgan va bajarilgan"
+
+msgid "Created versus completed per day"
+msgstr "Kunlik yaratilgan va bajarilgan"
+
+#, python-brace-format
+msgid "Created {0} by {1}"
+msgstr "{1} tomonidan {0} yaratilgan"
+
+msgid "Custom range"
+msgstr "Ixtiyoriy oraliq"
+
+msgid "Dark"
+msgstr "Qorong'i"
+
+msgid "Dark theme"
+msgstr "Qorong'i mavzu"
+
+msgid "Date"
+msgstr "Sana"
+
+msgid "Dates"
+msgstr "Sanalar"
+
+msgid "Day"
+msgstr "Kun"
+
+msgid "Default Assignee"
+msgstr "Standart mas'ul"
+
+msgid "Default Language"
+msgstr "Standart til"
+
+msgid "Default language"
+msgstr "Standart til"
+
+msgid "Delete"
+msgstr "O'chirish"
+
+msgid "Delete file"
+msgstr "Faylni o'chirish"
+
+msgid "Delete time entry"
+msgstr "Vaqt yozuvini o'chirish"
+
+msgid "Delete view"
+msgstr "Ko'rinishni o'chirish"
+
+msgid "Department"
+msgstr "Bo'lim"
+
+msgid "Describe a problem or an idea; the developers will take it from there."
+msgstr "Muammo yoki g'oyangizni tasvirlab bering — qolganini dasturchilar hal qiladi."
+
+msgid "Description"
+msgstr "Tavsif"
+
+msgid "Details (optional): what happened, where, what you expected. You can paste a screenshot."
+msgstr "Tafsilotlar (ixtiyoriy): nima bo'ldi, qayerda va nimani kutgan edingiz. Skrinshot qo'yishingiz mumkin."
+
+msgid "Developer"
+msgstr "Dasturchi"
+
+msgid "Developers only"
+msgstr "Faqat dasturchilar"
+
+msgid "Disabled"
+msgstr "O'chirilgan"
+
+msgid "Discard"
+msgstr "Saqlamaslik"
+
+msgid "Discard changes?"
+msgstr "O'zgarishlar saqlanmasinmi?"
+
+msgid "Done"
+msgstr "Bajarildi"
+
+msgid "Done By"
+msgstr "Kim bajargan"
+
+msgid "Done On"
+msgstr "Bajarilgan sana"
+
+msgid "Done today"
+msgstr "Bugun bajarildi"
+
+msgid "Drag to set your own order"
+msgstr "Tartibni o'zingiz belgilash uchun sudrab o'tkazing"
+
+msgid "Due"
+msgstr "Muddat"
+
+msgid "Due Date"
+msgstr "Muddat"
+
+msgid "Due Soon Notified"
+msgstr "Muddat yaqinlashgani haqida xabar berildi"
+
+msgid "Due Sort"
+msgstr "Muddat bo'yicha tartib"
+
+msgid "Due date"
+msgstr "Muddat"
+
+msgid "Due dates"
+msgstr "Muddatlar"
+
+msgid "Due soon"
+msgstr "Muddati yaqin"
+
+msgid "Duplicate"
+msgstr "Dublikat"
+
+msgid "Duplicate Of"
+msgstr "Qaysi vazifaning dublikati"
+
+msgid "Edit"
+msgstr "Tahrirlash"
+
+msgid "Edit project"
+msgstr "Loyihani tahrirlash"
+
+msgid "Edit task type"
+msgstr "Vazifa turini tahrirlash"
+
+msgid "Edit team"
+msgstr "Jamoani tahrirlash"
+
+msgid "Edited On"
+msgstr "Tahrirlangan sana"
+
+msgid "Email Notifications"
+msgstr "Elektron pochta bildirishnomalari"
+
+msgid "Email notifications are turned off for this workspace."
+msgstr "Bu ish maydoni uchun elektron pochta bildirishnomalari o'chirilgan."
+
+msgid "Employee requests by department"
+msgstr "Bo'limlar bo'yicha xodimlar so'rovlari"
+
+msgid "Employees can choose it"
+msgstr "Xodimlar uni tanlashi mumkin"
+
+msgid "Employees can withdraw their unprocessed requests"
+msgstr "Xodimlar ko'rib chiqilmagan so'rovlarini qaytarib olishi mumkin"
+
+msgid "Ended At"
+msgstr "Tugash vaqti"
+
+msgid "Enter the ID of the original task, for example FT-00012."
+msgstr "Asl vazifa ID raqamini kiriting, masalan, FT-00012."
+
+msgid "Enter the minutes spent"
+msgstr "Sarflangan daqiqalarni kiriting"
+
+msgid "Esc"
+msgstr "Esc"
+
+msgid "Estimate"
+msgstr "Taxminiy vaqt"
+
+msgid "Estimate in minutes"
+msgstr "Taxminiy vaqt (daqiqa)"
+
+msgid "Estimated Minutes"
+msgstr "Taxminiy daqiqalar"
+
+msgid "Everyone"
+msgstr "Hamma"
+
+msgid "Expand column"
+msgstr "Ustunni yoyish"
+
+msgid "Expand sidebar"
+msgstr "Yon panelni yoyish"
+
+msgid "Favorite"
+msgstr "Sevimli"
+
+msgid "Favorite Projects (JSON)"
+msgstr "Sevimli loyihalar (JSON)"
+
+msgid "Favorites"
+msgstr "Sevimlilar"
+
+msgid "Feature Request"
+msgstr "Yangi imkoniyat so'rovi"
+
+msgid "File not found"
+msgstr "Fayl topilmadi"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "FlowTask Activity"
+msgstr "FlowTask faolligi"
+
+msgid "FlowTask Checklist Item"
+msgstr "FlowTask nazorat ro'yxati bandi"
+
+msgid "FlowTask Comment"
+msgstr "FlowTask izohi"
+
+msgid "FlowTask Follower"
+msgstr "FlowTask kuzatuvchisi"
+
+msgid "FlowTask Internal Note"
+msgstr "FlowTask ichki eslatmasi"
+
+msgid "FlowTask Project"
+msgstr "FlowTask loyihasi"
+
+msgid "FlowTask Project Member"
+msgstr "FlowTask loyiha a'zosi"
+
+msgid "FlowTask Saved View"
+msgstr "FlowTask saqlangan ko'rinishi"
+
+msgid "FlowTask Settings"
+msgstr "FlowTask sozlamalari"
+
+msgid "FlowTask Task"
+msgstr "FlowTask vazifasi"
+
+msgid "FlowTask Task Type"
+msgstr "FlowTask vazifa turi"
+
+msgid "FlowTask Team"
+msgstr "FlowTask jamoasi"
+
+msgid "FlowTask Team Member"
+msgstr "FlowTask jamoa a'zosi"
+
+msgid "FlowTask Time Entry"
+msgstr "FlowTask vaqt yozuvi"
+
+msgid "FlowTask User Preferences"
+msgstr "FlowTask foydalanuvchi sozlamalari"
+
+msgid "Followers"
+msgstr "Kuzatuvchilar"
+
+msgid "Forms"
+msgstr "Shakllar"
+
+msgid "From"
+msgstr "Boshlanish"
+
+msgid "General"
+msgstr "Umumiy"
+
+msgid "General Task"
+msgstr "Umumiy vazifa"
+
+msgid "Give your tasks a due date to plan ahead."
+msgstr "Oldindan rejalashtirish uchun vazifalaringizga muddat belgilang."
+
+msgid "Go to start"
+msgstr "Boshiga o'tish"
+
+#, python-brace-format
+msgid "Go to {0}"
+msgstr "O'tish: {0}"
+
+msgid "Group"
+msgstr "Guruhlash"
+
+#, python-brace-format
+msgid "Hello, {0}"
+msgstr "Salom, {0}"
+
+msgid "High"
+msgstr "Yuqori"
+
+msgid "History"
+msgstr "Tarix"
+
+msgid "Icon"
+msgstr "Belgi"
+
+msgid "Improvement"
+msgstr "Yaxshilash"
+
+msgid "In Progress"
+msgstr "Jarayonda"
+
+msgid "In Review"
+msgstr "Tekshiruvda"
+
+msgid "In two weeks"
+msgstr "Ikki haftadan keyin"
+
+msgid "Inbox"
+msgstr "Kiruvchi"
+
+msgid "Info Requested"
+msgstr "Ma'lumot so'ralgan"
+
+msgid "Internal"
+msgstr "Ichki"
+
+msgid "Internal note"
+msgstr "Ichki eslatma"
+
+msgid "Internal note — only developers see it"
+msgstr "Ichki eslatma — faqat dasturchilar ko'radi"
+
+msgid "Internal notes"
+msgstr "Ichki eslatmalar"
+
+msgid "Invalid request"
+msgstr "Noto'g'ri so'rov"
+
+msgid "Invalid value"
+msgstr "Noto'g'ri qiymat"
+
+msgid "Invalid view"
+msgstr "Noto'g'ri ko'rinish"
+
+msgid "It was deleted, or you do not have access to it."
+msgstr "U o'chirilgan yoki sizda unga kirish huquqi yo'q."
+
+msgid "Keyboard shortcuts"
+msgstr "Tezkor tugmalar"
+
+msgid "Language"
+msgstr "Til"
+
+msgid "Last updated"
+msgstr "Oxirgi yangilanish"
+
+msgid "Later"
+msgstr "Keyinroq"
+
+msgid "Lead"
+msgstr "Yetakchi"
+
+msgid "Light"
+msgstr "Yorug'"
+
+msgid "Light theme"
+msgstr "Yorug' mavzu"
+
+msgid "Link copied"
+msgstr "Havola nusxalandi"
+
+msgid "List"
+msgstr "Ro'yxat"
+
+msgid "List Columns (JSON)"
+msgstr "Ro'yxat ustunlari (JSON)"
+
+msgid "Live updates paused. Reconnecting…"
+msgstr "Jonli yangilanishlar to'xtatildi. Qayta ulanmoqda…"
+
+msgid "Loading…"
+msgstr "Yuklanmoqda…"
+
+msgid "Low"
+msgstr "Past"
+
+msgid "Main navigation"
+msgstr "Asosiy navigatsiya"
+
+msgid "Manual"
+msgstr "Qo'lda"
+
+msgid "Mark all as read"
+msgstr "Hammasini o'qilgan deb belgilash"
+
+msgid "Mark as done"
+msgstr "Bajarildi deb belgilash"
+
+msgid "Mark as duplicate"
+msgstr "Dublikat deb belgilash"
+
+msgid "Mark as not done"
+msgstr "Bajarilmagan deb belgilash"
+
+msgid "Mark duplicate"
+msgstr "Dublikat deb belgilash"
+
+msgid "Marked as duplicate"
+msgstr "Dublikat deb belgilandi"
+
+msgid "Medium"
+msgstr "O'rta"
+
+msgid "Members"
+msgstr "A'zolar"
+
+msgid "Members only"
+msgstr "Faqat a'zolar"
+
+msgid "Mentioned Users"
+msgstr "Eslatib o'tilgan foydalanuvchilar"
+
+msgid "Mine"
+msgstr "Meniki"
+
+msgid "Minutes"
+msgstr "Daqiqalar"
+
+msgid "Month"
+msgstr "Oy"
+
+msgid "More"
+msgstr "Yana"
+
+msgid "More actions"
+msgstr "Boshqa amallar"
+
+msgid "Move a board card"
+msgstr "Doskadagi kartani ko'chirish"
+
+msgid "Move to"
+msgstr "Ko'chirish"
+
+msgid "Move to project…"
+msgstr "Loyihaga ko'chirish…"
+
+msgid "My Requests"
+msgstr "So'rovlarim"
+
+msgid "My Tasks"
+msgstr "Vazifalarim"
+
+msgid "Name"
+msgstr "Nomi"
+
+msgid "New Request"
+msgstr "Yangi so'rov"
+
+msgid "New Task"
+msgstr "Yangi vazifa"
+
+msgid "New project"
+msgstr "Yangi loyiha"
+
+msgid "New request"
+msgstr "Yangi so'rov"
+
+msgid "New requests from employees appear here."
+msgstr "Xodimlardan kelgan yangi so'rovlar shu yerda ko'rinadi."
+
+msgid "New task"
+msgstr "Yangi vazifa"
+
+#, python-brace-format
+msgid "New task on {0}"
+msgstr "{0} uchun yangi vazifa"
+
+msgid "New task type"
+msgstr "Yangi vazifa turi"
+
+msgid "New team"
+msgstr "Yangi jamoa"
+
+msgid "New type"
+msgstr "Yangi tur"
+
+msgid "Newest first"
+msgstr "Avval yangilari"
+
+msgid "Next"
+msgstr "Keyingi"
+
+msgid "Next task"
+msgstr "Keyingi vazifa"
+
+msgid "Next week"
+msgstr "Keyingi hafta"
+
+msgid "No Due Date"
+msgstr "Muddatsiz"
+
+msgid "No Priority"
+msgstr "Muhimliksiz"
+
+msgid "No activity yet."
+msgstr "Hozircha faollik yo'q."
+
+msgid "No assigned tasks."
+msgstr "Biriktirilgan vazifalar yo'q."
+
+msgid "No connection to the server"
+msgstr "Server bilan aloqa yo'q"
+
+msgid "No connection. Changes will fail until it is back."
+msgstr "Aloqa yo'q. Aloqa tiklanmaguncha o'zgarishlar saqlanmaydi."
+
+msgid "No date"
+msgstr "Sanasiz"
+
+msgid "No department"
+msgstr "Bo'limsiz"
+
+msgid "No description"
+msgstr "Tavsif yo'q"
+
+msgid "No employee requests in this period."
+msgstr "Bu davrda xodimlardan so'rov kelmagan."
+
+msgid "No grouping"
+msgstr "Guruhlashsiz"
+
+msgid "No internal notes yet."
+msgstr "Hozircha ichki eslatmalar yo'q."
+
+msgid "No new requests."
+msgstr "Yangi so'rovlar yo'q."
+
+msgid "No notifications yet."
+msgstr "Hozircha bildirishnomalar yo'q."
+
+msgid "No open tasks in projects."
+msgstr "Loyihalarda ochiq vazifalar yo'q."
+
+msgid "No open tasks."
+msgstr "Ochiq vazifalar yo'q."
+
+msgid "No personal tasks."
+msgstr "Shaxsiy vazifalar yo'q."
+
+msgid "No project"
+msgstr "Loyihasiz"
+
+msgid "No projects yet."
+msgstr "Hozircha loyihalar yo'q."
+
+msgid "No requests match your search."
+msgstr "Qidiruvingizga mos so'rovlar topilmadi."
+
+msgid "No requests yet."
+msgstr "Hozircha so'rovlar mavjud emas."
+
+msgid "No tasks assigned to you."
+msgstr "Sizga biriktirilgan vazifalar yo'q."
+
+msgid "No tasks found."
+msgstr "Vazifalar topilmadi."
+
+msgid "No tasks in this project yet."
+msgstr "Bu loyihada hozircha vazifalar yo'q."
+
+msgid "No tasks match these filters."
+msgstr "Bu filtrlarga mos vazifalar yo'q."
+
+msgid "No team"
+msgstr "Jamoasiz"
+
+msgid "No teams yet. Without teams every developer sees every request."
+msgstr "Hozircha jamoalar yo'q. Jamoalar bo'lmasa, har bir dasturchi barcha so'rovlarni ko'radi."
+
+msgid "No time tracked this week."
+msgstr "Bu hafta vaqt qayd etilmagan."
+
+msgid "Not completed"
+msgstr "Bajarilmagan"
+
+msgid "Not found"
+msgstr "Topilmadi"
+
+msgid "Note"
+msgstr "Eslatma"
+
+msgid "Note (optional)"
+msgstr "Eslatma (ixtiyoriy)"
+
+msgid "Nothing found"
+msgstr "Hech narsa topilmadi"
+
+msgid "Nothing here yet."
+msgstr "Hozircha bu yerda hech narsa yo'q."
+
+msgid "Nothing is overdue."
+msgstr "Muddati o'tgan vazifalar yo'q."
+
+msgid "Nothing planned for today."
+msgstr "Bugunga hech narsa rejalashtirilmagan."
+
+msgid "Nothing scheduled ahead."
+msgstr "Oldinda rejalashtirilgan vazifalar yo'q."
+
+msgid "Nothing to change"
+msgstr "O'zgartiradigan narsa yo'q"
+
+msgid "Notification settings"
+msgstr "Bildirishnoma sozlamalari"
+
+msgid "Notifications"
+msgstr "Bildirishnomalar"
+
+#, python-brace-format
+msgid "Notifications ({0} unread)"
+msgstr "Bildirishnomalar ({0} ta o'qilmagan)"
+
+msgid "Notify On Assignment"
+msgstr "Biriktirilganda xabar berish"
+
+msgid "Notify On Comments"
+msgstr "Izohlar haqida xabar berish"
+
+msgid "Notify On Due Dates"
+msgstr "Muddatlar haqida xabar berish"
+
+msgid "Notify On Status Change"
+msgstr "Holat o'zgarganda xabar berish"
+
+msgid "Oldest first"
+msgstr "Avval eskilari"
+
+msgid "One entry cannot be longer than 24 hours"
+msgstr "Bitta yozuv 24 soatdan oshmasligi kerak"
+
+msgid "Only a manager can archive tasks"
+msgstr "Vazifalarni faqat rahbar arxivlashi mumkin"
+
+msgid "Only a manager can change the requester"
+msgstr "So'rovchini faqat rahbar o'zgartirishi mumkin"
+
+msgid "Only developers and managers can do this"
+msgstr "Buni faqat dasturchilar va rahbarlar bajarishi mumkin"
+
+msgid "Only developers and managers can see reports"
+msgstr "Hisobotlarni faqat dasturchilar va rahbarlar ko'ra oladi"
+
+msgid "Only developers and managers can track time"
+msgstr "Vaqtni faqat dasturchilar va rahbarlar hisobga olishi mumkin"
+
+msgid "Only developers can change the checklist"
+msgstr "Nazorat ro'yxatini faqat dasturchilar o'zgartira oladi"
+
+msgid "Only developers can write internal notes"
+msgstr "Ichki eslatmalarni faqat dasturchilar yoza oladi"
+
+msgid "Only managers can do this"
+msgstr "Buni faqat rahbarlar bajarishi mumkin"
+
+msgid "Only the author can edit this"
+msgstr "Buni faqat muallif tahrirlashi mumkin"
+
+msgid "Only the owner can change a personal task's visibility"
+msgstr "Shaxsiy vazifa kimga ko'rinishini faqat uning egasi o'zgartira oladi"
+
+msgid "Open"
+msgstr "Ochiq"
+
+msgid "Open full page"
+msgstr "To'liq sahifada ochish"
+
+msgid "Open menu"
+msgstr "Menyuni ochish"
+
+msgid "Open task"
+msgstr "Vazifani ochish"
+
+msgid "Open tasks"
+msgstr "Ochiq vazifalar"
+
+msgid "Open tasks by priority"
+msgstr "Muhimlik darajasi bo'yicha ochiq vazifalar"
+
+msgid "Open tasks by project"
+msgstr "Loyihalar bo'yicha ochiq vazifalar"
+
+msgid "Order"
+msgstr "Tartib"
+
+msgid "Original task ID, e.g. FT-00012"
+msgstr "Asl vazifa ID raqami, masalan, FT-00012"
+
+msgid "Other"
+msgstr "Boshqa"
+
+msgid "Overdue"
+msgstr "Muddati o'tgan"
+
+msgid "Overdue Notified"
+msgstr "Muddat o'tgani haqida xabar berildi"
+
+msgid "Owner"
+msgstr "Egasi"
+
+msgid "Page not found"
+msgstr "Sahifa topilmadi"
+
+msgid "Parent Task"
+msgstr "Asosiy vazifa"
+
+msgid "Parent tasks cannot form a loop"
+msgstr "Asosiy vazifalar aylanma bog'lanish hosil qila olmaydi"
+
+msgid "Period"
+msgstr "Davr"
+
+msgid "Personal"
+msgstr "Shaxsiy"
+
+msgid "Personal (private tasks)"
+msgstr "Shaxsiy (faqat egasi ko'radi)"
+
+msgid "Personal Task"
+msgstr "Shaxsiy vazifa"
+
+msgid "Personal task"
+msgstr "Shaxsiy vazifa"
+
+msgid "Personal tasks are only available to developers"
+msgstr "Shaxsiy vazifalar faqat dasturchilar uchun mavjud"
+
+msgid "Personal tasks are visible only to you."
+msgstr "Shaxsiy vazifalarni faqat siz ko'rasiz."
+
+msgid "Pick a date"
+msgstr "Sanani tanlang"
+
+msgid "Planning"
+msgstr "Rejalashtirish"
+
+msgid "Please check the entered values"
+msgstr "Kiritilgan ma'lumotlarni tekshiring"
+
+msgid "Preferences"
+msgstr "Shaxsiy sozlamalar"
+
+msgid "Preferences belong to their user"
+msgstr "Shaxsiy sozlamalar faqat o'z egasiga tegishli"
+
+msgid "Press New Request to send your first one."
+msgstr "Birinchi so'rovingizni yuborish uchun «Yangi so'rov» tugmasini bosing."
+
+msgid "Previous"
+msgstr "Oldingi"
+
+msgid "Previous task"
+msgstr "Oldingi vazifa"
+
+msgid "Previous week"
+msgstr "Oldingi hafta"
+
+msgid "Priority"
+msgstr "Muhimlik darajasi"
+
+msgid "Priority Rank"
+msgstr "Muhimlik tartibi"
+
+msgid "Private"
+msgstr "Shaxsiy"
+
+msgid "Progress"
+msgstr "Bajarilish"
+
+msgid "Project"
+msgstr "Loyiha"
+
+msgid "Project Name"
+msgstr "Loyiha nomi"
+
+msgid "Project actions"
+msgstr "Loyiha amallari"
+
+msgid "Project archived"
+msgstr "Loyiha arxivlandi"
+
+msgid "Project created"
+msgstr "Loyiha yaratildi"
+
+msgid "Project restored"
+msgstr "Loyiha tiklandi"
+
+msgid "Project updated"
+msgstr "Loyiha yangilandi"
+
+msgid "Projects"
+msgstr "Loyihalar"
+
+msgid "Projects group related tasks, for example Website or Server Infrastructure."
+msgstr "Loyihalar o'zaro bog'liq vazifalarni birlashtiradi, masalan, «Veb-sayt» yoki «Server infratuzilmasi»."
+
+msgid "Query (JSON)"
+msgstr "Parametrlar (JSON)"
+
+msgid "Question sent"
+msgstr "Savol yuborildi"
+
+msgid "Read all"
+msgstr "Barchasini o'qish"
+
+msgid "Reason"
+msgstr "Sabab"
+
+msgid "Reason (optional)"
+msgstr "Sabab (ixtiyoriy)"
+
+msgid "Reason the requester will see"
+msgstr "So'rovchi ko'radigan sabab"
+
+msgid "Received"
+msgstr "Kelib tushdi"
+
+msgid "Receives new requests"
+msgstr "Yangi so'rovlarni qabul qiladi"
+
+msgid "Reject"
+msgstr "Rad etish"
+
+msgid "Reject request"
+msgstr "So'rovni rad etish"
+
+msgid "Remind Days Before Due Date"
+msgstr "Muddatdan oldin eslatish (kun)"
+
+msgid "Remind before the due date (days)"
+msgstr "Muddatdan oldin eslatish (kun)"
+
+msgid "Remove"
+msgstr "Olib tashlash"
+
+msgid "Remove filter"
+msgstr "Filtrni olib tashlash"
+
+msgid "Remove from favorites"
+msgstr "Sevimlilardan olib tashlash"
+
+msgid "Reopen"
+msgstr "Qayta ochish"
+
+msgid "Reopen Reason"
+msgstr "Qayta ochish sababi"
+
+msgid "Reopen Requested"
+msgstr "Qayta ochish so'ralgan"
+
+msgid "Reopen asked"
+msgstr "Qayta ochish so'ralgan"
+
+msgid "Reopened"
+msgstr "Qayta ochildi"
+
+msgid "Replied"
+msgstr "Javob berildi"
+
+msgid "Reply"
+msgstr "Javob berish"
+
+msgid "Reply in the comments below. The request continues after your answer."
+msgstr "Quyidagi izohlarda javob bering. Javobingizdan so'ng so'rov ustida ish davom etadi."
+
+msgid "Reports"
+msgstr "Hisobotlar"
+
+msgid "Request rejected"
+msgstr "So'rov rad etildi"
+
+msgid "Request sent"
+msgstr "So'rov yuborildi"
+
+msgid "Request type"
+msgstr "So'rov turi"
+
+msgid "Request withdrawn"
+msgstr "So'rov qaytarib olindi"
+
+#, python-brace-format
+msgid "Request {0} sent. We will keep you posted here."
+msgstr "{0} so'rovi yuborildi. Yangiliklar haqida shu yerda xabar berib boramiz."
+
+msgid "Requested By"
+msgstr "So'rovchi"
+
+msgid "Requested Urgency"
+msgstr "So'ralgan shoshilinchlik"
+
+msgid "Requested urgency"
+msgstr "So'ralgan shoshilinchlik"
+
+msgid "Requester"
+msgstr "So'rovchi"
+
+msgid "Requesters Can Select"
+msgstr "So'rovchilar tanlay oladi"
+
+msgid "Requesters Can Withdraw Unprocessed Requests"
+msgstr "So'rovchilar ko'rib chiqilmagan so'rovlarni qaytarib olishi mumkin"
+
+msgid "Requests"
+msgstr "So'rovlar"
+
+msgid "Research"
+msgstr "Tadqiqot"
+
+msgid "Restore"
+msgstr "Tiklash"
+
+msgid "Restore project"
+msgstr "Loyihani tiklash"
+
+msgid "Restored"
+msgstr "Tiklandi"
+
+msgid "Running"
+msgstr "Ishlamoqda"
+
+msgid "Same as my account"
+msgstr "Hisobimdagidek"
+
+msgid "Save"
+msgstr "Saqlash"
+
+msgid "Save view"
+msgstr "Ko'rinishni saqlash"
+
+msgid "Saved view"
+msgstr "Saqlangan ko'rinish"
+
+msgid "Saved views"
+msgstr "Saqlangan ko'rinishlar"
+
+msgid "Saves the current filters, sorting and grouping."
+msgstr "Joriy filtrlar, saralash va guruhlashni saqlaydi."
+
+msgid "Search"
+msgstr "Qidirish"
+
+msgid "Search requests"
+msgstr "So'rovlarni qidirish"
+
+msgid "Search tasks"
+msgstr "Vazifalarni qidirish"
+
+msgid "Search tasks or type a command"
+msgstr "Vazifa qidiring yoki buyruq kiriting"
+
+msgid "Search…"
+msgstr "Qidirish…"
+
+msgid "Select"
+msgstr "Tanlash"
+
+msgid "Select a range"
+msgstr "Oraliqni tanlash"
+
+msgid "Select task"
+msgstr "Vazifani tanlash"
+
+msgid "Send"
+msgstr "Yuborish"
+
+msgid "Send Email Notifications"
+msgstr "Email orqali bildirishnoma yuborish"
+
+msgid "Send question"
+msgstr "Savol yuborish"
+
+msgid "Send request"
+msgstr "So'rov yuborish"
+
+msgid "Settings"
+msgstr "Sozlamalar"
+
+msgid "Settings saved"
+msgstr "Sozlamalar saqlandi"
+
+msgid "Settings sections"
+msgstr "Sozlamalar bo'limlari"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Show"
+msgstr "Ko'rsatish"
+
+msgid "Show chart"
+msgstr "Diagrammani ko'rsatish"
+
+msgid "Show more"
+msgstr "Yana ko'rsatish"
+
+msgid "Show shortcuts"
+msgstr "Tezkor tugmalarni ko'rsatish"
+
+msgid "Show table"
+msgstr "Jadvalni ko'rsatish"
+
+msgid "Sidebar Collapsed"
+msgstr "Yon panel yig'ilgan"
+
+msgid "Skip to content"
+msgstr "Asosiy mazmunga o'tish"
+
+msgid "Someone comments on your task or mentions you."
+msgstr "Kimdir vazifangizga izoh qoldirsa yoki sizni tilga olsa."
+
+msgid "Someone else changed this task. The latest version is now shown."
+msgstr "Bu vazifani boshqa kimdir o'zgartirdi. Hozir eng so'nggi versiya ko'rsatilmoqda."
+
+msgid "Something went wrong. Please try again."
+msgstr "Nimadir xato ketdi. Qaytadan urinib ko'ring."
+
+msgid "Sort"
+msgstr "Saralash"
+
+msgid "Sort Order"
+msgstr "Saralash tartibi"
+
+msgid "Source"
+msgstr "Manba"
+
+msgid "Spent"
+msgstr "Sarflangan"
+
+msgid "Standard"
+msgstr "Oddiy"
+
+msgid "Start Date"
+msgstr "Boshlanish sanasi"
+
+msgid "Start the timer on a task, or add time by hand from the task panel."
+msgstr "Vazifada taymerni ishga tushiring yoki vaqtni vazifa panelidan qo'lda qo'shing."
+
+msgid "Start timer"
+msgstr "Taymerni ishga tushirish"
+
+msgid "Started At"
+msgstr "Boshlangan vaqti"
+
+msgid "State"
+msgstr "Joriy holat"
+
+msgid "Status"
+msgstr "Holat"
+
+msgid "Status Before Waiting"
+msgstr "Kutishdan oldingi holat"
+
+msgid "Status changes"
+msgstr "Holat o'zgarishlari"
+
+msgid "Status changes, completion, reopening and questions."
+msgstr "Holat o'zgarishi, bajarilishi, qayta ochilishi va savollar."
+
+msgid "Stop timer"
+msgstr "Taymerni to'xtatish"
+
+msgid "Submit"
+msgstr "Yuborish"
+
+msgid "Subtasks"
+msgstr "Kichik vazifalar"
+
+msgid "Support Request"
+msgstr "Yordam so'rovi"
+
+#, python-brace-format
+msgid "Switch to {0}"
+msgstr "Mavzuga o'tish: {0}"
+
+msgid "System"
+msgstr "Tizim"
+
+msgid "System theme"
+msgstr "Tizim mavzusi"
+
+msgid "Tags"
+msgstr "Teglar"
+
+msgid "Take"
+msgstr "O'zimga olish"
+
+msgid "Target"
+msgstr "Mo'ljal"
+
+msgid "Target Date"
+msgstr "Mo'ljallangan sana"
+
+msgid "Target date"
+msgstr "Mo'ljallangan sana"
+
+msgid "Task"
+msgstr "Vazifa"
+
+msgid "Task history cannot be deleted"
+msgstr "Vazifa tarixini o'chirib bo'lmaydi"
+
+msgid "Task history cannot be written directly"
+msgstr "Vazifa tarixiga to'g'ridan-to'g'ri yozib bo'lmaydi"
+
+msgid "Task list"
+msgstr "Vazifalar ro'yxati"
+
+msgid "Task not found"
+msgstr "Vazifa topilmadi"
+
+msgid "Task title"
+msgstr "Vazifa nomi"
+
+msgid "Task type"
+msgstr "Vazifa turi"
+
+msgid "Task type saved"
+msgstr "Vazifa turi saqlandi"
+
+msgid "Task types"
+msgstr "Vazifa turlari"
+
+#, python-brace-format
+msgid "Task {0} not found"
+msgstr "{0} vazifasi topilmadi"
+
+msgid "Tasks by developer"
+msgstr "Dasturchilar bo'yicha vazifalar"
+
+msgid "Tasks you accept or that are assigned to you show up here."
+msgstr "Siz qabul qilgan yoki sizga biriktirilgan vazifalar shu yerda ko'rinadi."
+
+msgid "Team"
+msgstr "Jamoa"
+
+msgid "Team For New Requests"
+msgstr "Yangi so'rovlar uchun jamoa"
+
+msgid "Team Name"
+msgstr "Jamoa nomi"
+
+msgid "Team saved"
+msgstr "Jamoa saqlandi"
+
+msgid "Teams"
+msgstr "Jamoalar"
+
+msgid "Teams decide which developers see which requests."
+msgstr "Jamoalar qaysi dasturchi qaysi so'rovlarni ko'rishini belgilaydi."
+
+msgid "Thank you! Marked as confirmed."
+msgstr "Rahmat! Tasdiqlangan deb belgilandi."
+
+msgid "Thank you! The request is closed."
+msgstr "Rahmat! So'rov yopildi."
+
+msgid "The date range is too long"
+msgstr "Sana oralig'i juda uzun"
+
+msgid "The description has unsaved changes."
+msgstr "Tavsifda saqlanmagan o'zgarishlar bor."
+
+msgid "The developer asked a question."
+msgstr "Dasturchi savol berdi."
+
+msgid "The developer needs more information"
+msgstr "Dasturchiga qo'shimcha ma'lumot kerak"
+
+msgid "The end time is before the start time"
+msgstr "Tugash vaqti boshlanish vaqtidan oldin"
+
+msgid "The file could not be uploaded"
+msgstr "Faylni yuklab bo'lmadi"
+
+msgid "The kinds of work people can submit."
+msgstr "Foydalanuvchilar yubora oladigan ish turlari."
+
+msgid "The link may be old, or you may not have access to it."
+msgstr "Havola eskirgan yoki sizda unga ruxsat yo'q bo'lishi mumkin."
+
+msgid "The request is already being processed and cannot be edited"
+msgstr "So'rov allaqachon ko'rib chiqilmoqda, uni tahrirlab bo'lmaydi"
+
+msgid "The requester asked to reopen"
+msgstr "So'rovchi qayta ochishni so'radi"
+
+msgid "The requester sees this question and gets a notification."
+msgstr "So'rovchi bu savolni ko'radi va bildirishnoma oladi."
+
+msgid "The requester will see the reason."
+msgstr "So'rovchi sababni ko'radi."
+
+msgid "The target date is before the start date"
+msgstr "Mo'ljallangan sana boshlanish sanasidan oldin"
+
+msgid "The task cannot be changed"
+msgstr "Vazifani o'zgartirib bo'lmaydi"
+
+msgid "The text is too long"
+msgstr "Matn juda uzun"
+
+msgid "The work is done"
+msgstr "Ish bajarildi"
+
+msgid "Theme"
+msgstr "Mavzu"
+
+msgid "This Week"
+msgstr "Shu hafta"
+
+msgid "This action is not available for this task"
+msgstr "Bu amal ushbu vazifa uchun mavjud emas"
+
+msgid "This month"
+msgstr "Shu oy"
+
+msgid "This page does not exist."
+msgstr "Bunday sahifa mavjud emas."
+
+msgid "This request type cannot be selected"
+msgstr "Bu so'rov turini tanlab bo'lmaydi"
+
+msgid "This week"
+msgstr "Shu hafta"
+
+msgid "Time"
+msgstr "Vaqt"
+
+msgid "Time added"
+msgstr "Vaqt qo'shildi"
+
+msgid "Time is recorded only for yourself"
+msgstr "Vaqtni faqat o'zingiz uchun yozishingiz mumkin"
+
+msgid "Timer"
+msgstr "Taymer"
+
+msgid "Timer stopped"
+msgstr "Taymer to'xtatildi"
+
+msgid "Title"
+msgstr "Sarlavha"
+
+msgid "Title is required"
+msgstr "Sarlavha kiritilishi shart"
+
+msgid "To"
+msgstr "Gacha"
+
+msgid "To Do"
+msgstr "Bajarilishi kerak"
+
+msgid "Today"
+msgstr "Bugun"
+
+msgid "Today Order"
+msgstr "Bugungi tartib"
+
+msgid "Tomorrow"
+msgstr "Ertaga"
+
+msgid "Total"
+msgstr "Jami"
+
+msgid "Tracked time"
+msgstr "Qayd etilgan vaqt"
+
+msgid "Try again"
+msgstr "Qayta urinish"
+
+msgid "Type"
+msgstr "Turi"
+
+msgid "Type Name"
+msgstr "Tur nomi"
+
+msgid "Unassigned"
+msgstr "Mas'ulsiz"
+
+msgid "Undo"
+msgstr "Qaytarish"
+
+msgid "Unknown action"
+msgstr "Noma'lum amal"
+
+msgid "Unknown status"
+msgstr "Noma'lum holat"
+
+#, python-brace-format
+msgid "Unknown task type: {0}"
+msgstr "Noma'lum vazifa turi: {0}"
+
+msgid "Unknown view"
+msgstr "Noma'lum ko'rinish"
+
+msgid "Unread"
+msgstr "O'qilmagan"
+
+msgid "Upcoming"
+msgstr "Rejalashtirilgan"
+
+msgid "Urgency"
+msgstr "Shoshilinchlik"
+
+msgid "Urgent"
+msgstr "Shoshilinch"
+
+msgid "User"
+msgstr "Foydalanuvchi"
+
+msgid "View"
+msgstr "Ko'rinish"
+
+msgid "View name"
+msgstr "Ko'rinish nomi"
+
+msgid "View options"
+msgstr "Ko'rinish amallari"
+
+msgid "View saved"
+msgstr "Ko'rinish saqlandi"
+
+msgid "Visibility"
+msgstr "Ko'rinish doirasi"
+
+msgid "Waiting"
+msgstr "Kutilmoqda"
+
+msgid "Waiting On"
+msgstr "Kimdan kutilmoqda"
+
+msgid "Waiting for your response"
+msgstr "Javobingiz kutilmoqda"
+
+msgid "Week"
+msgstr "Hafta"
+
+msgid "What do you need to know?"
+msgstr "Nimani bilishingiz kerak?"
+
+msgid "What do you need? e.g. Invoice will not submit"
+msgstr "Sizga nima kerak? Masalan: hisob-faktura yuborilmayapti"
+
+msgid "What information do you need?"
+msgstr "Sizga qanday ma'lumot kerak?"
+
+msgid "What is still not working?"
+msgstr "Hali nima ishlamayapti?"
+
+msgid "Who can see it"
+msgstr "Kim ko'ra oladi"
+
+msgid "Who receives new requests"
+msgstr "Yangi so'rovlarni kim qabul qiladi"
+
+msgid "Withdraw"
+msgstr "Qaytarib olish"
+
+msgid "Withdraw request"
+msgstr "So'rovni qaytarib olish"
+
+msgid "Without a person here, every developer and manager is notified."
+msgstr "Bu yerda hech kim tanlanmasa, barcha dasturchi va rahbarlarga xabar beriladi."
+
+msgid "Work is done. Please check and confirm."
+msgstr "Ish bajarildi. Iltimos, tekshirib tasdiqlang."
+
+msgid "Workspace"
+msgstr "Ish maydoni"
+
+msgid "Workspace Name"
+msgstr "Ish maydoni nomi"
+
+msgid "Workspace name"
+msgstr "Ish maydoni nomi"
+
+msgid "Write a comment… Use @ to mention"
+msgstr "Izoh yozing… Kimnidir tilga olish uchun @ yozing"
+
+msgid "Write something first"
+msgstr "Avval biror narsa yozing"
+
+msgid "Write the reason"
+msgstr "Sababni yozing"
+
+msgid "Write what information you need"
+msgstr "Qanday ma'lumot kerakligini yozing"
+
+msgid "Write why the task should be reopened"
+msgstr "Vazifani nega qayta ochish kerakligini yozing"
+
+msgid "Yesterday"
+msgstr "Kecha"
+
+msgid "You cannot change the status of this request"
+msgstr "Bu so'rovning holatini o'zgartira olmaysiz"
+
+msgid "You cannot change this field"
+msgstr "Bu maydonni o'zgartira olmaysiz"
+
+msgid "You cannot edit this task"
+msgstr "Bu vazifani tahrirlay olmaysiz"
+
+msgid "You cannot track time on this task"
+msgstr "Bu vazifaga vaqt yoza olmaysiz"
+
+msgid "You do not have access to FlowTask"
+msgstr "FlowTask tizimiga kirish huquqingiz yo'q"
+
+msgid "You do not have access to FlowTask. Ask your administrator for a FlowTask role."
+msgstr "FlowTask tizimiga kirish huquqingiz yo'q. Administratordan FlowTask rolini so'rang."
+
+msgid "You do not have permission to do this"
+msgstr "Bu amalni bajarishga ruxsatingiz yo'q"
+
+msgid "added an internal note"
+msgstr "ichki eslatma qo'shdi"
+
+msgid "archived the task"
+msgstr "vazifani arxivladi"
+
+msgid "asked for more information"
+msgstr "qo'shimcha ma'lumot so'radi"
+
+msgid "asked to reopen the task"
+msgstr "vazifani qayta ochishni so'radi"
+
+#, python-brace-format
+msgid "assigned it to {0}"
+msgstr "mas'ulni tayinladi: {0}"
+
+msgid "board"
+msgstr "Doska"
+
+msgid "bug"
+msgstr "Qo'ng'iz"
+
+msgid "calendar"
+msgstr "Taqvim"
+
+#, python-brace-format
+msgid "changed the status to {0}"
+msgstr "holatni o'zgartirdi: {0}"
+
+#, python-brace-format
+msgid "changed the type to {0}"
+msgstr "vazifa turini o'zgartirdi: {0}"
+
+msgid "circle"
+msgstr "Doira"
+
+msgid "commented"
+msgstr "izoh qoldirdi"
+
+msgid "completed the task"
+msgstr "vazifani bajardi"
+
+msgid "confirmed the work is done"
+msgstr "ish bajarilganini tasdiqladi"
+
+msgid "created the task"
+msgstr "vazifani yaratdi"
+
+msgid "drop or paste"
+msgstr "sudrab tashlang yoki joylang"
+
+msgid "e.g. Website"
+msgstr "Masalan, Veb-sayt"
+
+msgid "edited"
+msgstr "tahrirlangan"
+
+msgid "en"
+msgstr "en"
+
+msgid "flag"
+msgstr "Bayroq"
+
+msgid "flask"
+msgstr "Kolba"
+
+msgid "just now"
+msgstr "hozirgina"
+
+msgid "life-buoy"
+msgstr "Qutqaruv chambaragi"
+
+msgid "list"
+msgstr "Ro'yxat"
+
+#, python-brace-format
+msgid "marked it as a duplicate of {0}"
+msgstr "{0} vazifasining dublikati deb belgiladi"
+
+msgid "me"
+msgstr "men"
+
+msgid "min"
+msgstr "daq"
+
+msgid "minutes"
+msgstr "daqiqa"
+
+#, python-brace-format
+msgid "moved it to {0}"
+msgstr "{0} loyihasiga o'tkazdi"
+
+msgid "removed it from the project"
+msgstr "loyihadan chiqarib tashladi"
+
+msgid "removed the assignee"
+msgstr "mas'ulni olib tashladi"
+
+msgid "removed the due date"
+msgstr "muddatni olib tashladi"
+
+msgid "renamed the task"
+msgstr "vazifa nomini o'zgartirdi"
+
+msgid "reopened the task"
+msgstr "vazifani qayta ochdi"
+
+msgid "replied to the question"
+msgstr "savolga javob berdi"
+
+msgid "restored the task"
+msgstr "vazifani tikladi"
+
+msgid "ru"
+msgstr "ru"
+
+#, python-brace-format
+msgid "set the due date to {0}"
+msgstr "muddatni belgiladi: {0}"
+
+#, python-brace-format
+msgid "set the priority to {0}"
+msgstr "muhimlik darajasini belgiladi: {0}"
+
+msgid "sparkles"
+msgstr "Uchqunlar"
+
+msgid "to close"
+msgstr "yopish"
+
+msgid "to move"
+msgstr "harakatlanish"
+
+msgid "to open"
+msgstr "ochish"
+
+msgid "user"
+msgstr "Foydalanuvchi"
+
+msgid "uz"
+msgstr "uz"
+
+msgid "wand"
+msgstr "Sehrli tayoqcha"
+
+msgid "zap"
+msgstr "Chaqmoq"
+
+#, python-brace-format
+msgid "{0} added an internal note"
+msgstr "{0} ichki eslatma qo'shdi"
+
+#, python-brace-format
+msgid "{0} asked to reopen the task"
+msgstr "{0} vazifani qayta ochishni so'radi"
+
+#, python-brace-format
+msgid "{0} assigned a task to you"
+msgstr "{0} sizga vazifa biriktirdi"
+
+#, python-brace-format
+msgid "{0} changed the status to {1}"
+msgstr "{0} holatni o'zgartirdi: {1}"
+
+#, python-brace-format
+msgid "{0} changes only through task actions"
+msgstr "«{0}» maydoni faqat vazifa amallari orqali o'zgaradi"
+
+#, python-brace-format
+msgid "{0} commented"
+msgstr "{0} izoh qoldirdi"
+
+#, python-brace-format
+msgid "{0} completed"
+msgstr "{0} vazifasi bajarildi"
+
+#, python-brace-format
+msgid "{0} completed the task"
+msgstr "{0} vazifani bajardi"
+
+#, python-brace-format
+msgid "{0} confirmed the work is done"
+msgstr "{0} ish bajarilganini tasdiqladi"
+
+#, python-brace-format
+msgid "{0} created"
+msgstr "{0} vazifasi yaratildi"
+
+#, python-brace-format
+msgid "{0} days"
+msgstr "{0} kun"
+
+#, python-brace-format
+msgid "{0} days ago"
+msgstr "{0} kun oldin"
+
+#, python-brace-format
+msgid "{0} h"
+msgstr "{0} soat"
+
+#, python-brace-format
+msgid "{0} h ago"
+msgstr "{0} soat oldin"
+
+#, python-brace-format
+msgid "{0} has no access to FlowTask"
+msgstr "{0} uchun FlowTask tizimiga kirish huquqi yo'q"
+
+#, python-brace-format
+msgid "{0} is disabled"
+msgstr "{0} foydalanuvchisi faol emas"
+
+#, python-brace-format
+msgid "{0} is larger than 25 MB"
+msgstr "{0} fayli 25 MB dan katta"
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be deleted"
+msgstr "«{0}» turi FlowTask uchun zarur, uni o'chirib bo'lmaydi"
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be disabled"
+msgstr "«{0}» turi FlowTask uchun zarur, uni faolsizlantirib bo'lmaydi"
+
+#, python-brace-format
+msgid "{0} is not a developer and cannot be assigned"
+msgstr "{0} dasturchi emas, uni mas'ul etib tayinlab bo'lmaydi"
+
+#, python-brace-format
+msgid "{0} is not a developer or manager"
+msgstr "{0} dasturchi ham, rahbar ham emas"
+
+#, python-brace-format
+msgid "{0} mentioned you"
+msgstr "{0} sizni tilga oldi"
+
+#, python-brace-format
+msgid "{0} min ago"
+msgstr "{0} daqiqa oldin"
+
+#, python-brace-format
+msgid "{0} more"
+msgstr "Yana {0} ta"
+
+#, python-brace-format
+msgid "{0} moved to {1}"
+msgstr "{0} vazifasi {1} sanasiga ko'chirildi"
+
+#, python-brace-format
+msgid "{0} needs more information from you"
+msgstr "{0} sizdan qo'shimcha ma'lumot so'ramoqda"
+
+#, python-brace-format
+msgid "{0} of {1} done"
+msgstr "{1} tadan {0} tasi bajarildi"
+
+#, python-brace-format
+msgid "{0} on {1} will be removed."
+msgstr "{1} vazifasi bo'yicha {0} o'chiriladi."
+
+#, python-brace-format
+msgid "{0} open"
+msgstr "{0} ta ochiq"
+
+#, python-brace-format
+msgid "{0} reopened the task"
+msgstr "{0} vazifani qayta ochdi"
+
+#, python-brace-format
+msgid "{0} replied"
+msgstr "{0} javob berdi"
+
+#, python-brace-format
+msgid "{0} selected"
+msgstr "{0} ta tanlandi"
+
+#, python-brace-format
+msgid "{0} sent a new request"
+msgstr "{0} yangi so'rov yubordi"
+
+#, python-brace-format
+msgid "{0} tasks"
+msgstr "{0} ta vazifa"
+
+#, python-brace-format
+msgid "{0} tasks could not be changed: {1}"
+msgstr "{0} ta vazifani o'zgartirib bo'lmadi: {1}"
+
+#, python-brace-format
+msgid "{0} tasks updated"
+msgstr "{0} ta vazifa yangilandi"
+
+#, python-brace-format, python-format
+msgid "{0}% done"
+msgstr "{0}% bajarildi"
+
+#, python-brace-format
+msgid "{0}h"
+msgstr "{0} soat"
+
+#, python-brace-format
+msgid "{0}h {1}m"
+msgstr "{0} soat {1} daq"
+
+#, python-brace-format
+msgid "{0}m"
+msgstr "{0} daq"
+
+msgid "Attach files or paste a screenshot"
+msgstr "Fayl biriktiring yoki skrinshotni joylang"
+
+msgid "Switch to light theme"
+msgstr "Yorug' mavzuga o'tish"
+
+msgid "Switch to dark theme"
+msgstr "Qorong'i mavzuga o'tish"
+
+msgid "Use the system theme"
+msgstr "Tizim mavzusidan foydalanish"
+
+msgid "The project has unsaved changes."
+msgstr "Loyihadagi o'zgarishlar saqlanmagan."
+
+msgid "Indigo"
+msgstr "To'q ko'k"
+
+msgid "Blue"
+msgstr "Ko'k"
+
+msgid "Cyan"
+msgstr "Moviy"
+
+msgid "Green"
+msgstr "Yashil"
+
+msgid "Yellow"
+msgstr "Sariq"
+
+msgid "Orange"
+msgstr "To'q sariq"
+
+msgid "Red"
+msgstr "Qizil"
+
+msgid "Pink"
+msgstr "Pushti"
+
+msgid "Purple"
+msgstr "Binafsha"
+
+msgid "Gray"
+msgstr "Kulrang"
+
+msgid "Signed in again. You can carry on."
+msgstr "Qayta kirdingiz. Ishni davom ettirishingiz mumkin."
+
+msgid "Still signed out. Sign in in the other tab first."
+msgstr "Hali tizimga kirilmagan. Avval boshqa varaqda kiring."
+
+msgid "Your session has ended. Sign in again in a new tab; what you typed here stays."
+msgstr "Seans tugadi. Yangi varaqda qayta kiring; bu yerda yozganlaringiz saqlanib qoladi."
+
+msgid "Sign in"
+msgstr "Kirish"
+
+msgid "I have signed in"
+msgstr "Men kirdim"
+
+msgid "Reorder a board card"
+msgstr "Doskadagi karta tartibini o'zgartirish"
+
+msgid "Move a task by a day"
+msgstr "Vazifani bir kunga surish"
+
+msgid "Move a task by a week"
+msgstr "Vazifani bir haftaga surish"
+
+msgid "Rename"
+msgstr "Nomini o'zgartirish"
+
+msgid "Update with current filters"
+msgstr "Joriy filtrlar bilan yangilash"
+
+msgid "Move up"
+msgstr "Yuqoriga"
+
+msgid "Move down"
+msgstr "Pastga"
+
+msgid "Rename view"
+msgstr "Ko'rinish nomini o'zgartirish"
+
+msgid "Log out"
+msgstr "Chiqish"
+
+msgid "Time saved"
+msgstr "Vaqt saqlandi"
+
+#, python-brace-format
+msgid "The timer ran for {0} and was stopped."
+msgstr "Taymer {0} ishladi va to'xtatildi."
+
+#, python-brace-format
+msgid "{0} more to check"
+msgstr "Yana {0} ta tekshirish kerak"
+
+msgid "Actual time"
+msgstr "Haqiqiy vaqt"
+
+msgid "Hours"
+msgstr "Soat"
+
+msgid "h"
+msgstr "soat"
+
+msgid "It was right"
+msgstr "To'g'ri edi"
+
+#, python-brace-format
+msgid "Accept {0}"
+msgstr "{0} ni qabul qilish"
+
+#, python-brace-format
+msgid "View {0}"
+msgstr "{0} ni ko'rish"
+
+#, python-brace-format
+msgid "Open {0}"
+msgstr "{0} ni ochish"
+
+#, python-brace-format
+msgid "Download {0}"
+msgstr "{0} ni yuklab olish"
+
+msgid "Download"
+msgstr "Yuklab olish"
+
+#, python-brace-format
+msgid "Delete {0}"
+msgstr "{0} ni o'chirish"
+
+msgid "The task cannot move further this way"
+msgstr "Vazifani bu tomonga boshqa surib bo'lmaydi"
+
+#, python-brace-format
+msgid "Created: {0}"
+msgstr "Yaratilgan: {0}"
+
+#, python-brace-format
+msgid "Due: {0}"
+msgstr "Muddat: {0}"
+
+msgid "Completion"
+msgstr "Bajarilishi"
+
+msgid "Any"
+msgstr "Hammasi"
+
+msgid "Accept…"
+msgstr "Qabul qilish…"
+
+msgid "Files to attach"
+msgstr "Biriktiriladigan fayllar"
+
+#, python-brace-format
+msgid "Uploading {0}"
+msgstr "{0} yuklanmoqda"
+
+msgid "Retry"
+msgstr "Qayta urinish"
+
+#, python-brace-format
+msgid "Cancel upload of {0}"
+msgstr "{0} yuklanishini bekor qilish"
+
+#, python-brace-format
+msgid "Remove {0}"
+msgstr "{0} ni olib tashlash"
+
+msgid "Cancel upload"
+msgstr "Yuklashni bekor qilish"
+
+msgid "Some files were not attached. Retry them, or open the task and attach them later."
+msgstr "Ba'zi fayllar biriktirilmadi. Qayta urinib ko'ring yoki vazifani ochib keyinroq biriktiring."
+
+msgid "Clear draft"
+msgstr "Qoralamani tozalash"
+
+#, python-brace-format
+msgid "Request {0} sent"
+msgstr "{0} so'rovi yuborildi"
+
+msgid "Some files were not attached. Retry them, or open the request and attach them later."
+msgstr "Ba'zi fayllar biriktirilmadi. Qayta urinib ko'ring yoki so'rovni ochib keyinroq biriktiring."
+
+msgid "Open request"
+msgstr "So'rovni ochish"
+
+msgid "Your comment edit is not saved."
+msgstr "Izohdagi o'zgarish saqlanmagan."
+
+#, python-brace-format
+msgid "Attaching {0} file to {1}"
+msgstr "{1} ga {0} ta fayl biriktirilmoqda"
+
+#, python-brace-format
+msgid "Attaching {0} files to {1}"
+msgstr "{1} ga {0} ta fayl biriktirilmoqda"
+
+msgid "Back"
+msgstr "Orqaga"
+
+msgid "Tasks"
+msgstr "Vazifalar"
+
+#, python-brace-format
+msgid "Select {0}"
+msgstr "{0} ni tanlash"
+
+msgid "Time added. The timer is running on this task too, so check the time is not counted twice."
+msgstr "Vaqt qo'shildi. Bu vazifada taymer ham ishlayapti, vaqt ikki marta hisoblanmaganini tekshiring."
+
+#, python-brace-format
+msgid "Spent {0} of {1}"
+msgstr "{1} dan {0} sarflandi"
+
+#, python-brace-format
+msgid "Spent {0}"
+msgstr "{0} sarflandi"
+
+msgid "Only the latest 1000 entries of each kind are shown."
+msgstr "Har bir turdan faqat oxirgi 1000 ta yozuv ko'rsatiladi."
+
+#, python-brace-format
+msgid "First written as: {0}"
+msgstr "Dastlab shunday yozilgan: {0}"
+
+#, python-brace-format
+msgid "Attached {0} file"
+msgstr "{0} ta fayl biriktirildi"
+
+msgid "Picture viewer"
+msgstr "Rasmni ko'rish"
+
+msgid "Zoom out"
+msgstr "Kichraytirish"
+
+msgid "Actual size"
+msgstr "Asl o'lcham"
+
+msgid "Zoom in"
+msgstr "Kattalashtirish"
+
+msgid "Download original"
+msgstr "Aslini yuklab olish"
+
+msgid "This picture cannot be shown here."
+msgstr "Bu rasmni bu yerda ko'rsatib bo'lmaydi."
+
+msgid "Previous picture"
+msgstr "Oldingi rasm"
+
+msgid "Next picture"
+msgstr "Keyingi rasm"
+
+#, python-brace-format
+msgid "Picture {0} of {1}"
+msgstr "{1} tadan {0}-rasm"
+
+msgid "Could not load this"
+msgstr "Buni yuklab bo'lmadi"
+
+msgid "Your session has ended. Sign in again, then reload this page."
+msgstr "Seans tugadi. Qayta kiring, keyin sahifani yangilang."
+
+msgid "Upload cancelled"
+msgstr "Yuklash bekor qilindi"
+
+msgid "Your session has ended. Sign in again, then press Retry."
+msgstr "Seans tugadi. Qayta kiring, keyin «Qayta urinish» ni bosing."
+
+#, python-brace-format
+msgid "{0} is too large for the server"
+msgstr "{0} server uchun juda katta"
+
+#, python-brace-format
+msgid "{0} could not be uploaded"
+msgstr "{0} ni yuklab bo'lmadi"
+
+#, python-brace-format
+msgid "Cancel {0} tasks"
+msgstr "{0} ta vazifani bekor qilish"
+
+msgid "Reason the requesters will see"
+msgstr "So'rovchilar ko'radigan sabab"
+
+msgid "Cancel tasks"
+msgstr "Vazifalarni bekor qilish"
+
+#, python-brace-format
+msgid "{0} files"
+msgstr "{0} fayllari"
+
+msgid "Files without an extension"
+msgstr "Kengaytmasiz fayllar"
+
+#, python-brace-format
+msgid "{0} cannot be attached. Allowed: {1}"
+msgstr "{0} biriktirilmaydi. Ruxsat etilgan: {1}"
+
+#, python-brace-format
+msgid "The file {0} is empty"
+msgstr "{0} fayli bo'sh"
+
+#, python-brace-format
+msgid "{0} is larger than {1} MB"
+msgstr "{0} {1} MB dan katta"
+
+#, python-brace-format
+msgid "Could not save your settings: {0}"
+msgstr "Sozlamalaringizni saqlab bo'lmadi: {0}"
+
+msgid "View updated"
+msgstr "Ko'rinish yangilandi"
+
+msgid "You have no activity yet."
+msgstr "Sizda hali faollik yo'q."
+
+#, python-brace-format
+msgid "{0}: deadline removed"
+msgstr "{0}: muddat olib tashlandi"
+
+msgid "Move to date"
+msgstr "Sanaga ko'chirish"
+
+msgid "Project not found"
+msgstr "Loyiha topilmadi"
+
+msgid "It may have been deleted, or you do not have access to it."
+msgstr "U o'chirilgan bo'lishi yoki sizda unga ruxsat yo'qligi mumkin."
+
+msgid "No archived projects."
+msgstr "Arxivlangan loyihalar yo'q."
+
+#, python-brace-format
+msgid "{0} task updated"
+msgstr "{0} ta vazifa yangilandi"
+
+#, python-brace-format
+msgid "{0} task could not be changed: {1}"
+msgstr "{0} ta vazifani o'zgartirib bo'lmadi: {1}"
+
+#, python-brace-format
+msgid "{0} task"
+msgstr "{0} ta vazifa"
+
+msgid "Clipboard"
+msgstr "Planshet"
+
+msgid "Sparkles"
+msgstr "Uchqunlar"
+
+msgid "Magic wand"
+msgstr "Sehrli tayoqcha"
+
+msgid "Life buoy"
+msgstr "Qutqaruv chambaragi"
+
+msgid "Flask"
+msgstr "Kolba"
+
+msgid "Person"
+msgstr "Odam"
+
+msgid "Flag"
+msgstr "Bayroq"
+
+msgid "Lightning"
+msgstr "Chaqmoq"
+
+msgid "Circle"
+msgstr "Doira"
+
+msgid "File type not allowed"
+msgstr "Fayl turiga ruxsat yo'q"
+
+#, python-brace-format
+msgid "This site does not accept {0} files"
+msgstr "Bu sayt {0} fayllarini qabul qilmaydi"
+
+msgid "Only the author can attach files to a comment"
+msgstr "Izohga faqat uning muallifi fayl biriktira oladi"
+
+msgid "The file has no name"
+msgstr "Faylning nomi yo'q"
+
+msgid "File too large"
+msgstr "Fayl juda katta"
+
+#, python-brace-format
+msgid "{0} could not be read. It may be damaged; try another file."
+msgstr "{0} ni o'qib bo'lmadi. U buzilgan bo'lishi mumkin; boshqa fayl bilan urinib ko'ring."
+
+msgid "File not saved"
+msgstr "Fayl saqlanmadi"
+
+msgid "Choose a file to attach"
+msgstr "Biriktirish uchun fayl tanlang"
+
+#, python-brace-format
+msgid "Project {0} was not found."
+msgstr "{0} loyihasi topilmadi."
+
+#, python-brace-format
+msgid "No active user {0} was found."
+msgstr "{0} faol foydalanuvchisi topilmadi."
+
+msgid "This task does not exist, or you have no access to it."
+msgstr "Bu vazifa mavjud emas yoki sizda unga ruxsat yo'q."
+
+msgid "Someone else changed this task. Reload the list and try again."
+msgstr "Bu vazifani boshqa kishi o'zgartirdi. Ro'yxatni yangilab, qayta urinib ko'ring."
+
+msgid "You cannot change this task."
+msgstr "Siz bu vazifani o'zgartira olmaysiz."
+
+msgid "A required field of this task is empty."
+msgstr "Bu vazifaning majburiy maydoni bo'sh."
+
+msgid "A value chosen for this task no longer exists."
+msgstr "Bu vazifa uchun tanlangan qiymat endi mavjud emas."
+
+msgid "This task could not be saved."
+msgstr "Bu vazifani saqlab bo'lmadi."
+
+msgid "Time cannot be recorded for a future date"
+msgstr "Kelgusi sana uchun vaqt yozib bo'lmaydi"
+
+msgid "Stop the timer before changing this entry"
+msgstr "Bu yozuvni o'zgartirishdan oldin taymerni to'xtating"
+
+msgid "Someone else changed this in the meantime. Reload and try again."
+msgstr "Bu orada buni boshqa kishi o'zgartirdi. Yangilab, qayta urinib ko'ring."
+
+msgid "Only the person who attached this file, or a manager, can remove it"
+msgstr "Bu faylni faqat uni biriktirgan kishi yoki rahbar olib tashlay oladi"
+
+msgid "Tasks cannot be deleted. Archive the task instead."
+msgstr "Vazifalarni o'chirib bo'lmaydi. Uning o'rniga vazifani arxivlang."
+
+#, python-brace-format
+msgid "{0} cannot be changed"
+msgstr "{0} ni o'zgartirib bo'lmaydi"
+
+msgid "This task type is turned off"
+msgstr "Bu vazifa turi o'chirilgan"
+
+msgid "Department comes from the requester's employee record"
+msgstr "Bo'lim so'rovchining xodim kartochkasidan olinadi"
+
+msgid "An employee's request stays visible to the team and managers"
+msgstr "Xodimning so'rovi jamoa va rahbarlarga ko'rinib turadi"
+
+msgid "The task is assigned to someone else, so it cannot become personal"
+msgstr "Vazifa boshqa kishiga biriktirilgan, shuning uchun u shaxsiy bo'la olmaydi"
+
+msgid "Subtasks that belong to other people keep this task visible"
+msgstr "Boshqa kishilarga tegishli kichik vazifalar bu vazifani ko'rinadigan qilib turadi"
+
+msgid "Write why the task is cancelled"
+msgstr "Vazifa nega bekor qilinganini yozing"
+
+msgid "Reason needed"
+msgstr "Sabab kerak"
+
+#, python-brace-format
+msgid "{0} is not in the team {1}. Choose someone from the team."
+msgstr "{0} {1} jamoasida emas. Jamoadan kimnidir tanlang."
+
+msgid "Only developers and managers can add or remove followers"
+msgstr "Kuzatuvchilarni faqat dasturchilar va rahbarlar qo'sha yoki olib tashlay oladi"
+
+msgid "You cannot add subtasks to this task"
+msgstr "Bu vazifaga kichik vazifa qo'sha olmaysiz"
+
+msgid "This can no longer be undone"
+msgstr "Buni endi qaytarib bo'lmaydi"
+
+#, python-brace-format
+msgid "{0} created a request on your behalf"
+msgstr "{0} siz nomingizdan so'rov yaratdi"
+
+#, python-brace-format
+msgid "{0} added you as a follower"
+msgstr "{0} sizni kuzatuvchi qilib qo'shdi"
+
+msgid "Start date"
+msgstr "Boshlanish sanasi"
+
+msgid "Everyone in the team"
+msgstr "Jamoadagi hamma"
+
+msgid "Start"
+msgstr "Boshlanish"
+
+msgid "Folder"
+msgstr "Papka"
+
+msgid "Globe"
+msgstr "Globus"
+
+msgid "Server"
+msgstr "Server"
+
+msgid "Database"
+msgstr "Ma'lumotlar bazasi"
+
+msgid "Code"
+msgstr "Kod"
+
+msgid "Phone"
+msgstr "Telefon"
+
+msgid "Truck"
+msgstr "Yuk mashinasi"
+
+msgid "Box"
+msgstr "Quti"
+
+msgid "Shopping cart"
+msgstr "Savat"
+
+msgid "Factory"
+msgstr "Zavod"
+
+msgid "Building"
+msgstr "Bino"
+
+msgid "Briefcase"
+msgstr "Portfel"
+
+msgid "Chart"
+msgstr "Diagramma"
+
+msgid "People"
+msgstr "Odamlar"
+
+msgid "Wrench"
+msgstr "Kalit"
+
+msgid "The start date is after the due date"
+msgstr "Boshlanish sanasi muddatdan keyin turibdi"
+
+#, python-brace-format
+msgid "Account: {0}"
+msgstr "Hisob: {0}"
+
+msgid "Make personal"
+msgstr "Shaxsiy qilish"
+
+msgid "Show to the team"
+msgstr "Jamoaga ko'rsatish"
+
+msgid "Make a subtask of…"
+msgstr "Boshqa vazifaga kichik vazifa qilish…"
+
+msgid "Make a subtask of"
+msgstr "Kichik vazifa qilish"
+
+msgid "Parent task number, e.g. 12 or FT-00012"
+msgstr "Ota vazifa raqami, masalan 12 yoki FT-00012"
+
+msgid "Move"
+msgstr "Ko'chirish"
+
+msgid "Remove from parent"
+msgstr "Ota vazifadan ajratish"
+
+msgid "Choose"
+msgstr "Tanlash"
+
+msgid "No estimate"
+msgstr "Baholanmagan"
+
+msgid "Set"
+msgstr "Qo'yish"
+
+msgid "Work"
+msgstr "Ish"
+
+msgid "Request"
+msgstr "So'rov"
+
+msgid "Organize"
+msgstr "Tartib"
+
+msgid "Chosen by the requester. The team decides the priority."
+msgstr "So'rovchi tanlagan. Muhimlik darajasini jamoa belgilaydi."
+
+msgid "Open the task again before changing it, or send the version you edited."
+msgstr "O'zgartirishdan oldin vazifani qayta oching yoki tahrirlagan versiyangizni yuboring."
+
+msgid "Back to the main system"
+msgstr "Asosiy tizimga qaytish"
+
+msgid "You cannot change who is assigned to this task"
+msgstr "Bu vazifaning mas'ulini o'zgartira olmaysiz"
+
+#, python-brace-format
+msgid "Comments on FlowTask tasks are written in FlowTask, so the requester and the team see them and are notified. Open {0} in FlowTask."
+msgstr "FlowTask vazifalariga izohlar FlowTask'da yoziladi: shunda so'rovchi va jamoa ularni ko'radi va xabar oladi. {0} ni FlowTask'da oching."
+
+msgid "Use FlowTask"
+msgstr "FlowTask'dan foydalaning"
+
+msgid "Only the assignee can complete this to-do."
+msgstr "Bu vazifani faqat mas'ul yakunlay oladi."

@@ -12,6 +12,7 @@
   "started_at",
   "ended_at",
   "minutes",
+  "needs_review",
   "note"
  ],
  "fields": [
@@ -70,6 +71,14 @@
    "non_negative": 1
   },
   {
+   "default": "0",
+   "description": "Set when a timer ran longer than 24 hours: the time is kept, the owner checks and corrects it.",
+   "fieldname": "needs_review",
+   "fieldtype": "Check",
+   "label": "Needs Review",
+   "read_only": 1
+  },
+  {
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note"
@@ -77,7 +86,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-20 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "FlowTask",
  "name": "FlowTask Time Entry",

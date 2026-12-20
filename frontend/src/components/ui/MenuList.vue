@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch, type Component } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch, type Component } from 'vue'
 import { Check, Search } from '@lucide/vue'
 import { __ } from '@/lib/i18n'
 
@@ -22,6 +22,9 @@ const q = ref('')
 const active = ref(0)
 const input = ref<HTMLInputElement | null>(null)
 const list = ref<HTMLElement | null>(null)
+/** Option ids, so the focused list or search box can say which option is highlighted. */
+const uid = useId()
+const activeId = computed(() => (shown.value.length ? `${uid}-${active.value}` : undefined))
 
 const shown = computed(() => {
   const s = q.value.trim().toLowerCase()
@@ -48,7 +51,12 @@ function pick(o?: MenuOption) {
 function onKey(e: KeyboardEvent) {
   if (e.key === 'ArrowDown') (e.preventDefault(), move(1))
   else if (e.key === 'ArrowUp') (e.preventDefault(), move(-1))
-  else if (e.key === 'Enter') (e.preventDefault(), pick(shown.value[active.value]))
+  else if (e.key === 'Enter') (e.preventDefault(), e.stopPropagation(), pick(shown.value[active.value]))
+  else if (/^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && e.target !== input.value) {
+    // the number shown next to an option picks it
+    const o = shown.value.find((x) => x.hint === e.key)
+    if (o) (e.preventDefault(), pick(o))
+  }
 }
 onMounted(() => {
   const i = props.options.findIndex((o) => isSelected(o.value))
@@ -61,14 +69,27 @@ onMounted(() => {
   <div class="flex max-h-80 flex-col" @keydown="onKey">
     <div v-if="searchable" class="flex items-center gap-2 border-b border-line px-2.5">
       <Search class="size-3.5 text-faint" aria-hidden="true" />
-      <input ref="input" v-model="q" :placeholder="placeholder || __('Search…')" class="h-9 w-full bg-transparent text-13 outline-none placeholder:text-faint" />
+      <input
+        ref="input"
+        v-model="q"
+        role="combobox"
+        aria-expanded="true"
+        aria-autocomplete="list"
+        :aria-controls="`${uid}-list`"
+        :aria-activedescendant="activeId"
+        :aria-label="placeholder || __('Search…')"
+        :placeholder="placeholder || __('Search…')"
+        class="h-9 w-full bg-transparent text-13 outline-none placeholder:text-faint"
+      />
     </div>
-    <div ref="list" tabindex="-1" role="listbox" class="overflow-y-auto p-1 outline-none">
+    <div :id="`${uid}-list`" ref="list" tabindex="-1" role="listbox" :aria-activedescendant="activeId" class="overflow-y-auto p-1 outline-none">
       <button
         v-for="(o, i) in shown"
+        :id="`${uid}-${i}`"
         :key="o.value"
         type="button"
         role="option"
+        tabindex="-1"
         :aria-selected="isSelected(o.value)"
         :disabled="o.disabled"
         class="flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-13 disabled:opacity-40"

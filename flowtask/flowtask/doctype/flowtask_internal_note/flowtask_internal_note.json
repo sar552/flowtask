@@ -7,7 +7,8 @@
   "task",
   "content",
   "mentions",
-  "edited_on"
+  "edited_on",
+  "original_content"
  ],
  "fields": [
   {
@@ -22,8 +23,7 @@
   {
    "fieldname": "content",
    "fieldtype": "Long Text",
-   "label": "Content",
-   "reqd": 1
+   "label": "Content"
   },
   {
    "fieldname": "mentions",
@@ -36,11 +36,18 @@
    "fieldtype": "Datetime",
    "label": "Edited On",
    "read_only": 1
+  },
+  {
+   "fieldname": "original_content",
+   "fieldtype": "Long Text",
+   "label": "Original Content",
+   "read_only": 1,
+   "description": "The text before the first edit."
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-20 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "FlowTask",
  "name": "FlowTask Internal Note",

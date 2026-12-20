@@ -18,7 +18,7 @@ const level: Record<string, number> = { High: 3, Medium: 2, Low: 1 }
       <rect v-for="i in 3" :key="i" :x="1.5 + (i - 1) * 4.75" :y="12 - i * 3.2" width="3.2" :height="i * 3.2 + 1.5" rx="1" :fill="i <= level[priority] ? 'var(--text-2)' : 'var(--border-strong)'" />
     </template>
     <template v-else>
-      <circle v-for="i in 3" :key="i" :cx="3 + (i - 1) * 5" cy="8" r="1.2" fill="var(--text-3)" />
+      <rect v-for="i in 3" :key="i" :x="1.5 + (i - 1) * 4.75" y="7.25" width="3.2" height="1.5" rx="0.75" fill="var(--text-3)" />
     </template>
   </svg>
 </template>

@@ -21,5 +21,7 @@ export default defineConfig({
       '^/(api|assets|files|private|login|socket.io)': { target: bench, ws: true, changeOrigin: false },
     },
   },
-  test: { environment: 'jsdom', globals: false },
+  // main.css is let through (as raw text) so the contrast test reads the real tokens.
+  // e2e/ holds the Playwright browser tests (yarn e2e), not unit tests
+  test: { environment: 'jsdom', globals: false, css: { include: [/styles\/main\.css/] }, exclude: ['**/node_modules/**', 'e2e/**'] },
 })

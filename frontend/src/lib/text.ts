@@ -47,6 +47,35 @@ export function hue(seed: string): number {
   return h
 }
 
+/** Relative luminance of an hsl() colour (WCAG 2). */
+function luminance(h: number, s: number, l: number): number {
+  const a = s * Math.min(l, 1 - l)
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12
+    return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))
+  }
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+  return 0.2126 * lin(f(0)) + 0.7152 * lin(f(8)) + 0.0722 * lin(f(4))
+}
+
+const avatarColors = new Map<number, string>()
+
+/**
+ * Background for white initials: the brightest lightness (at most 50%) that still gives
+ * white text a 4.5:1 contrast. Yellows and greens need a darker shade than blues.
+ */
+export function avatarColor(h: number): string {
+  const hh = ((Math.round(h) % 360) + 360) % 360
+  let c = avatarColors.get(hh)
+  if (!c) {
+    let l = 50
+    while (l > 20 && 1.05 / (luminance(hh, 0.55, l / 100) + 0.05) < 4.6) l -= 2
+    c = `hsl(${hh} 55% ${l}%)`
+    avatarColors.set(hh, c)
+  }
+  return c
+}
+
 export function fileSize(bytes?: number): string {
   if (!bytes) return ''
   if (bytes < 1024) return `${bytes} B`

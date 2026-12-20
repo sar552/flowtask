@@ -1,0 +1,2632 @@
+# Russian translations for FlowTask.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the FlowTask project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: FlowTask 0.0.1\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-20 18:27+0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ru\n"
+"Language-Team: ru <LL@li.org>\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+msgid "A copy of each notification goes to your email address."
+msgstr "Копия каждого уведомления отправляется на вашу электронную почту."
+
+msgid "A personal task stays with its owner"
+msgstr "Личная задача остаётся у владельца"
+
+msgid "A task cannot be its own parent"
+msgstr "Задача не может быть родительской для самой себя"
+
+#, python-brace-format
+msgid "A task cannot move from {0} to {1}"
+msgstr "Задачу нельзя перевести из «{0}» в «{1}»"
+
+msgid "A task is assigned to you or a new request arrives."
+msgstr "Когда вам назначают задачу или поступает новая заявка."
+
+msgid "A task is due soon or overdue."
+msgstr "Когда срок задачи подходит или уже прошёл."
+
+msgid "Accept"
+msgstr "Принять"
+
+msgid "Accept and assign to me"
+msgstr "Принять и назначить на себя"
+
+msgid "Accepted"
+msgstr "Принято"
+
+msgid "Active"
+msgstr "Активный"
+
+msgid "Activity"
+msgstr "Активность"
+
+msgid "Actual Minutes"
+msgstr "Фактические минуты"
+
+msgid "Add"
+msgstr "Добавить"
+
+msgid "Add a description…"
+msgstr "Добавьте описание…"
+
+msgid "Add a subtask"
+msgstr "Добавить подзадачу"
+
+msgid "Add a task"
+msgstr "Добавить задачу"
+
+msgid "Add a task above or set a due date on an existing one."
+msgstr "Добавьте задачу выше или назначьте срок существующей."
+
+msgid "Add a task for today"
+msgstr "Добавить задачу на сегодня"
+
+msgid "Add an item"
+msgstr "Добавить пункт"
+
+msgid "Add description"
+msgstr "Добавить описание"
+
+msgid "Add note"
+msgstr "Добавить заметку"
+
+msgid "Add tag"
+msgstr "Добавить тег"
+
+msgid "Add task"
+msgstr "Добавить задачу"
+
+msgid "Add time"
+msgstr "Добавить время"
+
+msgid "Add to favorites"
+msgstr "Добавить в избранное"
+
+msgid "All"
+msgstr "Все"
+
+msgid "All Tasks"
+msgstr "Все задачи"
+
+msgid "All developers"
+msgstr "Все разработчики"
+
+msgid "All projects"
+msgstr "Все проекты"
+
+msgid "All tasks for today are done."
+msgstr "Все задачи на сегодня выполнены."
+
+msgid "Allow email notifications"
+msgstr "Разрешить уведомления по электронной почте"
+
+msgid "Also send by email"
+msgstr "Также отправить по электронной почте"
+
+msgid "Another timer is already running"
+msgstr "Уже запущен другой таймер"
+
+msgid "Archive"
+msgstr "Архивировать"
+
+msgid "Archive project"
+msgstr "Архивировать проект"
+
+msgid "Archived"
+msgstr "В архиве"
+
+msgid "Ask for details"
+msgstr "Запросить подробности"
+
+msgid "Ask for more information"
+msgstr "Запросить дополнительную информацию"
+
+msgid "Ask the requester"
+msgstr "Спросить автора заявки"
+
+msgid "Ask to reopen"
+msgstr "Попросить переоткрыть"
+
+msgid "Asked requester"
+msgstr "Запрошено у автора заявки"
+
+msgid "Assign to…"
+msgstr "Назначить…"
+
+msgid "Assigned To"
+msgstr "Назначено"
+
+msgid "Assignee"
+msgstr "Исполнитель"
+
+msgid "Assignment"
+msgstr "Назначение"
+
+msgid "Assignments"
+msgstr "Назначения"
+
+msgid "Attach"
+msgstr "Прикрепить"
+
+msgid "Attach files"
+msgstr "Прикрепить файлы"
+
+#, python-brace-format
+msgid "Attached {0} files"
+msgstr "Прикреплено файлов: {0}"
+
+msgid "Attachments"
+msgstr "Вложения"
+
+msgid "Average completion time"
+msgstr "Среднее время выполнения"
+
+msgid "Board"
+msgstr "Доска"
+
+msgid "Board Order"
+msgstr "Порядок на доске"
+
+msgid "Bug"
+msgstr "Ошибка"
+
+msgid "Bulk actions"
+msgstr "Массовые действия"
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Calendar view"
+msgstr "Календарный вид"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Cancel task"
+msgstr "Отменить задачу"
+
+msgid "Cancelled"
+msgstr "Отменено"
+
+msgid "Check it and confirm, or ask to reopen if something is still wrong."
+msgstr "Проверьте и подтвердите или попросите переоткрыть, если что-то всё ещё не так."
+
+msgid "Checklist"
+msgstr "Чек-лист"
+
+msgid "Choose the original task"
+msgstr "Выберите исходную задачу"
+
+msgid "Choose what FlowTask tells you about. You never get notified about your own actions."
+msgstr "Выберите, о чём FlowTask будет вас уведомлять. О ваших собственных действиях уведомления не приходят."
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "Clear all"
+msgstr "Очистить всё"
+
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+msgid "Clear selection"
+msgstr "Снять выделение"
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Close dialog or panel"
+msgstr "Закрыть диалог или панель"
+
+msgid "Close menu"
+msgstr "Закрыть меню"
+
+msgid "Collapse column"
+msgstr "Свернуть колонку"
+
+msgid "Collapse sidebar"
+msgstr "Свернуть боковую панель"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "Color must look like #5B5BD6"
+msgstr "Цвет должен быть в формате #5B5BD6"
+
+msgid "Columns"
+msgstr "Столбцы"
+
+msgid "Command palette"
+msgstr "Палитра команд"
+
+msgid "Comment"
+msgstr "Комментарий"
+
+msgid "Comments"
+msgstr "Комментарии"
+
+msgid "Comments and mentions"
+msgstr "Комментарии и упоминания"
+
+msgid "Complete"
+msgstr "Завершить"
+
+msgid "Completed"
+msgstr "Выполнено"
+
+msgid "Completed On"
+msgstr "Дата выполнения"
+
+msgid "Completed today"
+msgstr "Выполнено сегодня"
+
+#, python-brace-format
+msgid "Completed {0}"
+msgstr "Выполнено {0}"
+
+msgid "Confirm"
+msgstr "Подтвердить"
+
+msgid "Confirm, it works"
+msgstr "Подтверждаю, всё работает"
+
+msgid "Confirmed"
+msgstr "Подтверждено"
+
+msgid "Confirmed By Requester On"
+msgstr "Дата подтверждения автором заявки"
+
+msgid "Content"
+msgstr "Содержимое"
+
+msgid "Copy link"
+msgstr "Копировать ссылку"
+
+msgid "Could not load tasks."
+msgstr "Не удалось загрузить задачи."
+
+msgid "Create a project"
+msgstr "Создать проект"
+
+msgid "Create and add another"
+msgstr "Создать и добавить ещё"
+
+msgid "Create project"
+msgstr "Создать проект"
+
+msgid "Create task"
+msgstr "Создать задачу"
+
+msgid "Created"
+msgstr "Создано"
+
+msgid "Created versus completed"
+msgstr "Создано и выполнено"
+
+msgid "Created versus completed per day"
+msgstr "Создано и выполнено по дням"
+
+#, python-brace-format
+msgid "Created {0} by {1}"
+msgstr "Создано {0} пользователем {1}"
+
+msgid "Custom range"
+msgstr "Произвольный период"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Dark theme"
+msgstr "Тёмная тема"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Dates"
+msgstr "Даты"
+
+msgid "Day"
+msgstr "День"
+
+msgid "Default Assignee"
+msgstr "Исполнитель по умолчанию"
+
+msgid "Default Language"
+msgstr "Язык по умолчанию"
+
+msgid "Default language"
+msgstr "Язык по умолчанию"
+
+msgid "Delete"
+msgstr "Удалить"
+
+msgid "Delete file"
+msgstr "Удалить файл"
+
+msgid "Delete time entry"
+msgstr "Удалить запись времени"
+
+msgid "Delete view"
+msgstr "Удалить представление"
+
+msgid "Department"
+msgstr "Отдел"
+
+msgid "Describe a problem or an idea; the developers will take it from there."
+msgstr "Опишите проблему или идею — остальное возьмут на себя разработчики."
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Details (optional): what happened, where, what you expected. You can paste a screenshot."
+msgstr "Подробности (необязательно): что произошло, где и чего вы ожидали. Можно вставить скриншот."
+
+msgid "Developer"
+msgstr "Разработчик"
+
+msgid "Developers only"
+msgstr "Только разработчики"
+
+msgid "Disabled"
+msgstr "Отключено"
+
+msgid "Discard"
+msgstr "Сбросить"
+
+msgid "Discard changes?"
+msgstr "Сбросить изменения?"
+
+msgid "Done"
+msgstr "Выполнено"
+
+msgid "Done By"
+msgstr "Кем выполнено"
+
+msgid "Done On"
+msgstr "Дата выполнения"
+
+msgid "Done today"
+msgstr "Выполнено сегодня"
+
+msgid "Drag to set your own order"
+msgstr "Перетащите, чтобы задать свой порядок"
+
+msgid "Due"
+msgstr "Срок"
+
+msgid "Due Date"
+msgstr "Срок"
+
+msgid "Due Soon Notified"
+msgstr "Уведомлено о скором сроке"
+
+msgid "Due Sort"
+msgstr "Сортировка по сроку"
+
+msgid "Due date"
+msgstr "Срок"
+
+msgid "Due dates"
+msgstr "Сроки"
+
+msgid "Due soon"
+msgstr "Скоро срок"
+
+msgid "Duplicate"
+msgstr "Дубликат"
+
+msgid "Duplicate Of"
+msgstr "Дубликат задачи"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Edit project"
+msgstr "Изменить проект"
+
+msgid "Edit task type"
+msgstr "Изменить тип задачи"
+
+msgid "Edit team"
+msgstr "Изменить команду"
+
+msgid "Edited On"
+msgstr "Дата изменения"
+
+msgid "Email Notifications"
+msgstr "Уведомления по электронной почте"
+
+msgid "Email notifications are turned off for this workspace."
+msgstr "В этом рабочем пространстве уведомления по электронной почте отключены."
+
+msgid "Employee requests by department"
+msgstr "Заявки сотрудников по отделам"
+
+msgid "Employees can choose it"
+msgstr "Сотрудники могут его выбрать"
+
+msgid "Employees can withdraw their unprocessed requests"
+msgstr "Сотрудники могут отзывать необработанные заявки"
+
+msgid "Ended At"
+msgstr "Время окончания"
+
+msgid "Enter the ID of the original task, for example FT-00012."
+msgstr "Введите ID исходной задачи, например FT-00012."
+
+msgid "Enter the minutes spent"
+msgstr "Укажите затраченное время в минутах"
+
+msgid "Esc"
+msgstr "Esc"
+
+msgid "Estimate"
+msgstr "Оценка"
+
+msgid "Estimate in minutes"
+msgstr "Оценка в минутах"
+
+msgid "Estimated Minutes"
+msgstr "Плановые минуты"
+
+msgid "Everyone"
+msgstr "Все"
+
+msgid "Expand column"
+msgstr "Развернуть колонку"
+
+msgid "Expand sidebar"
+msgstr "Развернуть боковую панель"
+
+msgid "Favorite"
+msgstr "Избранное"
+
+msgid "Favorite Projects (JSON)"
+msgstr "Избранные проекты (JSON)"
+
+msgid "Favorites"
+msgstr "Избранное"
+
+msgid "Feature Request"
+msgstr "Запрос новой функции"
+
+msgid "File not found"
+msgstr "Файл не найден"
+
+msgid "Filter"
+msgstr "Фильтр"
+
+msgid "FlowTask Activity"
+msgstr "Активность FlowTask"
+
+msgid "FlowTask Checklist Item"
+msgstr "Пункт чек-листа FlowTask"
+
+msgid "FlowTask Comment"
+msgstr "Комментарий FlowTask"
+
+msgid "FlowTask Follower"
+msgstr "Наблюдатель FlowTask"
+
+msgid "FlowTask Internal Note"
+msgstr "Внутренняя заметка FlowTask"
+
+msgid "FlowTask Project"
+msgstr "Проект FlowTask"
+
+msgid "FlowTask Project Member"
+msgstr "Участник проекта FlowTask"
+
+msgid "FlowTask Saved View"
+msgstr "Сохранённое представление FlowTask"
+
+msgid "FlowTask Settings"
+msgstr "Настройки FlowTask"
+
+msgid "FlowTask Task"
+msgstr "Задача FlowTask"
+
+msgid "FlowTask Task Type"
+msgstr "Тип задачи FlowTask"
+
+msgid "FlowTask Team"
+msgstr "Команда FlowTask"
+
+msgid "FlowTask Team Member"
+msgstr "Участник команды FlowTask"
+
+msgid "FlowTask Time Entry"
+msgstr "Запись времени FlowTask"
+
+msgid "FlowTask User Preferences"
+msgstr "Пользовательские настройки FlowTask"
+
+msgid "Followers"
+msgstr "Наблюдатели"
+
+msgid "Forms"
+msgstr "Формы"
+
+msgid "From"
+msgstr "С"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "General Task"
+msgstr "Общая задача"
+
+msgid "Give your tasks a due date to plan ahead."
+msgstr "Назначайте задачам сроки, чтобы планировать заранее."
+
+msgid "Go to start"
+msgstr "В начало"
+
+#, python-brace-format
+msgid "Go to {0}"
+msgstr "Перейти: {0}"
+
+msgid "Group"
+msgstr "Группировка"
+
+#, python-brace-format
+msgid "Hello, {0}"
+msgstr "Здравствуйте, {0}"
+
+msgid "High"
+msgstr "Высокий"
+
+msgid "History"
+msgstr "История"
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Improvement"
+msgstr "Улучшение"
+
+msgid "In Progress"
+msgstr "В работе"
+
+msgid "In Review"
+msgstr "На проверке"
+
+msgid "In two weeks"
+msgstr "Через две недели"
+
+msgid "Inbox"
+msgstr "Входящие"
+
+msgid "Info Requested"
+msgstr "Запрошена информация"
+
+msgid "Internal"
+msgstr "Внутреннее"
+
+msgid "Internal note"
+msgstr "Внутренняя заметка"
+
+msgid "Internal note — only developers see it"
+msgstr "Внутренняя заметка — видна только разработчикам"
+
+msgid "Internal notes"
+msgstr "Внутренние заметки"
+
+msgid "Invalid request"
+msgstr "Некорректный запрос"
+
+msgid "Invalid value"
+msgstr "Недопустимое значение"
+
+msgid "Invalid view"
+msgstr "Недопустимое представление"
+
+msgid "It was deleted, or you do not have access to it."
+msgstr "Возможно, объект удалён или у вас нет к нему доступа."
+
+msgid "Keyboard shortcuts"
+msgstr "Горячие клавиши"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Last updated"
+msgstr "Последнее обновление"
+
+msgid "Later"
+msgstr "Позже"
+
+msgid "Lead"
+msgstr "Руководитель"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Light theme"
+msgstr "Светлая тема"
+
+msgid "Link copied"
+msgstr "Ссылка скопирована"
+
+msgid "List"
+msgstr "Список"
+
+msgid "List Columns (JSON)"
+msgstr "Колонки списка (JSON)"
+
+msgid "Live updates paused. Reconnecting…"
+msgstr "Обновления в реальном времени приостановлены. Переподключение…"
+
+msgid "Loading…"
+msgstr "Загрузка…"
+
+msgid "Low"
+msgstr "Низкий"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Manual"
+msgstr "Вручную"
+
+msgid "Mark all as read"
+msgstr "Отметить все как прочитанные"
+
+msgid "Mark as done"
+msgstr "Отметить как выполненное"
+
+msgid "Mark as duplicate"
+msgstr "Отметить как дубликат"
+
+msgid "Mark as not done"
+msgstr "Отметить как невыполненное"
+
+msgid "Mark duplicate"
+msgstr "Отметить как дубликат"
+
+msgid "Marked as duplicate"
+msgstr "Отмечено как дубликат"
+
+msgid "Medium"
+msgstr "Средний"
+
+msgid "Members"
+msgstr "Участники"
+
+msgid "Members only"
+msgstr "Только участники"
+
+msgid "Mentioned Users"
+msgstr "Упомянутые пользователи"
+
+msgid "Mine"
+msgstr "Мои"
+
+msgid "Minutes"
+msgstr "Минуты"
+
+msgid "Month"
+msgstr "Месяц"
+
+msgid "More"
+msgstr "Ещё"
+
+msgid "More actions"
+msgstr "Другие действия"
+
+msgid "Move a board card"
+msgstr "Переместить карточку на доске"
+
+msgid "Move to"
+msgstr "Переместить в"
+
+msgid "Move to project…"
+msgstr "Переместить в проект…"
+
+msgid "My Requests"
+msgstr "Мои заявки"
+
+msgid "My Tasks"
+msgstr "Мои задачи"
+
+msgid "Name"
+msgstr "Название"
+
+msgid "New Request"
+msgstr "Новая заявка"
+
+msgid "New Task"
+msgstr "Новая задача"
+
+msgid "New project"
+msgstr "Новый проект"
+
+msgid "New request"
+msgstr "Новая заявка"
+
+msgid "New requests from employees appear here."
+msgstr "Здесь появляются новые заявки от сотрудников."
+
+msgid "New task"
+msgstr "Новая задача"
+
+#, python-brace-format
+msgid "New task on {0}"
+msgstr "Новая задача на {0}"
+
+msgid "New task type"
+msgstr "Новый тип задачи"
+
+msgid "New team"
+msgstr "Новая команда"
+
+msgid "New type"
+msgstr "Новый тип"
+
+msgid "Newest first"
+msgstr "Сначала новые"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "Next task"
+msgstr "Следующая задача"
+
+msgid "Next week"
+msgstr "На следующей неделе"
+
+msgid "No Due Date"
+msgstr "Без срока"
+
+msgid "No Priority"
+msgstr "Без приоритета"
+
+msgid "No activity yet."
+msgstr "Пока нет активности."
+
+msgid "No assigned tasks."
+msgstr "Нет назначенных задач."
+
+msgid "No connection to the server"
+msgstr "Нет соединения с сервером"
+
+msgid "No connection. Changes will fail until it is back."
+msgstr "Нет соединения. Изменения не сохранятся, пока оно не восстановится."
+
+msgid "No date"
+msgstr "Без даты"
+
+msgid "No department"
+msgstr "Без отдела"
+
+msgid "No description"
+msgstr "Нет описания"
+
+msgid "No employee requests in this period."
+msgstr "За этот период заявок от сотрудников нет."
+
+msgid "No grouping"
+msgstr "Без группировки"
+
+msgid "No internal notes yet."
+msgstr "Внутренних заметок пока нет."
+
+msgid "No new requests."
+msgstr "Новых заявок нет."
+
+msgid "No notifications yet."
+msgstr "Уведомлений пока нет."
+
+msgid "No open tasks in projects."
+msgstr "В проектах нет открытых задач."
+
+msgid "No open tasks."
+msgstr "Нет открытых задач."
+
+msgid "No personal tasks."
+msgstr "Нет личных задач."
+
+msgid "No project"
+msgstr "Без проекта"
+
+msgid "No projects yet."
+msgstr "Проектов пока нет."
+
+msgid "No requests match your search."
+msgstr "Нет заявок, соответствующих поиску."
+
+msgid "No requests yet."
+msgstr "Заявок пока нет."
+
+msgid "No tasks assigned to you."
+msgstr "Вам не назначено ни одной задачи."
+
+msgid "No tasks found."
+msgstr "Задачи не найдены."
+
+msgid "No tasks in this project yet."
+msgstr "В этом проекте пока нет задач."
+
+msgid "No tasks match these filters."
+msgstr "Нет задач, соответствующих фильтрам."
+
+msgid "No team"
+msgstr "Без команды"
+
+msgid "No teams yet. Without teams every developer sees every request."
+msgstr "Команд пока нет. Без команд каждый разработчик видит все заявки."
+
+msgid "No time tracked this week."
+msgstr "На этой неделе время не записано."
+
+msgid "Not completed"
+msgstr "Не выполнено"
+
+msgid "Not found"
+msgstr "Не найдено"
+
+msgid "Note"
+msgstr "Заметка"
+
+msgid "Note (optional)"
+msgstr "Заметка (необязательно)"
+
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+msgid "Nothing here yet."
+msgstr "Здесь пока ничего нет."
+
+msgid "Nothing is overdue."
+msgstr "Просроченных задач нет."
+
+msgid "Nothing planned for today."
+msgstr "На сегодня ничего не запланировано."
+
+msgid "Nothing scheduled ahead."
+msgstr "Впереди ничего не запланировано."
+
+msgid "Nothing to change"
+msgstr "Нечего изменять"
+
+msgid "Notification settings"
+msgstr "Настройки уведомлений"
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+#, python-brace-format
+msgid "Notifications ({0} unread)"
+msgstr "Уведомления (непрочитанных: {0})"
+
+msgid "Notify On Assignment"
+msgstr "Уведомлять о назначении"
+
+msgid "Notify On Comments"
+msgstr "Уведомлять о комментариях"
+
+msgid "Notify On Due Dates"
+msgstr "Уведомлять о сроках"
+
+msgid "Notify On Status Change"
+msgstr "Уведомлять о смене статуса"
+
+msgid "Oldest first"
+msgstr "Сначала старые"
+
+msgid "One entry cannot be longer than 24 hours"
+msgstr "Одна запись не может превышать 24 часа"
+
+msgid "Only a manager can archive tasks"
+msgstr "Архивировать задачи может только руководитель"
+
+msgid "Only a manager can change the requester"
+msgstr "Менять автора заявки может только руководитель"
+
+msgid "Only developers and managers can do this"
+msgstr "Это могут делать только разработчики и руководители"
+
+msgid "Only developers and managers can see reports"
+msgstr "Отчёты доступны только разработчикам и руководителям"
+
+msgid "Only developers and managers can track time"
+msgstr "Учитывать время могут только разработчики и руководители"
+
+msgid "Only developers can change the checklist"
+msgstr "Изменять чек-лист могут только разработчики"
+
+msgid "Only developers can write internal notes"
+msgstr "Писать внутренние заметки могут только разработчики"
+
+msgid "Only managers can do this"
+msgstr "Это могут делать только руководители"
+
+msgid "Only the author can edit this"
+msgstr "Редактировать может только автор"
+
+msgid "Only the owner can change a personal task's visibility"
+msgstr "Видимость личной задачи может менять только её владелец"
+
+msgid "Open"
+msgstr "Открытые"
+
+msgid "Open full page"
+msgstr "Открыть на отдельной странице"
+
+msgid "Open menu"
+msgstr "Открыть меню"
+
+msgid "Open task"
+msgstr "Открыть задачу"
+
+msgid "Open tasks"
+msgstr "Открытые задачи"
+
+msgid "Open tasks by priority"
+msgstr "Открытые задачи по приоритету"
+
+msgid "Open tasks by project"
+msgstr "Открытые задачи по проектам"
+
+msgid "Order"
+msgstr "Порядок"
+
+msgid "Original task ID, e.g. FT-00012"
+msgstr "ID исходной задачи, например FT-00012"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Overdue"
+msgstr "Просроченные"
+
+msgid "Overdue Notified"
+msgstr "Уведомлено о просрочке"
+
+msgid "Owner"
+msgstr "Владелец"
+
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+msgid "Parent Task"
+msgstr "Родительская задача"
+
+msgid "Parent tasks cannot form a loop"
+msgstr "Родительские задачи не могут образовывать цикл"
+
+msgid "Period"
+msgstr "Период"
+
+msgid "Personal"
+msgstr "Личное"
+
+msgid "Personal (private tasks)"
+msgstr "Личный (приватные задачи)"
+
+msgid "Personal Task"
+msgstr "Личная задача"
+
+msgid "Personal task"
+msgstr "Личная задача"
+
+msgid "Personal tasks are only available to developers"
+msgstr "Личные задачи доступны только разработчикам"
+
+msgid "Personal tasks are visible only to you."
+msgstr "Личные задачи видны только вам."
+
+msgid "Pick a date"
+msgstr "Выберите дату"
+
+msgid "Planning"
+msgstr "Планирование"
+
+msgid "Please check the entered values"
+msgstr "Проверьте введённые значения"
+
+msgid "Preferences"
+msgstr "Личные настройки"
+
+msgid "Preferences belong to their user"
+msgstr "Личные настройки принадлежат только их владельцу"
+
+msgid "Press New Request to send your first one."
+msgstr "Нажмите «Новая заявка», чтобы отправить первую заявку."
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Previous task"
+msgstr "Предыдущая задача"
+
+msgid "Previous week"
+msgstr "Предыдущая неделя"
+
+msgid "Priority"
+msgstr "Приоритет"
+
+msgid "Priority Rank"
+msgstr "Ранг приоритета"
+
+msgid "Private"
+msgstr "Личная"
+
+msgid "Progress"
+msgstr "Прогресс"
+
+msgid "Project"
+msgstr "Проект"
+
+msgid "Project Name"
+msgstr "Название проекта"
+
+msgid "Project actions"
+msgstr "Действия с проектом"
+
+msgid "Project archived"
+msgstr "Проект перемещён в архив"
+
+msgid "Project created"
+msgstr "Проект создан"
+
+msgid "Project restored"
+msgstr "Проект восстановлен"
+
+msgid "Project updated"
+msgstr "Проект обновлён"
+
+msgid "Projects"
+msgstr "Проекты"
+
+msgid "Projects group related tasks, for example Website or Server Infrastructure."
+msgstr "Проекты объединяют связанные задачи, например «Сайт» или «Серверная инфраструктура»."
+
+msgid "Query (JSON)"
+msgstr "Запрос (JSON)"
+
+msgid "Question sent"
+msgstr "Вопрос отправлен"
+
+msgid "Read all"
+msgstr "Прочитать все"
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "Reason (optional)"
+msgstr "Причина (необязательно)"
+
+msgid "Reason the requester will see"
+msgstr "Причина, которую увидит автор заявки"
+
+msgid "Received"
+msgstr "Получено"
+
+msgid "Receives new requests"
+msgstr "Получает новые заявки"
+
+msgid "Reject"
+msgstr "Отклонить"
+
+msgid "Reject request"
+msgstr "Отклонить заявку"
+
+msgid "Remind Days Before Due Date"
+msgstr "Напоминать до срока (дней)"
+
+msgid "Remind before the due date (days)"
+msgstr "Напоминать до срока (дней)"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Remove filter"
+msgstr "Убрать фильтр"
+
+msgid "Remove from favorites"
+msgstr "Удалить из избранного"
+
+msgid "Reopen"
+msgstr "Переоткрыть"
+
+msgid "Reopen Reason"
+msgstr "Причина переоткрытия"
+
+msgid "Reopen Requested"
+msgstr "Запрошено переоткрытие"
+
+msgid "Reopen asked"
+msgstr "Просят переоткрыть"
+
+msgid "Reopened"
+msgstr "Переоткрыто"
+
+msgid "Replied"
+msgstr "Получен ответ"
+
+msgid "Reply"
+msgstr "Ответить"
+
+msgid "Reply in the comments below. The request continues after your answer."
+msgstr "Ответьте в комментариях ниже. Работа над заявкой продолжится после вашего ответа."
+
+msgid "Reports"
+msgstr "Отчёты"
+
+msgid "Request rejected"
+msgstr "Заявка отклонена"
+
+msgid "Request sent"
+msgstr "Заявка отправлена"
+
+msgid "Request type"
+msgstr "Тип заявки"
+
+msgid "Request withdrawn"
+msgstr "Заявка отозвана"
+
+#, python-brace-format
+msgid "Request {0} sent. We will keep you posted here."
+msgstr "Заявка {0} отправлена. Мы будем держать вас в курсе здесь."
+
+msgid "Requested By"
+msgstr "Автор заявки"
+
+msgid "Requested Urgency"
+msgstr "Запрошенная срочность"
+
+msgid "Requested urgency"
+msgstr "Запрошенная срочность"
+
+msgid "Requester"
+msgstr "Автор заявки"
+
+msgid "Requesters Can Select"
+msgstr "Доступен авторам заявок"
+
+msgid "Requesters Can Withdraw Unprocessed Requests"
+msgstr "Авторы могут отзывать необработанные заявки"
+
+msgid "Requests"
+msgstr "Заявки"
+
+msgid "Research"
+msgstr "Исследование"
+
+msgid "Restore"
+msgstr "Восстановить"
+
+msgid "Restore project"
+msgstr "Восстановить проект"
+
+msgid "Restored"
+msgstr "Восстановлено"
+
+msgid "Running"
+msgstr "Запущен"
+
+msgid "Same as my account"
+msgstr "Как в моём аккаунте"
+
+msgid "Save"
+msgstr "Сохранить"
+
+msgid "Save view"
+msgstr "Сохранить представление"
+
+msgid "Saved view"
+msgstr "Сохранённое представление"
+
+msgid "Saved views"
+msgstr "Сохранённые представления"
+
+msgid "Saves the current filters, sorting and grouping."
+msgstr "Сохраняет текущие фильтры, сортировку и группировку."
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Search requests"
+msgstr "Поиск заявок"
+
+msgid "Search tasks"
+msgstr "Поиск задач"
+
+msgid "Search tasks or type a command"
+msgstr "Найдите задачу или введите команду"
+
+msgid "Search…"
+msgstr "Поиск…"
+
+msgid "Select"
+msgstr "Выбрать"
+
+msgid "Select a range"
+msgstr "Выбрать диапазон"
+
+msgid "Select task"
+msgstr "Выбрать задачу"
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "Send Email Notifications"
+msgstr "Отправлять уведомления по электронной почте"
+
+msgid "Send question"
+msgstr "Отправить вопрос"
+
+msgid "Send request"
+msgstr "Отправить заявку"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Settings saved"
+msgstr "Настройки сохранены"
+
+msgid "Settings sections"
+msgstr "Разделы настроек"
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Show"
+msgstr "Показать"
+
+msgid "Show chart"
+msgstr "Показать диаграмму"
+
+msgid "Show more"
+msgstr "Показать ещё"
+
+msgid "Show shortcuts"
+msgstr "Показать сочетания клавиш"
+
+msgid "Show table"
+msgstr "Показать таблицу"
+
+msgid "Sidebar Collapsed"
+msgstr "Боковая панель свёрнута"
+
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+msgid "Someone comments on your task or mentions you."
+msgstr "Кто-то комментирует вашу задачу или упоминает вас."
+
+msgid "Someone else changed this task. The latest version is now shown."
+msgstr "Эту задачу изменил кто-то другой. Сейчас показана последняя версия."
+
+msgid "Something went wrong. Please try again."
+msgstr "Что-то пошло не так. Попробуйте ещё раз."
+
+msgid "Sort"
+msgstr "Сортировка"
+
+msgid "Sort Order"
+msgstr "Порядок сортировки"
+
+msgid "Source"
+msgstr "Источник"
+
+msgid "Spent"
+msgstr "Затрачено"
+
+msgid "Standard"
+msgstr "Обычная"
+
+msgid "Start Date"
+msgstr "Дата начала"
+
+msgid "Start the timer on a task, or add time by hand from the task panel."
+msgstr "Запустите таймер в задаче или добавьте время вручную на панели задачи."
+
+msgid "Start timer"
+msgstr "Запустить таймер"
+
+msgid "Started At"
+msgstr "Время начала"
+
+msgid "State"
+msgstr "Состояние"
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Status Before Waiting"
+msgstr "Статус до ожидания"
+
+msgid "Status changes"
+msgstr "Изменения статуса"
+
+msgid "Status changes, completion, reopening and questions."
+msgstr "Изменения статуса, выполнение, переоткрытие и вопросы."
+
+msgid "Stop timer"
+msgstr "Остановить таймер"
+
+msgid "Submit"
+msgstr "Отправить"
+
+msgid "Subtasks"
+msgstr "Подзадачи"
+
+msgid "Support Request"
+msgstr "Запрос поддержки"
+
+#, python-brace-format
+msgid "Switch to {0}"
+msgstr "Включить тему: {0}"
+
+msgid "System"
+msgstr "Системная"
+
+msgid "System theme"
+msgstr "Системная тема"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "Take"
+msgstr "Взять"
+
+msgid "Target"
+msgstr "Цель"
+
+msgid "Target Date"
+msgstr "Целевая дата"
+
+msgid "Target date"
+msgstr "Целевая дата"
+
+msgid "Task"
+msgstr "Задача"
+
+msgid "Task history cannot be deleted"
+msgstr "Историю задачи нельзя удалить"
+
+msgid "Task history cannot be written directly"
+msgstr "В историю задачи нельзя записывать напрямую"
+
+msgid "Task list"
+msgstr "Список задач"
+
+msgid "Task not found"
+msgstr "Задача не найдена"
+
+msgid "Task title"
+msgstr "Название задачи"
+
+msgid "Task type"
+msgstr "Тип задачи"
+
+msgid "Task type saved"
+msgstr "Тип задачи сохранён"
+
+msgid "Task types"
+msgstr "Типы задач"
+
+#, python-brace-format
+msgid "Task {0} not found"
+msgstr "Задача {0} не найдена"
+
+msgid "Tasks by developer"
+msgstr "Задачи по разработчикам"
+
+msgid "Tasks you accept or that are assigned to you show up here."
+msgstr "Здесь появятся задачи, которые вы приняли или которые назначены вам."
+
+msgid "Team"
+msgstr "Команда"
+
+msgid "Team For New Requests"
+msgstr "Команда для новых заявок"
+
+msgid "Team Name"
+msgstr "Название команды"
+
+msgid "Team saved"
+msgstr "Команда сохранена"
+
+msgid "Teams"
+msgstr "Команды"
+
+msgid "Teams decide which developers see which requests."
+msgstr "Команды определяют, какие разработчики видят какие заявки."
+
+msgid "Thank you! Marked as confirmed."
+msgstr "Спасибо! Отмечено как подтверждённое."
+
+msgid "Thank you! The request is closed."
+msgstr "Спасибо! Заявка закрыта."
+
+msgid "The date range is too long"
+msgstr "Слишком большой диапазон дат"
+
+msgid "The description has unsaved changes."
+msgstr "В описании есть несохранённые изменения."
+
+msgid "The developer asked a question."
+msgstr "Разработчик задал вопрос."
+
+msgid "The developer needs more information"
+msgstr "Разработчику нужна дополнительная информация"
+
+msgid "The end time is before the start time"
+msgstr "Время окончания раньше времени начала"
+
+msgid "The file could not be uploaded"
+msgstr "Не удалось загрузить файл"
+
+msgid "The kinds of work people can submit."
+msgstr "Виды работ, по которым можно подать заявку."
+
+msgid "The link may be old, or you may not have access to it."
+msgstr "Возможно, ссылка устарела или у вас нет к ней доступа."
+
+msgid "The request is already being processed and cannot be edited"
+msgstr "Заявка уже в обработке, её нельзя изменить"
+
+msgid "The requester asked to reopen"
+msgstr "Автор заявки просит переоткрыть"
+
+msgid "The requester sees this question and gets a notification."
+msgstr "Автор заявки увидит этот вопрос и получит уведомление."
+
+msgid "The requester will see the reason."
+msgstr "Автор заявки увидит причину."
+
+msgid "The target date is before the start date"
+msgstr "Целевая дата раньше даты начала"
+
+msgid "The task cannot be changed"
+msgstr "Задачу нельзя изменить"
+
+msgid "The text is too long"
+msgstr "Текст слишком длинный"
+
+msgid "The work is done"
+msgstr "Работа выполнена"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "This Week"
+msgstr "На этой неделе"
+
+msgid "This action is not available for this task"
+msgstr "Это действие недоступно для этой задачи"
+
+msgid "This month"
+msgstr "Этот месяц"
+
+msgid "This page does not exist."
+msgstr "Такой страницы не существует."
+
+msgid "This request type cannot be selected"
+msgstr "Этот тип заявки нельзя выбрать"
+
+msgid "This week"
+msgstr "Эта неделя"
+
+msgid "Time"
+msgstr "Время"
+
+msgid "Time added"
+msgstr "Время добавлено"
+
+msgid "Time is recorded only for yourself"
+msgstr "Время можно учитывать только для себя"
+
+msgid "Timer"
+msgstr "Таймер"
+
+msgid "Timer stopped"
+msgstr "Таймер остановлен"
+
+msgid "Title"
+msgstr "Название"
+
+msgid "Title is required"
+msgstr "Укажите название"
+
+msgid "To"
+msgstr "По"
+
+msgid "To Do"
+msgstr "К выполнению"
+
+msgid "Today"
+msgstr "Сегодня"
+
+msgid "Today Order"
+msgstr "Порядок на сегодня"
+
+msgid "Tomorrow"
+msgstr "Завтра"
+
+msgid "Total"
+msgstr "Итого"
+
+msgid "Tracked time"
+msgstr "Учтённое время"
+
+msgid "Try again"
+msgstr "Повторить"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Type Name"
+msgstr "Название типа"
+
+msgid "Unassigned"
+msgstr "Без исполнителя"
+
+msgid "Undo"
+msgstr "Отменить"
+
+msgid "Unknown action"
+msgstr "Неизвестное действие"
+
+msgid "Unknown status"
+msgstr "Неизвестный статус"
+
+#, python-brace-format
+msgid "Unknown task type: {0}"
+msgstr "Неизвестный тип задачи: {0}"
+
+msgid "Unknown view"
+msgstr "Неизвестное представление"
+
+msgid "Unread"
+msgstr "Непрочитанные"
+
+msgid "Upcoming"
+msgstr "Предстоящие"
+
+msgid "Urgency"
+msgstr "Срочность"
+
+msgid "Urgent"
+msgstr "Срочный"
+
+msgid "User"
+msgstr "Пользователь"
+
+msgid "View"
+msgstr "Вид"
+
+msgid "View name"
+msgstr "Название представления"
+
+msgid "View options"
+msgstr "Действия с представлением"
+
+msgid "View saved"
+msgstr "Представление сохранено"
+
+msgid "Visibility"
+msgstr "Видимость"
+
+msgid "Waiting"
+msgstr "Ожидание"
+
+msgid "Waiting On"
+msgstr "Ожидается от"
+
+msgid "Waiting for your response"
+msgstr "Ожидают вашего ответа"
+
+msgid "Week"
+msgstr "Неделя"
+
+msgid "What do you need to know?"
+msgstr "Что вам нужно узнать?"
+
+msgid "What do you need? e.g. Invoice will not submit"
+msgstr "Что вам нужно? Например: не отправляется счёт"
+
+msgid "What information do you need?"
+msgstr "Какая информация вам нужна?"
+
+msgid "What is still not working?"
+msgstr "Что всё ещё не работает?"
+
+msgid "Who can see it"
+msgstr "Кто может видеть"
+
+msgid "Who receives new requests"
+msgstr "Кто получает новые заявки"
+
+msgid "Withdraw"
+msgstr "Отозвать"
+
+msgid "Withdraw request"
+msgstr "Отозвать заявку"
+
+msgid "Without a person here, every developer and manager is notified."
+msgstr "Если никого не указать, уведомление получат все разработчики и руководители."
+
+msgid "Work is done. Please check and confirm."
+msgstr "Работа выполнена. Проверьте и подтвердите."
+
+msgid "Workspace"
+msgstr "Рабочее пространство"
+
+msgid "Workspace Name"
+msgstr "Название рабочего пространства"
+
+msgid "Workspace name"
+msgstr "Название рабочего пространства"
+
+msgid "Write a comment… Use @ to mention"
+msgstr "Напишите комментарий… Используйте @, чтобы упомянуть"
+
+msgid "Write something first"
+msgstr "Сначала напишите что-нибудь"
+
+msgid "Write the reason"
+msgstr "Укажите причину"
+
+msgid "Write what information you need"
+msgstr "Напишите, какая информация нужна"
+
+msgid "Write why the task should be reopened"
+msgstr "Напишите, почему задачу нужно переоткрыть"
+
+msgid "Yesterday"
+msgstr "Вчера"
+
+msgid "You cannot change the status of this request"
+msgstr "Вы не можете изменить статус этой заявки"
+
+msgid "You cannot change this field"
+msgstr "Вы не можете изменить это поле"
+
+msgid "You cannot edit this task"
+msgstr "Вы не можете редактировать эту задачу"
+
+msgid "You cannot track time on this task"
+msgstr "Вы не можете учитывать время по этой задаче"
+
+msgid "You do not have access to FlowTask"
+msgstr "У вас нет доступа к FlowTask"
+
+msgid "You do not have access to FlowTask. Ask your administrator for a FlowTask role."
+msgstr "У вас нет доступа к FlowTask. Попросите администратора назначить вам роль FlowTask."
+
+msgid "You do not have permission to do this"
+msgstr "У вас нет прав на это действие"
+
+msgid "added an internal note"
+msgstr "добавил(а) внутреннюю заметку"
+
+msgid "archived the task"
+msgstr "переместил(а) задачу в архив"
+
+msgid "asked for more information"
+msgstr "запросил(а) дополнительную информацию"
+
+msgid "asked to reopen the task"
+msgstr "попросил(а) переоткрыть задачу"
+
+#, python-brace-format
+msgid "assigned it to {0}"
+msgstr "назначил(а) исполнителя: {0}"
+
+msgid "board"
+msgstr "Доска"
+
+msgid "bug"
+msgstr "Жук"
+
+msgid "calendar"
+msgstr "Календарь"
+
+#, python-brace-format
+msgid "changed the status to {0}"
+msgstr "изменил(а) статус на «{0}»"
+
+#, python-brace-format
+msgid "changed the type to {0}"
+msgstr "изменил(а) тип на «{0}»"
+
+msgid "circle"
+msgstr "Круг"
+
+msgid "commented"
+msgstr "оставил(а) комментарий"
+
+msgid "completed the task"
+msgstr "выполнил(а) задачу"
+
+msgid "confirmed the work is done"
+msgstr "подтвердил(а) выполнение работы"
+
+msgid "created the task"
+msgstr "создал(а) задачу"
+
+msgid "drop or paste"
+msgstr "перетащите или вставьте"
+
+msgid "e.g. Website"
+msgstr "Например, Сайт"
+
+msgid "edited"
+msgstr "изменено"
+
+msgid "en"
+msgstr "en"
+
+msgid "flag"
+msgstr "Флаг"
+
+msgid "flask"
+msgstr "Колба"
+
+msgid "just now"
+msgstr "только что"
+
+msgid "life-buoy"
+msgstr "Спасательный круг"
+
+msgid "list"
+msgstr "Список"
+
+#, python-brace-format
+msgid "marked it as a duplicate of {0}"
+msgstr "отметил(а) как дубликат {0}"
+
+msgid "me"
+msgstr "я"
+
+msgid "min"
+msgstr "мин"
+
+msgid "minutes"
+msgstr "минуты"
+
+#, python-brace-format
+msgid "moved it to {0}"
+msgstr "перенёс(ла) в проект «{0}»"
+
+msgid "removed it from the project"
+msgstr "убрал(а) из проекта"
+
+msgid "removed the assignee"
+msgstr "снял(а) исполнителя"
+
+msgid "removed the due date"
+msgstr "убрал(а) срок"
+
+msgid "renamed the task"
+msgstr "переименовал(а) задачу"
+
+msgid "reopened the task"
+msgstr "переоткрыл(а) задачу"
+
+msgid "replied to the question"
+msgstr "ответил(а) на вопрос"
+
+msgid "restored the task"
+msgstr "восстановил(а) задачу"
+
+msgid "ru"
+msgstr "ru"
+
+#, python-brace-format
+msgid "set the due date to {0}"
+msgstr "установил(а) срок: {0}"
+
+#, python-brace-format
+msgid "set the priority to {0}"
+msgstr "установил(а) приоритет «{0}»"
+
+msgid "sparkles"
+msgstr "Искры"
+
+msgid "to close"
+msgstr "закрыть"
+
+msgid "to move"
+msgstr "навигация"
+
+msgid "to open"
+msgstr "открыть"
+
+msgid "user"
+msgstr "Пользователь"
+
+msgid "uz"
+msgstr "uz"
+
+msgid "wand"
+msgstr "Волшебная палочка"
+
+msgid "zap"
+msgstr "Молния"
+
+#, python-brace-format
+msgid "{0} added an internal note"
+msgstr "{0} добавил(а) внутреннюю заметку"
+
+#, python-brace-format
+msgid "{0} asked to reopen the task"
+msgstr "{0} просит переоткрыть задачу"
+
+#, python-brace-format
+msgid "{0} assigned a task to you"
+msgstr "{0} назначил(а) вам задачу"
+
+#, python-brace-format
+msgid "{0} changed the status to {1}"
+msgstr "{0} изменил(а) статус на «{1}»"
+
+#, python-brace-format
+msgid "{0} changes only through task actions"
+msgstr "Поле «{0}» меняется только через действия с задачей"
+
+#, python-brace-format
+msgid "{0} commented"
+msgstr "{0} оставил(а) комментарий"
+
+#, python-brace-format
+msgid "{0} completed"
+msgstr "Задача {0} выполнена"
+
+#, python-brace-format
+msgid "{0} completed the task"
+msgstr "{0} выполнил(а) задачу"
+
+#, python-brace-format
+msgid "{0} confirmed the work is done"
+msgstr "{0} подтвердил(а) выполнение работы"
+
+#, python-brace-format
+msgid "{0} created"
+msgstr "Задача {0} создана"
+
+#, python-brace-format
+msgid "{0} days"
+msgstr "{0} дн."
+
+#, python-brace-format
+msgid "{0} days ago"
+msgstr "{0} дн. назад"
+
+#, python-brace-format
+msgid "{0} h"
+msgstr "{0} ч"
+
+#, python-brace-format
+msgid "{0} h ago"
+msgstr "{0} ч назад"
+
+#, python-brace-format
+msgid "{0} has no access to FlowTask"
+msgstr "У пользователя {0} нет доступа к FlowTask"
+
+#, python-brace-format
+msgid "{0} is disabled"
+msgstr "Пользователь {0} отключён"
+
+#, python-brace-format
+msgid "{0} is larger than 25 MB"
+msgstr "Файл {0} больше 25 МБ"
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be deleted"
+msgstr "Тип «{0}» нужен FlowTask, его нельзя удалить"
+
+#, python-brace-format
+msgid "{0} is needed by FlowTask and cannot be disabled"
+msgstr "Тип «{0}» нужен FlowTask, его нельзя отключить"
+
+#, python-brace-format
+msgid "{0} is not a developer and cannot be assigned"
+msgstr "{0} не является разработчиком и не может быть исполнителем"
+
+#, python-brace-format
+msgid "{0} is not a developer or manager"
+msgstr "{0} не является разработчиком или руководителем"
+
+#, python-brace-format
+msgid "{0} mentioned you"
+msgstr "{0} упомянул(а) вас"
+
+#, python-brace-format
+msgid "{0} min ago"
+msgstr "{0} мин назад"
+
+#, python-brace-format
+msgid "{0} more"
+msgstr "Ещё {0}"
+
+#, python-brace-format
+msgid "{0} moved to {1}"
+msgstr "Задача {0} перенесена на {1}"
+
+#, python-brace-format
+msgid "{0} needs more information from you"
+msgstr "{0} запрашивает у вас дополнительную информацию"
+
+#, python-brace-format
+msgid "{0} of {1} done"
+msgstr "Выполнено {0} из {1}"
+
+#, python-brace-format
+msgid "{0} on {1} will be removed."
+msgstr "{0} по задаче {1} будет удалено."
+
+#, python-brace-format
+msgid "{0} open"
+msgstr "Открыто: {0}"
+
+#, python-brace-format
+msgid "{0} reopened the task"
+msgstr "{0} переоткрыл(а) задачу"
+
+#, python-brace-format
+msgid "{0} replied"
+msgstr "{0} ответил(а)"
+
+#, python-brace-format
+msgid "{0} selected"
+msgstr "Выбрано: {0}"
+
+#, python-brace-format
+msgid "{0} sent a new request"
+msgstr "{0} отправил(а) новую заявку"
+
+#, python-brace-format
+msgid "{0} tasks"
+msgstr "Задач: {0}"
+
+#, python-brace-format
+msgid "{0} tasks could not be changed: {1}"
+msgstr "Не удалось изменить задачи ({0}): {1}"
+
+#, python-brace-format
+msgid "{0} tasks updated"
+msgstr "Обновлено задач: {0}"
+
+#, python-brace-format, python-format
+msgid "{0}% done"
+msgstr "Выполнено {0}%"
+
+#, python-brace-format
+msgid "{0}h"
+msgstr "{0} ч"
+
+#, python-brace-format
+msgid "{0}h {1}m"
+msgstr "{0} ч {1} мин"
+
+#, python-brace-format
+msgid "{0}m"
+msgstr "{0} мин"
+
+msgid "Attach files or paste a screenshot"
+msgstr "Прикрепите файл или вставьте скриншот"
+
+msgid "Switch to light theme"
+msgstr "Включить светлую тему"
+
+msgid "Switch to dark theme"
+msgstr "Включить тёмную тему"
+
+msgid "Use the system theme"
+msgstr "Как в системе"
+
+msgid "The project has unsaved changes."
+msgstr "В проекте есть несохранённые изменения."
+
+msgid "Indigo"
+msgstr "Индиго"
+
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Cyan"
+msgstr "Бирюзовый"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "Yellow"
+msgstr "Жёлтый"
+
+msgid "Orange"
+msgstr "Оранжевый"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Pink"
+msgstr "Розовый"
+
+msgid "Purple"
+msgstr "Фиолетовый"
+
+msgid "Gray"
+msgstr "Серый"
+
+msgid "Signed in again. You can carry on."
+msgstr "Вы снова вошли. Можно продолжать."
+
+msgid "Still signed out. Sign in in the other tab first."
+msgstr "Вход ещё не выполнен. Сначала войдите в другой вкладке."
+
+msgid "Your session has ended. Sign in again in a new tab; what you typed here stays."
+msgstr "Сеанс завершён. Войдите снова в новой вкладке; введённый здесь текст сохранится."
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "I have signed in"
+msgstr "Вход выполнен"
+
+msgid "Reorder a board card"
+msgstr "Изменить порядок карточки на доске"
+
+msgid "Move a task by a day"
+msgstr "Сдвинуть задачу на день"
+
+msgid "Move a task by a week"
+msgstr "Сдвинуть задачу на неделю"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgid "Update with current filters"
+msgstr "Обновить по текущим фильтрам"
+
+msgid "Move up"
+msgstr "Выше"
+
+msgid "Move down"
+msgstr "Ниже"
+
+msgid "Rename view"
+msgstr "Переименовать представление"
+
+msgid "Log out"
+msgstr "Выйти"
+
+msgid "Time saved"
+msgstr "Время сохранено"
+
+#, python-brace-format
+msgid "The timer ran for {0} and was stopped."
+msgstr "Таймер проработал {0} и был остановлен."
+
+#, python-brace-format
+msgid "{0} more to check"
+msgstr "Ещё проверить: {0}"
+
+msgid "Actual time"
+msgstr "Фактическое время"
+
+msgid "Hours"
+msgstr "Часы"
+
+msgid "h"
+msgstr "ч"
+
+msgid "It was right"
+msgstr "Всё верно"
+
+#, python-brace-format
+msgid "Accept {0}"
+msgstr "Принять {0}"
+
+#, python-brace-format
+msgid "View {0}"
+msgstr "Просмотреть {0}"
+
+#, python-brace-format
+msgid "Open {0}"
+msgstr "Открыть {0}"
+
+#, python-brace-format
+msgid "Download {0}"
+msgstr "Скачать {0}"
+
+msgid "Download"
+msgstr "Скачать"
+
+#, python-brace-format
+msgid "Delete {0}"
+msgstr "Удалить {0}"
+
+msgid "The task cannot move further this way"
+msgstr "Дальше в эту сторону задачу не переместить"
+
+#, python-brace-format
+msgid "Created: {0}"
+msgstr "Создано: {0}"
+
+#, python-brace-format
+msgid "Due: {0}"
+msgstr "Срок: {0}"
+
+msgid "Completion"
+msgstr "Выполнение"
+
+msgid "Any"
+msgstr "Любые"
+
+msgid "Accept…"
+msgstr "Принять…"
+
+msgid "Files to attach"
+msgstr "Файлы для прикрепления"
+
+#, python-brace-format
+msgid "Uploading {0}"
+msgstr "Загрузка {0}"
+
+msgid "Retry"
+msgstr "Повторить"
+
+#, python-brace-format
+msgid "Cancel upload of {0}"
+msgstr "Отменить загрузку {0}"
+
+#, python-brace-format
+msgid "Remove {0}"
+msgstr "Убрать {0}"
+
+msgid "Cancel upload"
+msgstr "Отменить загрузку"
+
+msgid "Some files were not attached. Retry them, or open the task and attach them later."
+msgstr "Некоторые файлы не прикрепились. Повторите попытку или откройте задачу и прикрепите их позже."
+
+msgid "Clear draft"
+msgstr "Очистить черновик"
+
+#, python-brace-format
+msgid "Request {0} sent"
+msgstr "Запрос {0} отправлен"
+
+msgid "Some files were not attached. Retry them, or open the request and attach them later."
+msgstr "Некоторые файлы не прикрепились. Повторите попытку или откройте запрос и прикрепите их позже."
+
+msgid "Open request"
+msgstr "Открыть запрос"
+
+msgid "Your comment edit is not saved."
+msgstr "Изменение комментария не сохранено."
+
+#, python-brace-format
+msgid "Attaching {0} file to {1}"
+msgstr "Прикрепляется файл к {1}: {0}"
+
+#, python-brace-format
+msgid "Attaching {0} files to {1}"
+msgstr "Прикрепляются файлы к {1}: {0}"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Tasks"
+msgstr "Задачи"
+
+#, python-brace-format
+msgid "Select {0}"
+msgstr "Выбрать {0}"
+
+msgid "Time added. The timer is running on this task too, so check the time is not counted twice."
+msgstr "Время добавлено. По этой задаче идёт и таймер, проверьте, что время не учтено дважды."
+
+#, python-brace-format
+msgid "Spent {0} of {1}"
+msgstr "Потрачено {0} из {1}"
+
+#, python-brace-format
+msgid "Spent {0}"
+msgstr "Потрачено {0}"
+
+msgid "Only the latest 1000 entries of each kind are shown."
+msgstr "Показаны только последние 1000 записей каждого вида."
+
+#, python-brace-format
+msgid "First written as: {0}"
+msgstr "Изначально было написано: {0}"
+
+#, python-brace-format
+msgid "Attached {0} file"
+msgstr "Прикреплён файл: {0}"
+
+msgid "Picture viewer"
+msgstr "Просмотр изображения"
+
+msgid "Zoom out"
+msgstr "Уменьшить"
+
+msgid "Actual size"
+msgstr "Реальный размер"
+
+msgid "Zoom in"
+msgstr "Увеличить"
+
+msgid "Download original"
+msgstr "Скачать оригинал"
+
+msgid "This picture cannot be shown here."
+msgstr "Это изображение нельзя показать здесь."
+
+msgid "Previous picture"
+msgstr "Предыдущее изображение"
+
+msgid "Next picture"
+msgstr "Следующее изображение"
+
+#, python-brace-format
+msgid "Picture {0} of {1}"
+msgstr "Изображение {0} из {1}"
+
+msgid "Could not load this"
+msgstr "Не удалось загрузить"
+
+msgid "Your session has ended. Sign in again, then reload this page."
+msgstr "Сеанс завершён. Войдите снова и обновите страницу."
+
+msgid "Upload cancelled"
+msgstr "Загрузка отменена"
+
+msgid "Your session has ended. Sign in again, then press Retry."
+msgstr "Сеанс завершён. Войдите снова и нажмите «Повторить»."
+
+#, python-brace-format
+msgid "{0} is too large for the server"
+msgstr "{0} слишком велик для сервера"
+
+#, python-brace-format
+msgid "{0} could not be uploaded"
+msgstr "Не удалось загрузить {0}"
+
+#, python-brace-format
+msgid "Cancel {0} tasks"
+msgstr "Отменить задачи: {0}"
+
+msgid "Reason the requesters will see"
+msgstr "Причина, которую увидят авторы запросов"
+
+msgid "Cancel tasks"
+msgstr "Отменить задачи"
+
+#, python-brace-format
+msgid "{0} files"
+msgstr "Файлы {0}"
+
+msgid "Files without an extension"
+msgstr "Файлы без расширения"
+
+#, python-brace-format
+msgid "{0} cannot be attached. Allowed: {1}"
+msgstr "{0} нельзя прикрепить. Разрешено: {1}"
+
+#, python-brace-format
+msgid "The file {0} is empty"
+msgstr "Файл {0} пустой"
+
+#, python-brace-format
+msgid "{0} is larger than {1} MB"
+msgstr "{0} больше {1} МБ"
+
+#, python-brace-format
+msgid "Could not save your settings: {0}"
+msgstr "Не удалось сохранить настройки: {0}"
+
+msgid "View updated"
+msgstr "Представление обновлено"
+
+msgid "You have no activity yet."
+msgstr "У вас пока нет активности."
+
+#, python-brace-format
+msgid "{0}: deadline removed"
+msgstr "{0}: срок снят"
+
+msgid "Move to date"
+msgstr "Перенести на дату"
+
+msgid "Project not found"
+msgstr "Проект не найден"
+
+msgid "It may have been deleted, or you do not have access to it."
+msgstr "Возможно, он удалён или у вас нет к нему доступа."
+
+msgid "No archived projects."
+msgstr "Архивных проектов нет."
+
+#, python-brace-format
+msgid "{0} task updated"
+msgstr "Обновлено задач: {0}"
+
+#, python-brace-format
+msgid "{0} task could not be changed: {1}"
+msgstr "Не удалось изменить задачи ({0}): {1}"
+
+#, python-brace-format
+msgid "{0} task"
+msgstr "Задач: {0}"
+
+msgid "Clipboard"
+msgstr "Планшет"
+
+msgid "Sparkles"
+msgstr "Искры"
+
+msgid "Magic wand"
+msgstr "Волшебная палочка"
+
+msgid "Life buoy"
+msgstr "Спасательный круг"
+
+msgid "Flask"
+msgstr "Колба"
+
+msgid "Person"
+msgstr "Человек"
+
+msgid "Flag"
+msgstr "Флажок"
+
+msgid "Lightning"
+msgstr "Молния"
+
+msgid "Circle"
+msgstr "Круг"
+
+msgid "File type not allowed"
+msgstr "Тип файла не разрешён"
+
+#, python-brace-format
+msgid "This site does not accept {0} files"
+msgstr "Этот сайт не принимает файлы {0}"
+
+msgid "Only the author can attach files to a comment"
+msgstr "Прикреплять файлы к комментарию может только его автор"
+
+msgid "The file has no name"
+msgstr "У файла нет имени"
+
+msgid "File too large"
+msgstr "Файл слишком большой"
+
+#, python-brace-format
+msgid "{0} could not be read. It may be damaged; try another file."
+msgstr "Не удалось прочитать {0}. Возможно, файл повреждён; попробуйте другой."
+
+msgid "File not saved"
+msgstr "Файл не сохранён"
+
+msgid "Choose a file to attach"
+msgstr "Выберите файл для прикрепления"
+
+#, python-brace-format
+msgid "Project {0} was not found."
+msgstr "Проект {0} не найден."
+
+#, python-brace-format
+msgid "No active user {0} was found."
+msgstr "Активный пользователь {0} не найден."
+
+msgid "This task does not exist, or you have no access to it."
+msgstr "Этой задачи нет или у вас нет к ней доступа."
+
+msgid "Someone else changed this task. Reload the list and try again."
+msgstr "Эту задачу изменил кто-то другой. Обновите список и попробуйте снова."
+
+msgid "You cannot change this task."
+msgstr "Вы не можете изменить эту задачу."
+
+msgid "A required field of this task is empty."
+msgstr "Обязательное поле этой задачи не заполнено."
+
+msgid "A value chosen for this task no longer exists."
+msgstr "Значение, выбранное для этой задачи, больше не существует."
+
+msgid "This task could not be saved."
+msgstr "Не удалось сохранить эту задачу."
+
+msgid "Time cannot be recorded for a future date"
+msgstr "Нельзя записать время на будущую дату"
+
+msgid "Stop the timer before changing this entry"
+msgstr "Остановите таймер, прежде чем менять эту запись"
+
+msgid "Someone else changed this in the meantime. Reload and try again."
+msgstr "За это время кто-то другой это изменил. Обновите и попробуйте снова."
+
+msgid "Only the person who attached this file, or a manager, can remove it"
+msgstr "Удалить этот файл может только тот, кто его прикрепил, или руководитель"
+
+msgid "Tasks cannot be deleted. Archive the task instead."
+msgstr "Задачи нельзя удалять. Вместо этого отправьте задачу в архив."
+
+#, python-brace-format
+msgid "{0} cannot be changed"
+msgstr "{0} нельзя изменить"
+
+msgid "This task type is turned off"
+msgstr "Этот тип задачи отключён"
+
+msgid "Department comes from the requester's employee record"
+msgstr "Отдел берётся из карточки сотрудника автора запроса"
+
+msgid "An employee's request stays visible to the team and managers"
+msgstr "Запрос сотрудника остаётся видимым для команды и руководителей"
+
+msgid "The task is assigned to someone else, so it cannot become personal"
+msgstr "Задача назначена другому человеку, поэтому не может стать личной"
+
+msgid "Subtasks that belong to other people keep this task visible"
+msgstr "Подзадачи других людей оставляют эту задачу видимой"
+
+msgid "Write why the task is cancelled"
+msgstr "Напишите, почему задача отменена"
+
+msgid "Reason needed"
+msgstr "Нужна причина"
+
+#, python-brace-format
+msgid "{0} is not in the team {1}. Choose someone from the team."
+msgstr "{0} не состоит в команде {1}. Выберите кого-то из команды."
+
+msgid "Only developers and managers can add or remove followers"
+msgstr "Добавлять и убирать наблюдателей могут только разработчики и руководители"
+
+msgid "You cannot add subtasks to this task"
+msgstr "Вы не можете добавлять подзадачи к этой задаче"
+
+msgid "This can no longer be undone"
+msgstr "Это уже нельзя отменить"
+
+#, python-brace-format
+msgid "{0} created a request on your behalf"
+msgstr "{0} создал(а) запрос от вашего имени"
+
+#, python-brace-format
+msgid "{0} added you as a follower"
+msgstr "{0} добавил(а) вас в наблюдатели"
+
+msgid "Start date"
+msgstr "Дата начала"
+
+msgid "Everyone in the team"
+msgstr "Вся команда"
+
+msgid "Start"
+msgstr "Начало"
+
+msgid "Folder"
+msgstr "Папка"
+
+msgid "Globe"
+msgstr "Глобус"
+
+msgid "Server"
+msgstr "Сервер"
+
+msgid "Database"
+msgstr "База данных"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Phone"
+msgstr "Телефон"
+
+msgid "Truck"
+msgstr "Грузовик"
+
+msgid "Box"
+msgstr "Коробка"
+
+msgid "Shopping cart"
+msgstr "Корзина"
+
+msgid "Factory"
+msgstr "Завод"
+
+msgid "Building"
+msgstr "Здание"
+
+msgid "Briefcase"
+msgstr "Портфель"
+
+msgid "Chart"
+msgstr "Диаграмма"
+
+msgid "People"
+msgstr "Люди"
+
+msgid "Wrench"
+msgstr "Гаечный ключ"
+
+msgid "The start date is after the due date"
+msgstr "Дата начала позже срока"
+
+#, python-brace-format
+msgid "Account: {0}"
+msgstr "Аккаунт: {0}"
+
+msgid "Make personal"
+msgstr "Сделать личной"
+
+msgid "Show to the team"
+msgstr "Показать команде"
+
+msgid "Make a subtask of…"
+msgstr "Сделать подзадачей…"
+
+msgid "Make a subtask of"
+msgstr "Сделать подзадачей"
+
+msgid "Parent task number, e.g. 12 or FT-00012"
+msgstr "Номер родительской задачи, например 12 или FT-00012"
+
+msgid "Move"
+msgstr "Переместить"
+
+msgid "Remove from parent"
+msgstr "Отвязать от родительской задачи"
+
+msgid "Choose"
+msgstr "Выбрать"
+
+msgid "No estimate"
+msgstr "Без оценки"
+
+msgid "Set"
+msgstr "Задать"
+
+msgid "Work"
+msgstr "Работа"
+
+msgid "Request"
+msgstr "Запрос"
+
+msgid "Organize"
+msgstr "Организация"
+
+msgid "Chosen by the requester. The team decides the priority."
+msgstr "Выбрано заявителем. Приоритет определяет команда."
+
+msgid "Open the task again before changing it, or send the version you edited."
+msgstr "Перед изменением снова откройте задачу или передайте версию, которую вы редактировали."
+
+msgid "Back to the main system"
+msgstr "Вернуться в основную систему"
+
+msgid "You cannot change who is assigned to this task"
+msgstr "Вы не можете менять исполнителя этой задачи"
+
+#, python-brace-format
+msgid "Comments on FlowTask tasks are written in FlowTask, so the requester and the team see them and are notified. Open {0} in FlowTask."
+msgstr "Комментарии к задачам FlowTask пишутся в FlowTask: так их видят заявитель и команда и получают уведомления. Откройте {0} в FlowTask."
+
+msgid "Use FlowTask"
+msgstr "Используйте FlowTask"
+
+msgid "Only the assignee can complete this to-do."
+msgstr "Завершить эту задачу может только исполнитель."

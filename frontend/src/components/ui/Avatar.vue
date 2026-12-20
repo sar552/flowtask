@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { hue, initials } from '@/lib/text'
+import { avatarColor, hue, initials } from '@/lib/text'
 import type { UserCard } from '@/lib/types'
 
 const props = withDefaults(defineProps<{ user?: UserCard | null; name?: string | null; size?: number }>(), { size: 20 })
 const label = computed(() => props.user?.full_name || props.name || '')
-const bg = computed(() => `hsl(${hue(props.user?.name || props.name || '?')} 55% 52%)`)
+const bg = computed(() => avatarColor(hue(props.user?.name || props.name || '?')))
 </script>
 
 <template>

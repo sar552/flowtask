@@ -11,7 +11,7 @@ ROLES = {
 
 TASK_TYPES = [
 	# name, icon, color, personal, requester can pick, order
-	("General Task", "circle", "#71717A", 0, 1, 10),
+	("General Task", "clipboard", "#71717A", 0, 1, 10),
 	("Bug", "bug", "#DC2626", 0, 1, 20),
 	("Feature Request", "sparkles", "#5B5BD6", 0, 1, 30),
 	("Improvement", "wand", "#2563EB", 0, 1, 40),
@@ -28,8 +28,9 @@ def after_install():
 
 
 def after_migrate():
+	# roles only: default task types are seeded once at install, so a type a manager deleted
+	# (for example "Research") does not come back on every migrate
 	ensure_roles()
-	ensure_task_types()
 
 
 def ensure_roles():
@@ -59,6 +60,16 @@ def ensure_task_types():
 		).insert(ignore_permissions=True)
 
 
+FLOWTASK_DOCTYPES = ("FlowTask Task", "FlowTask Comment", "FlowTask Internal Note", "FlowTask Project")
+
+
 def before_uninstall():
-	# Notification Log rows point at FlowTask Task; drop them with the app's doctypes
+	"""Removes what FlowTask left in core tables. The app's own doctypes go with the app."""
 	frappe.db.delete("Notification Log", {"document_type": "FlowTask Task"})
+	frappe.db.delete("Tag Link", {"document_type": ["in", FLOWTASK_DOCTYPES]})
+	# private files on disk too, not only their File rows
+	for name in frappe.get_all("File", filters={"attached_to_doctype": ["in", FLOWTASK_DOCTYPES]}, pluck="name"):
+		frappe.delete_doc("File", name, ignore_permissions=True, force=True, delete_permanently=True)
+	for role in ROLES:
+		if frappe.db.exists("Role", role):
+			frappe.delete_doc("Role", role, ignore_permissions=True, force=True)

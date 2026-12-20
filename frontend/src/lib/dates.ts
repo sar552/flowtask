@@ -1,3 +1,4 @@
+import { readonly, ref, type Ref } from 'vue'
 import { getBoot } from './boot'
 import { __, lang } from './i18n'
 
@@ -23,6 +24,24 @@ export function isoDay(d: Date = new Date()): string {
 
 export function today(): string {
   return isoDay(new Date())
+}
+
+const todayRef = ref('')
+let ticking = false
+/** Today's date that moves at midnight in the user's time zone, for a tab left open overnight.
+ *  One shared clock: a minute's check costs nothing and needs no server call. */
+export function useToday(): Readonly<Ref<string>> {
+  if (!ticking) {
+    ticking = true
+    todayRef.value = today()
+    const check = () => {
+      const d = today()
+      if (d !== todayRef.value) todayRef.value = d
+    }
+    window.setInterval(check, 60_000)
+    document.addEventListener('visibilitychange', check)
+  }
+  return readonly(todayRef)
 }
 
 export function addDays(day: string, n: number): string {
@@ -83,30 +102,55 @@ export function relative(s: string | null | undefined): string {
   return formatDay(day)
 }
 
-export function formatDay(day: string, withYear = false): string {
+// Browsers ship no Uzbek month or weekday names (Chrome prints "M12"), so Uzbek uses its own.
+const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr']
+const UZ_DAYS = ['Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba']
+const UZ_DAYS_SHORT = ['Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan', 'Yak']
+
+function parts(day: string): [number, number, number] {
   const [y, m, d] = day.split('-').map(Number)
+  return [y, m, d]
+}
+
+export function formatDay(day: string, withYear = false): string {
+  const [y, m, d] = parts(day)
+  const showYear = withYear || y !== Number(today().slice(0, 4))
+  if (lang() === 'uz') return `${d}-${UZ_MONTHS[m - 1]}` + (showYear ? `, ${y}` : '')
   const opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', timeZone: 'UTC' }
-  if (withYear || y !== Number(today().slice(0, 4))) opts.year = 'numeric'
+  if (showYear) opts.year = 'numeric'
   return new Intl.DateTimeFormat(locale(), opts).format(new Date(Date.UTC(y, m - 1, d)))
 }
 
 export function formatDateTime(s: string): string {
+  const moment = toMoment(s)
+  if (lang() === 'uz') {
+    const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz() }).format(moment)
+    return `${formatDay(isoDay(moment))}, ${time}`
+  }
   return new Intl.DateTimeFormat(locale(), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
     timeZone: tz(),
-  }).format(toMoment(s))
+  }).format(moment)
 }
 
 export function weekdayName(day: string, style: 'long' | 'short' = 'long'): string {
-  const [y, m, d] = day.split('-').map(Number)
+  if (lang() === 'uz') return (style === 'long' ? UZ_DAYS : UZ_DAYS_SHORT)[weekday(day)]
+  const [y, m, d] = parts(day)
   return new Intl.DateTimeFormat(locale(), { weekday: style, timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
 }
 
+/** A day of the coming week by name. Uzbek short names ("Pay", "Sesh") are not read as days, so Uzbek
+ * spells the day out; English and Russian keep their short form. Calendar columns use weekdayName(d, 'short'). */
+export function nearDayName(day: string): string {
+  return weekdayName(day, lang() === 'uz' ? 'long' : 'short')
+}
+
 export function monthName(day: string): string {
-  const [y, m] = day.split('-').map(Number)
+  const [y, m] = parts(day)
+  if (lang() === 'uz') return `${UZ_MONTHS[m - 1][0].toUpperCase()}${UZ_MONTHS[m - 1].slice(1)} ${y}`
   return new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))
 }
 
@@ -117,7 +161,7 @@ export function dueLabel(day: string | null | undefined): string {
   if (d === 0) return __('Today')
   if (d === 1) return __('Tomorrow')
   if (d === -1) return __('Yesterday')
-  if (d > 1 && d < 7) return weekdayName(day, 'short')
+  if (d > 1 && d < 7) return nearDayName(day)
   return formatDay(day)
 }
 

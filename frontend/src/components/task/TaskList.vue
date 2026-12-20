@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ChevronRight } from '@lucide/vue'
 import Sortable from 'sortablejs'
 import TaskRow from './TaskRow.vue'
@@ -12,7 +13,7 @@ import { useProjects } from '@/stores/projects'
 import { useShortcuts } from '@/lib/shortcuts'
 import { useOpenTask } from '@/lib/nav'
 import { __ } from '@/lib/i18n'
-import { addDays, diffDays, today, weekday } from '@/lib/dates'
+import { addDays, diffDays, formatDay, today, weekday, weekdayName } from '@/lib/dates'
 import { PRIORITIES, STATUSES } from '@/lib/meta'
 import type { Task } from '@/lib/types'
 
@@ -30,11 +31,12 @@ const props = withDefaults(
   }>(),
   { group: 'none', columns: () => ['type', 'project', 'due', 'priority', 'assignee', 'tags'], keyboard: true },
 )
-const selected = defineModel<string[]>('selected', { default: [] })
+const selected = defineModel<string[]>('selected', { default: () => [] })
 const emit = defineEmits<{ loadMore: []; reorder: [names: string[]] }>()
 const store = useTasks()
 const projects = useProjects()
 const openTask = useOpenTask()
+const route = useRoute()
 const cols = computed(() => new Set(props.columns))
 const activeIndex = ref(-1)
 const root = ref<HTMLElement | null>(null)
@@ -57,6 +59,14 @@ watch(collapsed, (v) => {
 }, { deep: true })
 
 interface Group { key: string; label: string; names: string[]; icon?: any; iconProps?: any; dot?: string }
+
+function dayLabel(d: string): string {
+  const diff = diffDays(d, today())
+  const base = `${weekdayName(d)}, ${formatDay(d)}`
+  if (diff === 0) return `${__('Today')} · ${base}`
+  if (diff === 1) return `${__('Tomorrow')} · ${base}`
+  return base
+}
 
 function dueBucket(t: Task): [string, string] {
   const d = t.due_date
@@ -90,7 +100,7 @@ const groups = computed<Group[]>(() => {
     else if (props.group === 'due') {
       const [k, l] = dueBucket(t)
       add(k, l, t.name)
-    }
+    } else if (props.group === 'day') add(t.due_date || 'none', t.due_date ? dayLabel(t.due_date) : __('No Due Date'), t.name)
   }
   const order: Record<string, string[]> = {
     status: STATUSES,
@@ -100,6 +110,7 @@ const groups = computed<Group[]>(() => {
   const keys = order[props.group]
   const list = [...map.values()]
   if (keys) list.sort((a, b) => keys.indexOf(a.key) - keys.indexOf(b.key))
+  else if (props.group === 'day') list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : a.key.localeCompare(b.key)))
   else list.sort((a, b) => (a.key === 'none' ? 1 : b.key === 'none' ? -1 : a.label.localeCompare(b.label)))
   return list
 })
@@ -117,35 +128,91 @@ function toggle(name: string, range: boolean) {
   selected.value = [...sel]
 }
 
+/** The one row Tab lands on: the active row, else the first. */
+const tabName = computed(() => flat.value[activeIndex.value] ?? flat.value[0])
+
 function focusRow(i: number) {
   activeIndex.value = Math.max(0, Math.min(i, flat.value.length - 1))
-  nextTick(() => root.value?.querySelector(`[data-task="${flat.value[activeIndex.value]}"]`)?.scrollIntoView({ block: 'nearest' }))
+  nextTick(() => {
+    const row = root.value?.querySelector<HTMLElement>(`[data-task="${flat.value[activeIndex.value]}"]`)
+    row?.scrollIntoView({ block: 'nearest' })
+    // keyboard focus follows the highlighted row, so a screen reader reads it out
+    row?.focus({ preventScroll: true })
+  })
+}
+/** Tabbing or clicking onto a row makes it the active one, so J/K carry on from there. */
+function onFocusIn(e: FocusEvent) {
+  const name = (e.target as HTMLElement | null)?.dataset?.task
+  if (!name) return
+  const i = flat.value.indexOf(name)
+  if (i >= 0) activeIndex.value = i
+}
+
+/**
+ * List keys belong to the list only while nothing else is in front of it: no open task,
+ * menu, dialog or picture, and focus on the page itself or inside the list. Keys typed
+ * on a button, a link or the drawer stay theirs.
+ */
+function listHasKeys(e: KeyboardEvent): boolean {
+  if (route.query.task) return false
+  if (document.querySelector('[role=dialog],[data-popover],[data-viewer]')) return false
+  const t = e.target as HTMLElement | null
+  if (!t || t === document.body || t === document.documentElement) return true
+  if (!root.value?.contains(t)) return false
+  return !t.closest('button,a,[role=menu],[role=listbox]')
+}
+function move(by: number) {
+  return (e: KeyboardEvent) => {
+    if (!listHasKeys(e)) return false
+    focusRow(activeIndex.value + by)
+  }
 }
 
 if (props.keyboard) {
   useShortcuts({
-    j: () => focusRow(activeIndex.value + 1),
-    arrowdown: () => focusRow(activeIndex.value + 1),
-    k: () => focusRow(activeIndex.value - 1),
-    arrowup: () => focusRow(activeIndex.value - 1),
-    x: () => {
+    j: move(1),
+    arrowdown: move(1),
+    k: move(-1),
+    arrowup: move(-1),
+    x: (e) => {
       const n = flat.value[activeIndex.value]
-      if (n) toggle(n, false)
+      if (!n || !listHasKeys(e)) return false
+      toggle(n, e.shiftKey)
     },
-    enter: () => {
+    enter: (e) => {
       const n = flat.value[activeIndex.value]
-      if (n) openTask(n)
-      else return false
+      if (!n || !listHasKeys(e)) return false
+      openTask(n)
     },
   })
 }
 
+/** The nearest ancestor that scrolls; rows scroll inside it, not in the window. */
+function scrollParent(el: HTMLElement | null): HTMLElement | null {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY
+    if (o === 'auto' || o === 'scroll') return p
+  }
+  return null
+}
+
 let observer: IntersectionObserver | null = null
+function observe() {
+  if (!observer || !sentinel.value) return
+  // Observing again makes the browser report the end of the list afresh, so a page that
+  // leaves the end still on screen (a short list, collapsed groups) asks for the next one.
+  observer.unobserve(sentinel.value)
+  observer.observe(sentinel.value)
+}
 onMounted(() => {
-  observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && props.hasMore && emit('loadMore'), { rootMargin: '400px' })
-  if (sentinel.value) observer.observe(sentinel.value)
+  observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && props.hasMore && !props.loadingMore && emit('loadMore'), {
+    root: scrollParent(root.value),
+    rootMargin: '400px',
+  })
+  observe()
 })
-watch(sentinel, (el) => el && observer?.observe(el))
+watch(sentinel, observe)
+watch([() => props.names.length, () => props.loadingMore, collapsed], () => props.hasMore && nextTick(observe), { deep: true })
 
 let sortable: Sortable | null = null
 const body = ref<HTMLElement | null>(null)
@@ -176,7 +243,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="root" role="grid" :aria-busy="loading">
+  <div ref="root" :aria-busy="loading" @focusin="onFocusIn">
     <RowSkeleton v-if="loading && !names.length" />
     <template v-else>
       <section v-for="g in groups" :key="g.key">
@@ -193,7 +260,7 @@ onBeforeUnmount(() => {
           <span :class="g.key === 'overdue' && 'text-danger'">{{ g.label }}</span>
           <span class="text-meta font-normal text-faint tabular">{{ g.names.length }}</span>
         </button>
-        <div v-show="!collapsed[g.key]" :ref="group === 'none' ? (el) => (body = el as HTMLElement) : undefined">
+        <div v-show="!collapsed[g.key]" :ref="group === 'none' ? (el) => (body = el as HTMLElement) : undefined" role="list" :aria-label="g.label || __('Tasks')">
           <TaskRow
             v-for="n in g.names"
             :key="n"
@@ -202,6 +269,7 @@ onBeforeUnmount(() => {
             :selected="selected.includes(n)"
             :selecting="selected.length > 0"
             :active="flat[activeIndex] === n"
+            :tabbable="tabName === n"
             @open="openTask"
             @toggle="toggle"
           />
@@ -209,6 +277,9 @@ onBeforeUnmount(() => {
       </section>
       <div ref="sentinel" class="h-px" />
       <div v-if="loadingMore" class="py-3 text-center text-meta text-faint">{{ __('Loading…') }}</div>
+      <div v-else-if="hasMore" class="flex justify-center py-3">
+        <button type="button" class="min-h-10 rounded-md px-3 text-13 text-muted hover:bg-hover hover:text-ink" @click="emit('loadMore')">{{ __('Show more') }}</button>
+      </div>
     </template>
   </div>
 </template>

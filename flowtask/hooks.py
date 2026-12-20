@@ -2,7 +2,7 @@ app_name = "flowtask"
 app_title = "FlowTask"
 app_publisher = "ArtGlass"
 app_description = "Internal task and request tracker"
-app_email = "dev@flowtask.local"
+app_email = ""
 app_license = "mit"
 
 # FlowTask's own screen at /flowtask; every sub-route serves the same page
@@ -42,9 +42,28 @@ permission_query_conditions = {
 	"FlowTask Project": "flowtask.permissions.project_query_conditions",
 }
 
+doc_events = {
+	"File": {
+		"after_insert": "flowtask.files.after_insert",
+		"on_trash": "flowtask.files.on_trash",
+	},
+	# Desk's Assign To and comment box on a task follow FlowTask's rules (flowtask/desk.py)
+	"ToDo": {"before_insert": "flowtask.desk.todo_before_insert"},
+	"Comment": {"before_insert": "flowtask.desk.comment_before_insert"},
+}
+
+# Desk clears assigned_to with a plain database write; for FlowTask tasks it goes through the task.
+# Other doctypes are passed on to Frappe's own functions unchanged.
+override_whitelisted_methods = {
+	"frappe.desk.form.assign_to.remove": "flowtask.desk.remove",
+	"frappe.desk.form.assign_to.close": "flowtask.desk.close",
+	"frappe.desk.form.assign_to.remove_multiple": "flowtask.desk.remove_multiple",
+}
+
 scheduler_events = {
 	"cron": {
 		"0 8 * * *": ["flowtask.reminders.send_due_reminders"],
+		"*/5 * * * *": ["flowtask.reminders.send_pending_requests"],
 	},
 }
 

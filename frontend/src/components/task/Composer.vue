@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
-import { Lock, Paperclip, X } from '@lucide/vue'
+import { nextTick, ref, watch } from 'vue'
+import { Lock, Paperclip } from '@lucide/vue'
 import Btn from '@/components/ui/Btn.vue'
 import Avatar from '@/components/ui/Avatar.vue'
-import { call, upload } from '@/lib/api'
+import PendingFiles from './PendingFiles.vue'
+import { call } from '@/lib/api'
 import { __ } from '@/lib/i18n'
 import { modKey } from '@/lib/shortcuts'
+import { acceptList, useUploads } from '@/lib/useUploads'
 import { useUI } from '@/stores/ui'
 import { useTasks } from '@/stores/tasks'
+import { useSession } from '@/stores/session'
 import type { UserCard } from '@/lib/types'
 
 const props = defineProps<{ task: string; canInternal: boolean; placeholder?: string; initialInternal?: boolean }>()
 const emit = defineEmits<{ posted: [] }>()
 const ui = useUI()
 const store = useTasks()
+const session = useSession()
 const text = ref('')
-const internal = ref(!!props.initialInternal)
-const files = ref<File[]>([])
+const internal = ref(!!props.initialInternal && props.canInternal)
+const uploads = useUploads()
 const busy = ref(false)
+const over = ref(false)
 const area = ref<HTMLTextAreaElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const mention = ref<{ start: number; q: string } | null>(null)
@@ -25,18 +30,53 @@ const people = ref<UserCard[]>([])
 const mentionIndex = ref(0)
 let timer: number | undefined
 
-const draftKey = computed(() => `flowtask:draft:${props.task}:${internal.value ? 'note' : 'comment'}`)
-try {
-  text.value = localStorage.getItem(draftKey.value) || ''
-} catch {
-  /* ignore */
+// One draft per person, task and kind: an internal note is never offered as a public comment,
+// and someone else signing in on this browser does not see it.
+type Mode = 'comment' | 'note'
+const keyFor = (mode: Mode, task = props.task) => `flowtask:draft:${session.user.name}:${task}:${mode}`
+const mode = (): Mode => (internal.value ? 'note' : 'comment')
+function readDraft(m: Mode, task = props.task) {
+  try {
+    return localStorage.getItem(keyFor(m, task)) || ''
+  } catch {
+    return ''
+  }
+}
+function writeDraft(m: Mode, value: string, task = props.task) {
+  try {
+    value ? localStorage.setItem(keyFor(m, task), value) : localStorage.removeItem(keyFor(m, task))
+  } catch {
+    /* storage may be blocked */
+  }
 }
 function saveDraft() {
-  try {
-    text.value ? localStorage.setItem(draftKey.value, text.value) : localStorage.removeItem(draftKey.value)
-  } catch {
-    /* ignore */
+  writeDraft(mode(), text.value)
+}
+text.value = readDraft(mode())
+
+watch(
+  () => props.task,
+  (task, old) => {
+    if (old) writeDraft(mode(), text.value, old)
+    text.value = readDraft(mode(), task)
+    nextTick(autosize)
+  },
+)
+
+/** Public → internal takes the typed text along (it only becomes more private); internal → public never does. */
+function toggleInternal() {
+  if (!props.canInternal) return
+  const typed = text.value
+  writeDraft(mode(), typed)
+  const toNote = !internal.value
+  internal.value = toNote
+  if (toNote && typed && !readDraft('note')) {
+    writeDraft('comment', '')
+    writeDraft('note', typed)
   }
+  text.value = readDraft(mode())
+  mention.value = null
+  nextTick(autosize)
 }
 
 function autosize() {
@@ -91,26 +131,23 @@ function onKey(e: KeyboardEvent) {
 }
 
 function onPaste(e: ClipboardEvent) {
-  const items = Array.from(e.clipboardData?.files || [])
-  if (items.length) {
-    e.preventDefault()
-    files.value.push(...items.map((f, i) => (f.name ? f : new File([f], `screenshot-${Date.now()}-${i}.png`, { type: f.type }))))
-  }
+  uploads.onPaste(e)
 }
 
 async function submit() {
-  if (busy.value || (!text.value.trim() && !files.value.length)) return
+  const files = uploads.queued.value
+  if (busy.value || (!text.value.trim() && !files.length)) return
   busy.value = true
+  const sentMode = mode()
+  const asNote = internal.value
   try {
-    const content = text.value.trim() || (files.value.length ? __('Attached {0} files', files.value.length) : '')
-    const res = await call<{ name: string }>('comments.add_comment', { task: props.task, content, internal: internal.value ? 1 : 0 })
-    for (const f of files.value) {
-      await upload(f, { doctype: internal.value ? 'FlowTask Internal Note' : 'FlowTask Comment', docname: res.name }).catch((e) => ui.error(e))
-    }
+    // a comment of only files keeps no text: readers see "Attached N files" in their own language
+    const res = await call<{ name: string }>('comments.add_comment', { task: props.task, content: text.value.trim(), internal: asNote ? 1 : 0, files: files.length })
     text.value = ''
-    files.value = []
-    saveDraft()
+    writeDraft(sentMode, '')
     nextTick(autosize)
+    // the comment is saved; a file that fails stays below with Retry for this same comment
+    await uploads.send({ doctype: asNote ? 'FlowTask Internal Note' : 'FlowTask Comment', docname: res.name })
     emit('posted')
   } catch (e) {
     ui.error(e)
@@ -118,11 +155,24 @@ async function submit() {
     busy.value = false
   }
 }
+async function retry(item: (typeof uploads.items.value)[number]) {
+  if (await uploads.retry(item)) emit('posted')
+}
+function onDrop(e: DragEvent) {
+  over.value = false
+  uploads.onDrop(e)
+}
 defineExpose({ focus: () => area.value?.focus() })
 </script>
 
 <template>
-  <div class="relative rounded-lg border bg-canvas transition-colors" :class="internal ? 'border-warning/50 bg-warning/5' : 'border-line focus-within:border-line-strong'">
+  <div
+    class="relative rounded-lg border bg-canvas transition-colors"
+    :class="[internal ? 'border-warning/50 bg-warning/5' : 'border-line focus-within:border-line-strong', over && 'ring-2 ring-accent']"
+    @dragover.prevent="over = true"
+    @dragleave.self="over = false"
+    @drop.prevent="onDrop"
+  >
     <div v-if="mention && people.length" class="absolute bottom-full left-2 z-10 mb-1 w-64 overflow-hidden rounded-lg bg-canvas p-1 shadow-[var(--pop-shadow)]" role="listbox">
       <button v-for="(u, i) in people" :key="u.name" type="button" class="flex h-8 w-full items-center gap-2 rounded-md px-2 text-13" :class="i === mentionIndex && 'bg-hover'" @mousedown.prevent="insertMention(u)">
         <Avatar :user="u" :size="18" /><span class="truncate">{{ u.full_name }}</span>
@@ -139,27 +189,22 @@ defineExpose({ focus: () => area.value?.focus() })
       @keydown="onKey"
       @paste="onPaste"
     />
-    <div v-if="files.length" class="flex flex-wrap gap-1 px-3 pt-1">
-      <span v-for="(f, i) in files" :key="i" class="inline-flex max-w-48 items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-meta">
-        <span class="truncate">{{ f.name }}</span>
-        <button type="button" class="text-faint hover:text-ink" :aria-label="__('Remove')" @click="files.splice(i, 1)"><X class="size-3" /></button>
-      </span>
-    </div>
+    <PendingFiles :items="uploads.items.value" class="px-3 pt-1" @remove="uploads.remove" @retry="retry" />
     <div class="flex items-center gap-1 px-2 pt-1 pb-2">
       <button type="button" class="inline-flex size-7 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :aria-label="__('Attach files')" :title="__('Attach files')" @click="fileInput?.click()"><Paperclip class="size-3.5" /></button>
-      <input ref="fileInput" type="file" multiple class="hidden" @change="files.push(...Array.from(($event.target as HTMLInputElement).files || []))" />
+      <input ref="fileInput" type="file" multiple :accept="acceptList()" class="hidden" @change="uploads.pick" />
       <button
         v-if="canInternal"
         type="button"
         class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-meta"
         :class="internal ? 'bg-warning/15 font-medium text-warning' : 'text-muted hover:bg-hover'"
         :aria-pressed="internal"
-        @click="internal = !internal"
+        @click="toggleInternal"
       >
         <Lock class="size-3" />{{ __('Internal') }}
       </button>
       <span class="ml-auto hidden text-meta text-faint sm:inline">{{ modKey }}+Enter</span>
-      <Btn variant="primary" size="sm" :loading="busy" :disabled="!text.trim() && !files.length" @click="submit">{{ internal ? __('Add note') : __('Comment') }}</Btn>
+      <Btn variant="primary" size="sm" data-test="send" :loading="busy" :disabled="!text.trim() && !uploads.queued.value.length" @click="submit">{{ internal ? __('Add note') : __('Comment') }}</Btn>
     </div>
   </div>
 </template>

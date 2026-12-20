@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, ref } from 'vue'
-import { ArrowUpDown, Bookmark, Columns3, LayoutList, ListFilter, Rows3, Search, X } from '@lucide/vue'
+import { ArrowUpDown, Bookmark, Columns3, LayoutList, ListFilter, Rows3, Search, SlidersHorizontal, X } from '@lucide/vue'
+import { ALL_COLUMNS, COLUMN_LABELS } from '@/lib/columns'
 import Popover from '@/components/ui/Popover.vue'
 import MenuList, { type MenuOption } from '@/components/ui/MenuList.vue'
 import Btn from '@/components/ui/Btn.vue'
@@ -9,9 +10,9 @@ import PriorityIcon from './PriorityIcon.vue'
 import TypeIcon from './TypeIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import { PRIORITIES, STATUSES } from '@/lib/meta'
+import { formatDay } from '@/lib/dates'
 import { __ } from '@/lib/i18n'
 import { call } from '@/lib/api'
-import { useShortcuts } from '@/lib/shortcuts'
 import { useSession } from '@/stores/session'
 import { useProjects } from '@/stores/projects'
 import { useTasks } from '@/stores/tasks'
@@ -24,6 +25,12 @@ const props = withDefaults(defineProps<{ state: ListState; active: number; group
   sorts: () => ['modified desc', 'creation desc', 'due_sort asc', 'priority_rank asc', 'title asc'],
 })
 const emit = defineEmits<{ clear: []; saved: [] }>()
+/** Bound only by list screens: which optional columns the rows show. */
+const columns = defineModel<string[]>('columns')
+function toggleColumn(c: string) {
+  if (!columns.value) return
+  columns.value = columns.value.includes(c) ? columns.value.filter((x) => x !== c) : ALL_COLUMNS.filter((x) => x === c || columns.value!.includes(x))
+}
 const session = useSession()
 const projects = useProjects()
 const store = useTasks()
@@ -32,13 +39,8 @@ const searchEl = ref<HTMLInputElement | null>(null)
 const people = ref<UserCard[]>([])
 const facet = ref<string>('status')
 
-useShortcuts({
-  '/': () => {
-    searchEl.value?.focus()
-  },
-})
 
-const groupLabels: Record<string, string> = { none: 'No grouping', status: 'Status', priority: 'Priority', project: 'Project', type: 'Type', assignee: 'Assignee', due: 'Due date' }
+const groupLabels: Record<string, string> = { day: 'Day', none: 'No grouping', status: 'Status', priority: 'Priority', project: 'Project', type: 'Type', assignee: 'Assignee', due: 'Due date' }
 const sortLabels: Record<string, string> = {
   'modified desc': 'Last updated',
   'creation desc': 'Newest first',
@@ -57,9 +59,24 @@ const facets = computed(() =>
     session.isStaff && { key: 'project', label: __('Project') },
     session.isStaff && { key: 'assigned_to', label: __('Assignee') },
     session.isStaff && { key: 'requested_by', label: __('Requester') },
-    { key: 'dates', label: __('Dates') },
+    session.isStaff && { key: 'tags', label: __('Tags') },
+    { key: 'dates', label: __('More') },
   ].filter((f): f is { key: string; label: string } => !!f && !props.hide?.includes(f.key)),
 )
+
+const tagOptions = ref<{ tag: string; count: number }[]>([])
+async function loadTags(q = '') {
+  tagOptions.value = await call<{ tag: string; count: number }[]>('tasks.tag_options', { q: q || undefined }).catch((e) => (ui.error(e), []))
+}
+/** The Completed switch: undefined (any), true or false. */
+const completed = computed({
+  get: () => ((props.state.filters as any).completed === true ? 'yes' : (props.state.filters as any).completed === false ? 'no' : 'any'),
+  set: (v: string) => {
+    const f = props.state.filters as any
+    if (v === 'any') delete f.completed
+    else f.completed = v === 'yes'
+  },
+})
 
 async function loadPeople(q = '') {
   people.value = await call<UserCard[]>('workspace.people', { q, purpose: facet.value === 'assigned_to' ? 'assign' : 'follow', limit: 30 }).catch(() => [])
@@ -82,6 +99,12 @@ const facetOptions = computed<MenuOption[]>(() => {
       if (facet.value === 'assigned_to') opts.unshift({ value: '__unassigned__', label: __('Unassigned') })
       return opts
     }
+    case 'tags': {
+      // a tag already chosen stays in the list even if no visible task carries it now
+      const known = new Set(tagOptions.value.map((t) => t.tag))
+      const extra = selectedOf('tags').filter((t) => !known.has(t)).map((t) => ({ value: t, label: t }))
+      return [...extra, ...tagOptions.value.map((t) => ({ value: t.tag, label: t.tag }))]
+    }
     default:
       return []
   }
@@ -99,6 +122,7 @@ function openFacet(key: string) {
   facet.value = key
   if (key === 'project' && !projects.loaded) projects.load()
   if (key === 'assigned_to' || key === 'requested_by') loadPeople()
+  if (key === 'tags') loadTags()
 }
 
 const chips = computed(() => {
@@ -116,8 +140,9 @@ const chips = computed(() => {
   if (f.completed === true) out.push({ key: 'completed', label: __('Completed') })
   if (f.completed === false) out.push({ key: 'completed', label: __('Not completed') })
   if (f.archived) out.push({ key: 'archived', label: __('Archived') })
-  if (f.created_from || f.created_to) out.push({ key: 'created', label: __('Created') + ': ' + (f.created_from || '…') + ' – ' + (f.created_to || '…') })
-  if (f.due_from || f.due_to) out.push({ key: 'due', label: __('Due') + ': ' + (f.due_from || '…') + ' – ' + (f.due_to || '…') })
+  const span = (a?: string, b?: string) => (a ? formatDay(a) : '…') + ' – ' + (b ? formatDay(b) : '…')
+  if (f.created_from || f.created_to) out.push({ key: 'created', label: __('Created: {0}', span(f.created_from, f.created_to)) })
+  if (f.due_from || f.due_to) out.push({ key: 'due', label: __('Due: {0}', span(f.due_from, f.due_to)) })
   return out
 })
 function removeChip(c: { key: string; value?: string }) {
@@ -152,6 +177,7 @@ async function saveView() {
           ref="searchEl"
           v-model.trim="state.search"
           type="search"
+          data-page-search
           :placeholder="__('Search tasks')"
           :aria-label="__('Search tasks')"
           class="h-8 w-full rounded-md border border-transparent bg-surface pr-2 pl-8 text-13 outline-none placeholder:text-faint focus:border-line-strong focus:bg-canvas"
@@ -161,8 +187,8 @@ async function saveView() {
       <div class="ml-auto flex items-center gap-1">
         <Popover :width="300" placement="bottom-end" @open="openFacet(facet)">
           <template #trigger>
-            <Btn variant="ghost" size="sm" :aria-label="__('Filter')">
-              <ListFilter class="size-3.5" /><span class="hidden sm:inline">{{ __('Filter') }}</span>
+            <Btn variant="ghost" size="sm" :aria-label="__('Filter')" :title="__('Filter')">
+              <ListFilter class="size-3.5" /><span class="hidden lg:inline">{{ __('Filter') }}</span>
               <span v-if="active" class="rounded bg-accent-soft px-1 text-meta font-semibold text-accent tabular">{{ active }}</span>
             </Btn>
           </template>
@@ -173,6 +199,12 @@ async function saveView() {
             <div class="min-w-0 flex-1">
               <div v-if="facet === 'dates'" class="flex flex-col gap-2 p-3 text-13">
                 <label class="flex items-center gap-2"><input v-model="(state.filters as any).overdue" type="checkbox" class="accent-[var(--accent)]" />{{ __('Overdue') }}</label>
+                <fieldset class="flex flex-col gap-1">
+                  <legend class="pb-1 text-meta text-muted">{{ __('Completion') }}</legend>
+                  <label class="flex items-center gap-2"><input v-model="completed" type="radio" value="any" class="accent-[var(--accent)]" />{{ __('Any') }}</label>
+                  <label class="flex items-center gap-2"><input v-model="completed" type="radio" value="yes" class="accent-[var(--accent)]" />{{ __('Completed') }}</label>
+                  <label class="flex items-center gap-2"><input v-model="completed" type="radio" value="no" class="accent-[var(--accent)]" />{{ __('Not completed') }}</label>
+                </fieldset>
                 <label v-if="session.isManager" class="flex items-center gap-2"><input v-model="(state.filters as any).archived" type="checkbox" class="accent-[var(--accent)]" />{{ __('Archived') }}</label>
                 <p class="pt-1 text-meta text-muted">{{ __('Created') }}</p>
                 <div class="flex gap-1"><input v-model="(state.filters as any).created_from" type="date" class="w-full rounded border border-line bg-canvas px-1 text-meta" :aria-label="__('From')" /><input v-model="(state.filters as any).created_to" type="date" class="w-full rounded border border-line bg-canvas px-1 text-meta" :aria-label="__('To')" /></div>
@@ -184,24 +216,34 @@ async function saveView() {
                 :key="facet"
                 :options="facetOptions"
                 :selected="selectedOf(facet)"
-                :searchable="['project', 'assigned_to', 'requested_by', 'task_type'].includes(facet)"
+                :searchable="['project', 'assigned_to', 'requested_by', 'task_type', 'tags'].includes(facet)"
                 @pick="(v) => toggleValue(facet, v)"
-                @search="(q) => (facet === 'assigned_to' || facet === 'requested_by') && loadPeople(q)"
+                @search="(q) => ((facet === 'assigned_to' || facet === 'requested_by') && loadPeople(q), facet === 'tags' && loadTags(q))"
               />
             </div>
           </div>
         </Popover>
         <Popover v-if="sorts.length" :width="200" placement="bottom-end">
           <template #trigger>
-            <Btn variant="ghost" size="sm" :aria-label="__('Sort')"><ArrowUpDown class="size-3.5" /><span class="hidden sm:inline">{{ __('Sort') }}</span></Btn>
+            <Btn variant="ghost" size="sm" :aria-label="__('Sort')" :title="__('Sort')"><ArrowUpDown class="size-3.5" /><span class="hidden lg:inline">{{ __('Sort') }}</span></Btn>
           </template>
           <template #default="{ close }">
             <MenuList :options="sorts.map((s) => ({ value: s, label: __(sortLabels[s] || s) }))" :selected="state.sort" @pick="(v) => ((state.sort = v), close())" />
           </template>
         </Popover>
+        <Popover v-if="columns && state.layout !== 'board'" :width="200" placement="bottom-end">
+          <template #trigger>
+            <Btn variant="ghost" size="sm" :aria-label="__('Columns')" :title="__('Columns')"><SlidersHorizontal class="size-3.5" /><span class="hidden lg:inline">{{ __('Columns') }}</span></Btn>
+          </template>
+          <div class="flex flex-col p-1" role="group" :aria-label="__('Columns')">
+            <label v-for="c in ALL_COLUMNS" :key="c" class="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-13 hover:bg-hover">
+              <input type="checkbox" :checked="columns.includes(c)" class="accent-[var(--accent)]" @change="toggleColumn(c)" />{{ __(COLUMN_LABELS[c]) }}
+            </label>
+          </div>
+        </Popover>
         <Popover v-if="groups.length > 1" :width="190" placement="bottom-end">
           <template #trigger>
-            <Btn variant="ghost" size="sm" :aria-label="__('Group')"><Rows3 class="size-3.5" /><span class="hidden sm:inline">{{ __('Group') }}</span></Btn>
+            <Btn variant="ghost" size="sm" :aria-label="__('Group')" :title="__('Group')"><Rows3 class="size-3.5" /><span class="hidden lg:inline">{{ __('Group') }}</span></Btn>
           </template>
           <template #default="{ close }">
             <MenuList :options="groups.map((g) => ({ value: g, label: __(groupLabels[g]) }))" :selected="state.group" @pick="(v) => ((state.group = v), close())" />
@@ -211,7 +253,7 @@ async function saveView() {
           <button type="button" role="radio" :aria-checked="state.layout === 'list'" class="inline-flex size-7 items-center justify-center rounded" :class="state.layout === 'list' ? 'bg-canvas text-ink shadow-sm' : 'text-muted'" :title="__('List')" @click="state.layout = 'list'"><LayoutList class="size-3.5" /></button>
           <button type="button" role="radio" :aria-checked="state.layout === 'board'" class="inline-flex size-7 items-center justify-center rounded" :class="state.layout === 'board' ? 'bg-canvas text-ink shadow-sm' : 'text-muted'" :title="__('Board')" @click="state.layout = 'board'"><Columns3 class="size-3.5" /></button>
         </div>
-        <button type="button" class="hidden size-8 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink sm:inline-flex" :title="__('Save view')" :aria-label="__('Save view')" @click="saveView"><Bookmark class="size-3.5" /></button>
+        <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :title="__('Save view')" :aria-label="__('Save view')" @click="saveView"><Bookmark class="size-3.5" /></button>
       </div>
     </div>
     <div v-if="chips.length" class="flex flex-wrap items-center gap-1">

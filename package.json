@@ -1,0 +1,11 @@
+{
+  "name": "flowtask",
+  "private": true,
+  "description": "Lets `bench setup requirements` install and `bench build` build the frontend in ./frontend",
+  "scripts": {
+    "postinstall": "cd frontend && yarn install --check-files --frozen-lockfile --production=false",
+    "dev": "cd frontend && yarn dev",
+    "build": "cd frontend && yarn build",
+    "test": "cd frontend && yarn test"
+  }
+}

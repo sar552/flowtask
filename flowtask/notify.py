@@ -6,16 +6,20 @@ channels (Raven, Telegram, ...) plug in through the `flowtask_notification_chann
 hook: a list of dotted paths to `fn(user, task, event, subject, actor, lang)`.
 """
 
+import html
+
 import frappe
 from frappe import _
 from frappe.utils import escape_html, get_fullname, get_url, strip_html
 
-from flowtask.permissions import can_read_task, is_staff, staff_users, user_teams
+from flowtask.permissions import DEVELOPER, MANAGER, can_read_task, is_staff, staff_users, team_people
 
 # event -> the preference switch that controls it
 EVENT_PREFERENCE = {
 	"new_request": "notify_assignment",
 	"assigned": "notify_assignment",
+	"requested_for": "notify_assignment",
+	"followed": "notify_assignment",
 	"status": "notify_status",
 	"completed": "notify_status",
 	"reopened": "notify_status",
@@ -34,7 +38,9 @@ SUPPORTED_LANGS = ("uz", "ru", "en")
 
 
 def user_prefs(user: str) -> dict:
-	cache = frappe.local.__dict__.setdefault("flowtask_prefs_cache", {})
+	if not hasattr(frappe.local, "flowtask_prefs_cache"):
+		frappe.local.flowtask_prefs_cache = {}
+	cache = frappe.local.flowtask_prefs_cache
 	if user not in cache:
 		row = frappe.db.get_value(
 			"FlowTask User Preferences",
@@ -68,6 +74,8 @@ def _subject(task, event: str, actor: str, lang: str, extra: str | None) -> str:
 	texts = {
 		"new_request": _("{0} sent a new request", lang=lang),
 		"assigned": _("{0} assigned a task to you", lang=lang),
+		"requested_for": _("{0} created a request on your behalf", lang=lang),
+		"followed": _("{0} added you as a follower", lang=lang),
 		"status": _("{0} changed the status to {1}", lang=lang),
 		"completed": _("{0} completed the task", lang=lang),
 		"reopened": _("{0} reopened the task", lang=lang),
@@ -91,48 +99,90 @@ def _allowed(user: str, event: str) -> bool:
 	return True if key is None else bool(user_prefs(user).get(key, 1))
 
 
-def notify(task, event: str, recipients, actor: str | None = None, extra: str | None = None, staff_only=False):
-	"""Deliver one event to each recipient who may read the task, except the actor."""
+def notify(
+	task,
+	event: str,
+	recipients,
+	actor: str | None = None,
+	extra: str | None = None,
+	staff_only=False,
+	system=False,
+):
+	"""Deliver one event to each enabled recipient who may read the task, except the actor.
+
+	`system=True` (scheduled reminders) delivers to the actor too: nobody "did" the event.
+	"""
 	actor = actor or frappe.session.user
 	seen = set()
 	for user in recipients:
-		if not user or user in seen or user == actor or user in ("Guest",):
+		if not user or user in seen or user in ("Guest",) or (user == actor and not system):
 			continue
 		seen.add(user)
+		if not _enabled(user):
+			continue
 		if staff_only and not is_staff(user):
 			continue
 		if not can_read_task(task, user) or not _allowed(user, event):
 			continue
 		lang = user_language(user)
 		subject = _subject(task, event, actor, lang, extra)
-		for channel in _channels():
-			try:
-				channel(user=user, task=task, event=event, subject=subject, actor=actor, lang=lang)
-			except Exception:
-				frappe.log_error(title=f"FlowTask notification channel failed: {getattr(channel, '__name__', channel)}")
+		for channel in (in_app_channel, email_channel):
+			_deliver(channel, user, task, event, subject, actor, lang)
+		extra_channels = _extra_channels()
+		if extra_channels:
+			# other apps' channels (Telegram, Raven, ...) run only once the change is saved,
+			# so a rolled-back action pings nobody and a slow channel never slows the save
+			args = dict(user=user, task_name=task.name, event=event, subject=subject, actor=actor, lang=lang)
+			if frappe.in_test:
+				_run_extra_channels(**args)
+			else:
+				frappe.db.after_commit.add(lambda args=args: _run_extra_channels(**args))
 
 
-def _channels():
-	channels = [in_app_channel, email_channel]
-	for path in frappe.get_hooks("flowtask_notification_channels") or []:
-		channels.append(frappe.get_attr(path))
-	return channels
+def _deliver(channel, user, task, event, subject, actor, lang):
+	try:
+		channel(user=user, task=task, event=event, subject=subject, actor=actor, lang=lang)
+	except Exception:
+		frappe.log_error(title=f"FlowTask notification channel failed: {getattr(channel, '__name__', channel)}")
+
+
+def _enabled(user: str) -> bool:
+	if not hasattr(frappe.local, "flowtask_enabled_cache"):
+		frappe.local.flowtask_enabled_cache = {}
+	cache = frappe.local.flowtask_enabled_cache
+	if user not in cache:
+		cache[user] = bool(frappe.db.get_value("User", user, "enabled"))
+	return cache[user]
+
+
+def _extra_channels():
+	return [frappe.get_attr(path) for path in frappe.get_hooks("flowtask_notification_channels") or []]
+
+
+def _run_extra_channels(user, task_name, event, subject, actor, lang):
+	task = frappe.get_doc("FlowTask Task", task_name)
+	for channel in _extra_channels():
+		_deliver(channel, user, task, event, subject, actor, lang)
 
 
 def in_app_channel(user, task, event, subject, actor, lang):
 	from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 
-	enqueue_create_notification(
-		[user],
-		{
-			"type": "Alert",
-			"document_type": "FlowTask Task",
-			"document_name": task.name,
-			"subject": subject,
-			"from_user": actor,
-			"link": f"/flowtask/task/{task.name}",
-		},
-	)
+	doc = {
+		"type": "Alert",
+		"document_type": "FlowTask Task",
+		"document_name": task.name,
+		"subject": subject,
+		"from_user": actor,
+		"link": f"/flowtask/task/{task.name}",
+	}
+	# Frappe looks recipients up by email, which is not always the user's name (e.g. Administrator)
+	email = frappe.db.get_value("User", user, "email") or user
+	if frappe.in_test:
+		enqueue_create_notification([email], doc)
+	else:
+		# only once the change is saved: a rolled-back action must not page anyone
+		frappe.db.after_commit.add(lambda: enqueue_create_notification([email], doc))
 
 
 def email_channel(user, task, event, subject, actor, lang):
@@ -148,7 +198,7 @@ def email_channel(user, task, event, subject, actor, lang):
 	link = get_url(f"/flowtask/task/{task.name}")
 	frappe.sendmail(
 		recipients=[email],
-		subject=strip_html(subject),
+		subject=html.unescape(strip_html(subject)),
 		message=f"<p>{subject}</p><p><a href='{link}'>{escape_html(_('Open task', lang=lang))}</a></p>",
 		reference_doctype="FlowTask Task",
 		reference_name=task.name,
@@ -157,42 +207,71 @@ def email_channel(user, task, event, subject, actor, lang):
 
 
 def triage_recipients(task) -> list[str]:
-	"""Who hears about a new request: team default assignee, else settings default, else the team, else all staff."""
+	"""Who hears about a new request: the team's default assignee, else the settings' default assignee,
+	else the team, else every developer and manager. A disabled or no-longer-staff default is skipped,
+	so a request never lands with someone who has left."""
 	settings = frappe.get_cached_doc("FlowTask Settings")
+	staff = staff_users()
+
+	def usable(user):
+		return bool(user) and user in staff
+
+	team = {}
 	if task.team:
-		team = frappe.db.get_value("FlowTask Team", task.team, ["default_assignee", "lead"], as_dict=True) or {}
-		if team.get("default_assignee"):
+		team = (
+			frappe.db.get_value("FlowTask Team", {"name": task.team, "disabled": 0}, ["default_assignee", "lead"], as_dict=True)
+			or {}
+		)
+		if usable(team.get("default_assignee")):
 			return [team["default_assignee"]]
-		if settings.default_assignee:
-			return [settings.default_assignee]
+	if usable(settings.default_assignee):
+		return [settings.default_assignee]
+	if team:
 		members = frappe.get_all(
 			"FlowTask Team Member", filters={"parent": task.team, "parenttype": "FlowTask Team"}, pluck="user"
 		)
-		return list({*members, team.get("lead")} - {None})
-	if settings.default_assignee:
-		return [settings.default_assignee]
-	return list(staff_users())
+		people = [u for u in {*members, team.get("lead")} if usable(u)]
+		if people:
+			return people
+	return [user for user, roles in _flowtask_role_holders().items() if roles]
+
+
+def _flowtask_role_holders() -> dict[str, set]:
+	rows = frappe.get_all(
+		"Has Role",
+		filters={"role": ["in", [DEVELOPER, MANAGER]], "parenttype": "User"},
+		fields=["parent", "role"],
+	)
+	staff = staff_users()
+	holders: dict[str, set] = {}
+	for r in rows:
+		if r.parent in staff:
+			holders.setdefault(r.parent, set()).add(r.role)
+	return holders
 
 
 # ---------------------------------------------------------------- real-time
 
 
 def audience(task, staff_only=False) -> list[str]:
-	"""Users who may read the task right now (for real-time pushes)."""
-	people = {task.owner, task.get("assigned_to"), task.get("requested_by")}
-	people.update(r.user for r in task.get("followers") or [])
+	"""Users who may read the task right now (for real-time pushes).
+
+	Staff are picked by the same rule as `can_read_task` for a Standard task (managers, and
+	developers of the task's team, or all developers when it has none) with one team query,
+	instead of checking every staff member one by one. The task's own circle is checked in full."""
+	out = set()
 	if task.get("visibility") != "Private":
+		team = task.get("team")
+		members = team_people(team) if team else set()
 		for user, lvl in staff_users().items():
-			if lvl == "manager" or not task.get("team") or task.get("team") in user_teams(user):
-				people.add(user)
-	people.discard(None)
-	out = []
-	for user in people:
-		if staff_only and not is_staff(user):
-			continue
-		if can_read_task(task, user):
-			out.append(user)
-	return out
+			if lvl == "manager" or not team or user in members:
+				out.add(user)
+	circle = {task.owner, task.get("assigned_to"), task.get("requested_by")}
+	circle.update(r.user for r in task.get("followers") or [])
+	for user in circle - out - {None}:
+		if (not staff_only or is_staff(user)) and can_read_task(task, user):
+			out.add(user)
+	return sorted(out)
 
 
 def broadcast(task, kind: str = "task", staff_only=False, extra: dict | None = None, also: list | None = None):

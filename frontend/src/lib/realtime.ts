@@ -11,10 +11,13 @@ let socket: Socket | null = null
 export function connectRealtime() {
   if (socket) return
   const boot = getBoot()
-  const host = window.location.hostname
-  const devPort = window.location.port && boot.socketio_port ? `:${boot.socketio_port}` : ''
-  const protocol = devPort ? 'http' : window.location.protocol.replace(':', '')
-  const url = `${protocol}://${host}${devPort || (window.location.port ? ':' + window.location.port : '')}/${boot.site_name}`
+  // Production: socket.io sits behind the same origin (nginx). Only `bench start` serves it on
+  // its own port, which is what Frappe's own client does too.
+  let origin = window.location.origin
+  if (boot.dev_server && boot.socketio_port) {
+    origin = `${window.location.protocol}//${window.location.hostname}:${boot.socketio_port}`
+  }
+  const url = `${origin}/${boot.site_name}`
   socket = io(url, { withCredentials: true, reconnectionAttempts: Infinity, reconnectionDelayMax: 10000, transports: ['websocket', 'polling'] })
   socket.on('connect', () => (connected.value = true))
   socket.on('disconnect', () => (connected.value = false))

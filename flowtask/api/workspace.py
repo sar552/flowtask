@@ -28,15 +28,18 @@ def _require_manager():
 
 
 @frappe.whitelist()
-def list_projects(include_archived: int = 0):
+def list_projects(include_archived: int = 0, archived_only: int = 0):
 	_require_staff()
-	filters = {} if cint(include_archived) else {"archived": 0}
+	if cint(archived_only):
+		filters = {"archived": 1}
+	else:
+		filters = {} if cint(include_archived) else {"archived": 0}
 	projects = frappe.get_list(
 		"FlowTask Project",
 		filters=filters,
-		fields=["name", "project_name", "icon", "color", "project_owner", "team", "visibility", "start_date", "target_date", "archived", "description", "owner"],
+		fields=["name", "project_name", "icon", "color", "project_owner", "team", "visibility", "start_date", "target_date", "archived", "description", "owner", "modified"],
 		order_by="project_name asc",
-		page_length=500,
+		limit=500,
 	)
 	names = [p.name for p in projects]
 	progress = {n: {"open": 0, "done": 0, "total": 0} for n in names}
@@ -53,21 +56,40 @@ def list_projects(include_archived: int = 0):
 				p["done"] += row.n
 			elif row.status in OPEN_STATUSES:
 				p["open"] += row.n
+	members = _members("FlowTask Project Member", "FlowTask Project", names)
 	for p in projects:
 		p["progress"] = progress.get(p.name)
-		p["members"] = frappe.get_all(
-			"FlowTask Project Member", filters={"parent": p.name, "parenttype": "FlowTask Project"}, pluck="user"
-		)
+		p["members"] = members.get(p.name, [])
 	return projects
 
 
+def _members(child: str, parenttype: str, parents: list[str]) -> dict[str, list[str]]:
+	"""Members of many projects or teams in one query."""
+	out = {}
+	if parents:
+		for row in frappe.get_all(
+			child,
+			filters={"parent": ["in", parents], "parenttype": parenttype},
+			fields=["parent", "user"],
+			order_by="idx asc",
+		):
+			out.setdefault(row.parent, []).append(row.user)
+	return out
+
+
+def _check_fresh(doc, modified: str | None):
+	if modified and str(doc.modified) != str(modified):
+		frappe.throw(_("Someone else changed this in the meantime. Reload and try again."), frappe.TimestampMismatchError)
+
+
 @frappe.whitelist(methods=["POST"])
-def save_project(values, name: str | None = None):
+def save_project(values, name: str | None = None, modified: str | None = None):
 	_require_staff()
 	values = _json(values, {}) or {}
 	if name:
 		doc = frappe.get_doc("FlowTask Project", name)
 		doc.check_permission("write")
+		_check_fresh(doc, modified)
 	else:
 		doc = frappe.new_doc("FlowTask Project")
 		doc.project_owner = frappe.session.user
@@ -87,22 +109,23 @@ def list_teams():
 	_require_staff()
 	teams = frappe.get_list(
 		"FlowTask Team",
-		fields=["name", "team_name", "lead", "default_assignee", "description", "disabled"],
+		fields=["name", "team_name", "lead", "default_assignee", "description", "disabled", "modified"],
 		order_by="team_name asc",
-		page_length=200,
+		limit=200,
 	)
+	members = _members("FlowTask Team Member", "FlowTask Team", [t.name for t in teams])
 	for t in teams:
-		t["members"] = frappe.get_all(
-			"FlowTask Team Member", filters={"parent": t.name, "parenttype": "FlowTask Team"}, pluck="user"
-		)
+		t["members"] = members.get(t.name, [])
 	return teams
 
 
 @frappe.whitelist(methods=["POST"])
-def save_team(values, name: str | None = None):
+def save_team(values, name: str | None = None, modified: str | None = None):
 	_require_manager()
 	values = _json(values, {}) or {}
 	doc = frappe.get_doc("FlowTask Team", name) if name else frappe.new_doc("FlowTask Team")
+	if name:
+		_check_fresh(doc, modified)
 	for key in ("team_name", "lead", "default_assignee", "description", "disabled"):
 		if key in values:
 			doc.set(key, values[key] if values[key] != "" else None)
@@ -120,7 +143,7 @@ def task_types():
 		"FlowTask Task Type",
 		fields=["name", "type_name", "icon", "color", "is_personal", "requester_can_select", "disabled", "sort_order"],
 		order_by="sort_order asc, type_name asc",
-		page_length=100,
+		limit=100,
 	)
 
 
@@ -161,23 +184,41 @@ def save_settings(values):
 
 @frappe.whitelist()
 def people(q: str = "", purpose: str = "assign", task: str | None = None, limit: int = 12):
-	"""People pickers. assign: developers and managers. follow/mention: anyone with FlowTask access
-	who may read the task (mentions in internal notes: developers only)."""
-	from flowtask.api.tasks import user_cards
-	from flowtask.permissions import FLOWTASK_ROLES, SYSTEM_MANAGER, can_read_task
+	"""People pickers.
 
-	if not access_level():
+	assign: developers and managers (inside the task's team when it has one).
+	follow/mention: anyone with a FlowTask role who may read the task (internal-note mentions: staff only).
+	Only developers and managers add followers, so an employee's follow search is empty.
+	Employees must type at least two letters, so the picker never lists the whole company.
+	"""
+	from flowtask.api.tasks import _load, user_cards
+	from flowtask.permissions import FLOWTASK_ROLES, can_read_task, team_people
+
+	lvl = access_level()
+	if not lvl:
 		frappe.throw(_("You do not have access to FlowTask"), frappe.PermissionError)
 	q = (q or "").strip()[:60]
 	limit = max(1, min(cint(limit), 50))
-	if purpose == "assign" or purpose == "note":
-		candidates = list(staff_users())
+	if lvl == "requester":
+		# employees mention people but do not add followers (F-52)
+		if len(q) < 2 or purpose == "follow":
+			return []
+		limit = min(limit, 8)
+	doc = None
+	if task:
+		doc = _load(task)  # a hidden task answers like a missing one
+	if purpose in ("assign", "note"):
+		staff = staff_users()
+		candidates = list(staff)
+		if purpose == "assign" and doc is not None and doc.get("team"):
+			members = team_people(doc.get("team"))
+			candidates = [u for u, level in staff.items() if level == "manager" or u in members]
 	else:
 		candidates = list(
 			set(
 				frappe.get_all(
 					"Has Role",
-					filters={"role": ["in", [*FLOWTASK_ROLES, SYSTEM_MANAGER]], "parenttype": "User"},
+					filters={"role": ["in", list(FLOWTASK_ROLES)], "parenttype": "User"},
 					pluck="parent",
 				)
 			)
@@ -191,9 +232,14 @@ def people(q: str = "", purpose: str = "assign", task: str | None = None, limit:
 		"User", filters=filters, or_filters=or_filters, fields=["name"], order_by="full_name asc", limit=200
 	)
 	names = [u.name for u in users]
-	if task and purpose in ("mention", "note"):
-		doc = frappe.get_doc("FlowTask Task", task)
-		doc.check_permission("read")
-		names = [n for n in names if can_read_task(doc, n)]
+	if doc is not None and purpose in ("mention", "note"):
+		# stop as soon as the picker is full instead of checking up to 200 people per keystroke
+		readable = []
+		for n in names:
+			if can_read_task(doc, n):
+				readable.append(n)
+				if len(readable) >= limit:
+					break
+		names = readable
 	cards = user_cards(names[:limit])
 	return sorted(cards.values(), key=lambda u: (u["full_name"] or "").lower())

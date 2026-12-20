@@ -9,9 +9,18 @@ from frappe.model.document import Document
 from frappe.utils import now_datetime
 
 from flowtask import notify as nt
+from flowtask import freshness
 from flowtask.permissions import access_level, can_write_task, is_manager, is_staff
+from flowtask.realtime import publish_doc_update
 
 PRIORITY_RANK = {"Urgent": 1, "High": 2, "Medium": 3, "Low": 4, "No Priority": 5}
+# How long "Undo" after marking a task done keeps working.
+UNDO_SECONDS = 600
+
+
+def undo_key(task: str) -> str:
+	return f"flowtask:undo-done:{task}"
+
 NO_DUE = "9999-12-31"
 
 # Status changes developers and managers may make directly.
@@ -37,11 +46,29 @@ SYSTEM_FIELDS = (
 	"status_before_waiting",
 	"due_soon_notified",
 	"overdue_notified",
+	"request_notified",
 	"rank",
 	"day_order",
 )
 # Fields a requester may edit while the request is still in Inbox.
 REQUESTER_EDITABLE = ("title", "description", "task_type", "requested_urgency")
+# What a requester's new request may carry; everything else is decided by developers.
+REQUESTER_INSERT = {"title", "description", "task_type", "requested_urgency"}
+# Columns a requester may never change on an existing task, whatever the save path (API, REST, Desk).
+REQUESTER_LOCKED = (
+	"visibility",
+	"parent_task",
+	"team",
+	"department",
+	"requested_by",
+	"assigned_to",
+	"due_date",
+	"priority",
+	"project",
+	"start_date",
+	"estimated_minutes",
+	"archived",
+)
 
 TRACKED = {
 	"status": "Status",
@@ -51,8 +78,26 @@ TRACKED = {
 	"project": "Project",
 	"task_type": "Type",
 	"title": "Title",
+	"visibility": "Visibility",
+	"requested_by": "Requester",
+	"team": "Team",
+	"parent_task": "Parent",
+	"start_date": "Start Date",
+	"estimated_minutes": "Estimate",
+	"department": "Department",
 }
-INTERNAL_ACTIVITY = {"Priority", "Project"}
+# shown to developers and managers only
+INTERNAL_ACTIVITY = {
+	"Priority",
+	"Project",
+	"Visibility",
+	"Team",
+	"Start Date",
+	"Estimate",
+	"Department",
+	"Checklist",
+	"Tags",
+}
 
 
 class FlowTaskTask(Document):
@@ -73,25 +118,52 @@ class FlowTaskTask(Document):
 			frappe.throw(_("Title is required"))
 		lvl = access_level()
 		old = None if self.is_new() else self.get_doc_before_save()
+		if old:
+			self._protect_constants(old)
+			if self.flags.base_version_unknown or freshness.generic_write_without_version():
+				# a write that does not say which version it edited must not wipe newer work
+				freshness.check(old, self)
+		self._validate_parent(lvl, old)
 		self._apply_type_rules(lvl)
 		if self.is_new():
 			self._validate_new(lvl)
 		else:
 			self._validate_changes(lvl, old)
 		self._sync_state(old)
-		self._validate_people()
-		self._validate_parent()
-		self._set_department()
+		self._validate_people(lvl)
+		# checked when the start date is set, so moving only the due date (calendar, bulk) is never blocked by it
+		if self.start_date and self.due_date and (not old or str(old.start_date or "") != str(self.start_date)):
+			if str(self.start_date) > str(self.due_date):
+				frappe.throw(_("The start date is after the due date"))
+		self._set_department(lvl, old)
 		self.priority_rank = PRIORITY_RANK.get(self.priority or "No Priority", 5)
 		self.due_sort = self.due_date or NO_DUE
 
 	def after_insert(self):
 		self._log("Created", to_value=self.status)
 		if self.status == "Inbox" and not is_staff(self.owner):
-			nt.notify(self, "new_request", nt.triage_recipients(self), actor=self.owner)
-		elif self.assigned_to:
-			nt.notify(self, "assigned", [self.assigned_to])
+			# the frontend uploads the request's files first and then calls notify_new_request;
+			# a scheduled sweep catches requests whose client never came back
+			if not self.flags.defer_new_request:
+				self.send_new_request_notification()
+		else:
+			# not an employee request: nothing for the scheduler to announce later
+			frappe.db.set_value("FlowTask Task", self.name, "request_notified", 1, update_modified=False)
+			if self.assigned_to:
+				nt.notify(self, "assigned", [self.assigned_to])
+			if self.requested_by and self.requested_by not in (self.owner, self.assigned_to):
+				nt.notify(self, "requested_for", [self.requested_by])
+			followers = [r.user for r in self.followers]
+			if followers:
+				nt.notify(self, "followed", followers)
 		nt.broadcast(self, extra={"event": "created"})
+
+	def send_new_request_notification(self):
+		if frappe.db.get_value("FlowTask Task", self.name, "request_notified"):
+			return
+		frappe.db.set_value("FlowTask Task", self.name, "request_notified", 1, update_modified=False)
+		self.request_notified = 1
+		nt.notify(self, "new_request", nt.triage_recipients(self), actor=self.owner)
 
 	def on_update(self):
 		if self.flags.in_insert:
@@ -101,13 +173,45 @@ class FlowTaskTask(Document):
 			return
 		self._log_changes(old)
 		self._notify_changes(old)
+		if old.visibility != "Private" and self.visibility == "Private":
+			self._make_subtasks_private()
 		removed = {old.assigned_to, *[r.user for r in old.followers]} - {
 			self.assigned_to,
 			*[r.user for r in self.followers],
 		}
 		nt.broadcast(self, extra={"event": "updated"}, also=[u for u in removed if u])
 
+	def on_trash(self):
+		# tasks are archived in everyday use; Administrator may delete one together with its history
+		if frappe.session.user != "Administrator":
+			frappe.throw(_("Tasks cannot be deleted. Archive the task instead."), frappe.PermissionError)
+		for child in frappe.get_all("FlowTask Task", filters={"parent_task": self.name}, pluck="name"):
+			frappe.db.set_value("FlowTask Task", child, "parent_task", None, update_modified=False)
+		# files first, while nothing logs their removal (flowtask.files reads this flag)
+		frappe.flags.flowtask_deleting_task = self.name
+		try:
+			_delete_files("FlowTask Task", self.name)
+			for doctype in ("FlowTask Comment", "FlowTask Internal Note"):
+				for row in frappe.get_all(doctype, filters={"task": self.name}, pluck="name"):
+					_delete_files(doctype, row)
+					frappe.db.delete(doctype, {"name": row})
+		finally:
+			frappe.flags.flowtask_deleting_task = None
+		frappe.db.delete("FlowTask Activity", {"task": self.name})
+		frappe.db.delete("FlowTask Time Entry", {"task": self.name})
+		frappe.db.delete("Notification Log", {"document_type": "FlowTask Task", "document_name": self.name})
+
+	def notify_update(self):
+		publish_doc_update(self)  # no DocType-wide `list_update`: see flowtask/realtime.py
+
 	# ------------------------------------------------------------ rules
+
+	def _protect_constants(self, old):
+		if frappe.session.user == "Administrator":
+			return
+		for field in ("owner", "creation"):
+			if str(self.get(field) or "") != str(old.get(field) or ""):
+				frappe.throw(_("{0} cannot be changed").format(_(self.meta.get_label(field) or field)), frappe.PermissionError)
 
 	def _apply_type_rules(self, lvl):
 		if not self.task_type:
@@ -121,24 +225,31 @@ class FlowTaskTask(Document):
 			self.visibility = "Private"
 		if lvl == "requester" and (self.visibility == "Private" or ttype.is_personal):
 			frappe.throw(_("Personal tasks are only available to developers"), frappe.PermissionError)
-		if (
-			lvl == "requester"
-			and self.has_value_changed("task_type")
-			and (not ttype.requester_can_select or ttype.disabled)
-		):
+		type_chosen = self.is_new() or self.has_value_changed("task_type")
+		if type_chosen and ttype.disabled:
+			frappe.throw(_("This task type is turned off"))
+		if lvl == "requester" and type_chosen and not ttype.requester_can_select:
 			frappe.throw(_("This request type cannot be selected"), frappe.PermissionError)
 
 	def _validate_new(self, lvl):
 		if lvl == "requester":
-			self.status = "Inbox"
-			for field in SYSTEM_FIELDS:
-				if field not in ("rank",):
+			# whatever the save path, a request carries only what the employee may decide
+			for field in self.meta.get_valid_columns():
+				if field in REQUESTER_INSERT or field in ("name", "owner", "creation", "modified", "modified_by", "rank", "requested_by", "docstatus", "idx"):
+					continue
+				if self.meta.get_field(field):
 					self.set(field, None)
+			self.set("followers", [])
+			self.set("checklist", [])
+			self.status = "Inbox"
+			self.visibility = "Standard"
 			self.archived = 0
-			if not self.team:
-				self.team = frappe.db.get_single_value("FlowTask Settings", "default_team")
+			self.team = frappe.db.get_single_value("FlowTask Settings", "default_team")
 		elif self.status not in ("Inbox", "To Do", "In Progress", "Waiting", "In Review"):
 			self.status = "To Do" if self.assigned_to else "Inbox"
+		elif self.parent_task and self.status == "Inbox":
+			# only staff create subtasks; a step of work already planned is not an incoming request
+			self.status = "To Do"
 		if self.visibility == "Private" and not self.assigned_to:
 			self.assigned_to = frappe.session.user
 		if self.status == "Inbox" and self.visibility == "Private":
@@ -159,26 +270,70 @@ class FlowTaskTask(Document):
 			frappe.throw(_("Only a manager can change the requester"), frappe.PermissionError)
 		if old.archived != self.archived and not (is_manager(user) or action):
 			frappe.throw(_("Only a manager can archive tasks"), frappe.PermissionError)
-		if old.visibility != self.visibility and old.visibility == "Private" and user != old.owner:
-			frappe.throw(_("Only the owner can change a personal task's visibility"), frappe.PermissionError)
+		if old.visibility != self.visibility:
+			self._check_visibility_change(old, user)
 
 		if lvl == "requester":
 			changed = [f for f in REQUESTER_EDITABLE if str(self.get(f) or "") != str(old.get(f) or "")]
 			if changed and (old.status != "Inbox" or action):
 				frappe.throw(_("The request is already being processed and cannot be edited"), frappe.PermissionError)
-			for field in ("visibility", "parent_task", "team"):
+			for field in REQUESTER_LOCKED:
 				if str(self.get(field) or "") != str(old.get(field) or ""):
 					frappe.throw(_("You cannot change this field"), frappe.PermissionError)
+			if [r.as_dict(no_default_fields=True).get("title") for r in self.checklist] != [
+				r.as_dict(no_default_fields=True).get("title") for r in old.checklist
+			] or [r.done for r in self.checklist] != [r.done for r in old.checklist]:
+				frappe.throw(_("You cannot change this field"), frappe.PermissionError)
+		elif str(self.department or "") != str(old.department or "") and old.requested_by == self.requested_by:
+			if not is_manager(user):
+				frappe.throw(_("Department comes from the requester's employee record"), frappe.PermissionError)
 
 		if old.status != self.status:
 			self._check_transition(lvl, old.status, self.status, action)
 
+	def _check_visibility_change(self, old, user):
+		if old.visibility == "Private":
+			if user != old.owner:
+				frappe.throw(_("Only the owner can change a personal task's visibility"), frappe.PermissionError)
+			return
+		# Standard -> Private: only the author of a task that nobody else requested
+		if user != old.owner or (old.requested_by and old.requested_by != old.owner):
+			frappe.throw(
+				_("An employee's request stays visible to the team and managers"), frappe.PermissionError
+			)
+		if old.assigned_to and old.assigned_to != user:
+			frappe.throw(_("The task is assigned to someone else, so it cannot become personal"))
+		for row in _descendants(self.name):
+			if row.owner != user or (row.assigned_to and row.assigned_to != user):
+				frappe.throw(_("Subtasks that belong to other people keep this task visible"))
+		self.assigned_to = old.owner
+
+	def _make_subtasks_private(self):
+		for row in _descendants(self.name):
+			if row.visibility == "Private":
+				continue
+			child = frappe.get_doc("FlowTask Task", row.name)
+			child.visibility = "Private"
+			child.flags.inherited_visibility = True
+			child.save()
+
 	def _check_transition(self, lvl, before, after, action):
 		if action in ("reply",) and before == "Waiting":
 			return
+		if action == "undo_complete" and before == "Done" and self.flags.undo_complete:
+			return  # run_action checked it is the same person, within the window, back to where it was
 		if lvl in ("manager", "developer"):
 			if after not in STAFF_TRANSITIONS.get(before, set()):
 				frappe.throw(_("A task cannot move from {0} to {1}").format(_(before), _(after)))
+			user = frappe.session.user
+			if (
+				after == "Cancelled"
+				and action not in ("reject", "duplicate", "withdraw")
+				and self.requested_by
+				and self.requested_by != user
+				and not (self.flags.status_reason or "").strip()
+			):
+				frappe.throw(_("Write why the task is cancelled"), title=_("Reason needed"))
 			return
 		withdraw = (
 			before == "Inbox"
@@ -193,11 +348,28 @@ class FlowTaskTask(Document):
 		if self.status == "Done" and before != "Done":
 			self.completed_on = now_datetime()
 			self.reopen_requested = 0
+			if old:
+				# "Undo" on the toast puts the task back exactly where it was, Waiting included,
+				# which the normal Done -> ... transitions do not allow
+				frappe.cache.set_value(
+					undo_key(self.name),
+					{
+						"user": frappe.session.user,
+						"status": before,
+						"waiting_on": old.waiting_on,
+						"status_before_waiting": old.status_before_waiting,
+					},
+					expires_in_sec=UNDO_SECONDS,
+				)
 		elif self.status != "Done" and before == "Done":
 			self.completed_on = None
 			self.confirmed_on = None
 			self.reopen_requested = 0
-		if self.status == "Waiting":
+		undo = self.flags.undo_complete
+		if self.status == "Waiting" and undo:
+			self.waiting_on = undo.get("waiting_on") or "Other"
+			self.status_before_waiting = undo.get("status_before_waiting")
+		elif self.status == "Waiting":
 			if not self.waiting_on:
 				self.waiting_on = "Other"
 			if before and before != "Waiting":
@@ -207,16 +379,31 @@ class FlowTaskTask(Document):
 			self.status_before_waiting = None
 		if self.status in ("Done", "Cancelled"):
 			self.day_order = None
+		# a new due date, or a reopened task, deserves fresh reminders
+		if old and (
+			str(old.due_date or "") != str(self.due_date or "")
+			or (old.status in ("Done", "Cancelled") and self.status not in ("Done", "Cancelled"))
+		):
+			self.due_soon_notified = None
+			self.overdue_notified = None
 
-	def _validate_people(self):
-		from flowtask.permissions import access_level as lvl_of
+	def _validate_people(self, lvl):
+		from flowtask.permissions import user_teams
 
 		if self.assigned_to and self.has_value_changed("assigned_to"):
 			if self.visibility == "Private":
-				if self.assigned_to != self.owner:
+				if self.assigned_to != (self.owner or frappe.session.user):
 					frappe.throw(_("A personal task stays with its owner"))
-			elif lvl_of(self.assigned_to) not in ("manager", "developer"):
-				frappe.throw(_("{0} is not a developer and cannot be assigned").format(self.assigned_to))
+			else:
+				target = access_level(self.assigned_to)
+				if target not in ("manager", "developer"):
+					frappe.throw(_("{0} is not a developer and cannot be assigned").format(self.assigned_to))
+				if self.team and target == "developer" and self.team not in user_teams(self.assigned_to):
+					frappe.throw(
+						_("{0} is not in the team {1}. Choose someone from the team.").format(
+							frappe.utils.get_fullname(self.assigned_to), self.team
+						)
+					)
 			if not frappe.db.get_value("User", self.assigned_to, "enabled"):
 				frappe.throw(_("{0} is disabled").format(self.assigned_to))
 		seen = set()
@@ -224,28 +411,58 @@ class FlowTaskTask(Document):
 		for row in self.followers:
 			if not row.user or row.user in seen:
 				continue
-			if lvl_of(row.user) is None:
+			if access_level(row.user) is None:
 				frappe.throw(_("{0} has no access to FlowTask").format(row.user))
 			seen.add(row.user)
 			rows.append(row)
 		self.followers = rows
+		if lvl == "requester":
+			# a follower can read the task: an employee does not share it with other people (F-52)
+			old = None if self.is_new() else self.get_doc_before_save()
+			before = {r.user for r in old.followers} if old else set()
+			if ({r.user for r in self.followers} ^ before) - {frappe.session.user}:
+				frappe.throw(_("Only developers and managers can add or remove followers"), frappe.PermissionError)
 
-	def _validate_parent(self):
+	def _validate_parent(self, lvl, old):
 		if not self.parent_task:
+			return
+		if lvl == "requester":
+			if self.is_new() or str(old.parent_task or "") != str(self.parent_task or ""):
+				self.parent_task = None if self.is_new() else old.parent_task
 			return
 		if self.parent_task == self.name:
 			frappe.throw(_("A task cannot be its own parent"))
+		changed = self.is_new() or str(old.parent_task or "") != str(self.parent_task or "")
+		if not frappe.db.exists("FlowTask Task", self.parent_task):
+			frappe.throw(_("Task {0} not found").format(self.parent_task))
+		parent = frappe.get_doc("FlowTask Task", self.parent_task)
+		if changed and not parent.has_permission("read"):
+			frappe.throw(_("You cannot add subtasks to this task"), frappe.PermissionError)
 		seen, current = {self.name}, self.parent_task
 		while current:
 			if current in seen:
 				frappe.throw(_("Parent tasks cannot form a loop"))
 			seen.add(current)
 			current = frappe.db.get_value("FlowTask Task", current, "parent_task")
+		if parent.visibility == "Private" and (changed or self.flags.inherited_visibility):
+			# a personal task's subtasks are personal too, and stay readable by the parent's circle
+			self.visibility = "Private"
+			owner = self.owner or frappe.session.user
+			self.assigned_to = owner
+			people = {parent.owner, *[r.user for r in parent.followers]} - {owner, None}
+			current_followers = {r.user for r in self.followers}
+			for user in sorted(people - current_followers):
+				self.append("followers", {"user": user})
 
-	def _set_department(self):
-		if self.department or not self.requested_by:
+	def _set_department(self, lvl, old):
+		"""The requester's department comes from HR (Employee); it is never taken from the client."""
+		if old and old.requested_by == self.requested_by:
+			if lvl != "manager":
+				self.department = old.department
 			return
-		if frappe.db.exists("DocType", "Employee"):
+		if lvl != "manager" or not self.department or old:
+			self.department = None
+		if not self.department and self.requested_by and frappe.db.exists("DocType", "Employee"):
 			self.department = frappe.db.get_value(
 				"Employee", {"user_id": self.requested_by, "status": "Active"}, "department"
 			)
@@ -282,22 +499,44 @@ class FlowTaskTask(Document):
 					self._log("Status", before, after, reason)
 			else:
 				self._log(kind, before, after)
+		if (old.description or "") != (self.description or ""):
+			self._log("Description", internal=False)
+		before_f = {r.user for r in old.followers}
+		after_f = {r.user for r in self.followers}
+		if before_f != after_f:
+			self._log(
+				"Followers",
+				from_value=", ".join(sorted(before_f - after_f)) or None,
+				to_value=", ".join(sorted(after_f - before_f)) or None,
+			)
+		before_c = [(r.title, int(r.done or 0)) for r in old.checklist]
+		after_c = [(r.title, int(r.done or 0)) for r in self.checklist]
+		if before_c != after_c:
+			done = sum(d for _t, d in after_c)
+			self._log("Checklist", f"{sum(d for _t, d in before_c)}/{len(before_c)}", f"{done}/{len(after_c)}")
 		if old.archived != self.archived:
 			self._log("Archived" if self.archived else "Restored", internal=True)
 
 	def _notify_changes(self, old):
 		action = self.flags.flowtask_action
-		if old.assigned_to != self.assigned_to and self.assigned_to:
-			nt.notify(self, "assigned", [self.assigned_to])
+		new_assignee = self.assigned_to if old.assigned_to != self.assigned_to and self.assigned_to else None
+		if new_assignee:
+			nt.notify(self, "assigned", [new_assignee])
+		added = {r.user for r in self.followers} - {r.user for r in old.followers}
+		if added:
+			nt.notify(self, "followed", sorted(added))
 		if old.status == self.status or action in ("request_info", "reply", "duplicate"):
 			return
 		people = [self.requested_by, self.owner, *[r.user for r in self.followers]]
+		# the new assignee already heard about this save through "assigned": one notification per action
+		people = [u for u in people if u != new_assignee]
+		assignee = [] if new_assignee else [self.assigned_to]
 		if self.status == "Done":
 			nt.notify(self, "completed", people)
 		elif old.status == "Done":
-			nt.notify(self, "reopened", [*people, self.assigned_to])
+			nt.notify(self, "reopened", [*people, *assignee])
 		else:
-			nt.notify(self, "status", [*people, self.assigned_to], extra=self.status)
+			nt.notify(self, "status", [*people, *assignee], extra=self.status)
 
 	# ------------------------------------------------------------ workflow actions
 
@@ -359,6 +598,13 @@ class FlowTaskTask(Document):
 		elif action == "withdraw":
 			self._need(is_requester and self.status == "Inbox")
 			self.status = "Cancelled"
+		elif action == "undo_complete":
+			self._need(staff and self.status == "Done")
+			undo = frappe.cache.get_value(undo_key(self.name))
+			if not undo or undo.get("user") != user or undo.get("status") not in STAFF_TRANSITIONS:
+				frappe.throw(_("This can no longer be undone"))
+			self.flags.undo_complete = undo
+			self.status = undo["status"]
 		elif action in ("archive", "restore"):
 			self._need(is_manager(user))
 			self.archived = 1 if action == "archive" else 0
@@ -366,6 +612,8 @@ class FlowTaskTask(Document):
 			frappe.throw(_("Unknown action"))
 
 		self.save()
+		if action == "undo_complete":
+			frappe.cache.delete_value(undo_key(self.name))
 		self._after_action(action, reason, values)
 		return self
 
@@ -405,3 +653,36 @@ class FlowTaskTask(Document):
 			post_comment(self, reason, notify_event=None)
 			nt.notify(self, "reopen_requested", [self.assigned_to])
 		nt.broadcast(self, extra={"event": "updated"})
+
+
+def _descendants(name: str) -> list:
+	"""Every subtask below a task (any depth), with the fields visibility rules need."""
+	out, queue, seen = [], [name], {name}
+	while queue:
+		rows = frappe.get_all(
+			"FlowTask Task",
+			filters={"parent_task": ["in", queue]},
+			fields=["name", "owner", "assigned_to", "visibility"],
+		)
+		queue = []
+		for row in rows:
+			if row.name not in seen:
+				seen.add(row.name)
+				out.append(row)
+				queue.append(row.name)
+	return out
+
+
+def _delete_files(doctype: str, name: str):
+	for file in frappe.get_all("File", filters={"attached_to_doctype": doctype, "attached_to_name": name}, pluck="name"):
+		frappe.delete_doc("File", file, ignore_permissions=True, force=True, delete_permanently=True)
+
+
+def on_doctype_update():
+	"""Indexes for the permission predicate and the everyday lists (run by Frappe on migrate)."""
+	frappe.db.add_index("FlowTask Task", ["owner"])
+	frappe.db.add_index("FlowTask Task", ["completed_on"])
+	frappe.db.add_index("FlowTask Task", ["assigned_to", "status", "archived"], "assigned_status_archived")
+	frappe.db.add_index("FlowTask Task", ["requested_by", "status"], "requested_by_status")
+	frappe.db.add_index("FlowTask Follower", ["user", "parent"], "user_parent")
+	frappe.db.add_index("FlowTask Project Member", ["user"])

@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import cint, get_system_timezone, now_datetime
 
 from flowtask.notify import SUPPORTED_LANGS
-from flowtask.permissions import access_level
+from flowtask.permissions import access_level, is_staff
 
 no_cache = 1
 
@@ -42,6 +42,7 @@ def get_boot() -> dict:
 	from frappe.translate import get_translations_from_apps
 
 	from flowtask.api.account import _prefs_doc, prefs_dict
+	from flowtask.api.files import limits
 	from flowtask.api.workspace import task_types
 
 	user = frappe.session.user
@@ -68,10 +69,34 @@ def get_boot() -> dict:
 			"send_email_notifications": cint(settings.send_email_notifications),
 		},
 		"task_types": task_types(),
+		"files": limits(),
 		"timezone": info.get("time_zone") or get_system_timezone(),
 		"server_now": str(now_datetime()),
 		"csrf_token": frappe.sessions.get_csrf_token(),
 		"site_name": frappe.local.site,
 		"socketio_port": frappe.conf.socketio_port,
-		"developer_mode": cint(frappe.conf.developer_mode),
+		# as in Frappe's own socket client: the separate socket.io port only behind `bench start`
+		"dev_server": cint(frappe._dev_server),
+		"start": first_screen(),
 	}
+
+
+def first_screen() -> dict:
+	"""What every screen asks for first, sent with the page so the app opens without five more
+	requests (A-21). Each part is the same function the app would call, with the same checks.
+	A part that fails is left out, and the app asks for it the usual way."""
+	from flowtask.api import account, tasks, time, workspace
+
+	parts = {"counts": tasks.counts, "views": account.saved_views, "unread": account.unread_count}
+	if is_staff():
+		parts["projects"] = lambda: workspace.list_projects(include_archived=0)
+		parts["timer"] = time.get_timer
+	out = {}
+	for key, load in parts.items():
+		try:
+			out[key] = load()
+		except Exception:
+			frappe.clear_last_message()
+			frappe.log_error(title=f"FlowTask: first screen data ({key})")
+	# dates and decimals as the API would send them
+	return frappe.parse_json(frappe.as_json(out))

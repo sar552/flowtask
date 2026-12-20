@@ -27,6 +27,8 @@ export interface FileInfo {
   file_size?: number
   owner?: string
   creation?: string
+  is_image?: boolean
+  can_delete?: boolean
 }
 
 export interface ChecklistItem {
@@ -71,6 +73,10 @@ export interface Task {
   attachments: number | FileInfo[]
   subtasks: [number, number] | Task[]
   checklist: [number, number] | ChecklistItem[]
+  // counts of a list row, kept apart from the items of an open task (lib/counts.ts)
+  checklist_counts?: [number, number]
+  subtask_counts?: [number, number]
+  file_count?: number
   // detail only
   description?: string | null
   followers?: string[]
@@ -83,7 +89,12 @@ export interface Task {
     comment: boolean
     internal: boolean
     follow: boolean
+    /** add or remove other people as followers: developers and managers (F-52) */
+    manage_followers?: boolean
     track_time: boolean
+    /** the author may turn their own task personal / back to the team (the server checks the rest) */
+    make_personal?: boolean
+    make_standard?: boolean
     actions: string[]
   }
 }
@@ -107,6 +118,7 @@ export interface Project {
   archived: 0 | 1
   description: string | null
   members: string[]
+  modified?: string
   progress?: { open: number; done: number; total: number }
 }
 
@@ -121,6 +133,7 @@ export interface TimelineItem {
   from_value?: string | null
   to_value?: string | null
   reason?: string | null
+  original_content?: string | null
   files: FileInfo[]
 }
 
@@ -134,7 +147,8 @@ export interface Prefs {
   notify_comment: 0 | 1
   notify_due: 0 | 1
   favorite_projects: string[]
-  list_columns: string[]
+  /** Chosen task-list columns per view, saved on the server so they follow the user. */
+  list_columns: Record<string, string[]>
 }
 
 export interface Filters {
@@ -161,10 +175,19 @@ export interface Boot {
   prefs: Prefs
   settings: { workspace_name: string; requester_can_cancel: 0 | 1; send_email_notifications: 0 | 1 }
   task_types: TaskType[]
+  files: { max_size: number; extensions: string[] }
   timezone: string
   server_now: string
   csrf_token: string
   site_name: string
   socketio_port: number | null
-  developer_mode: 0 | 1
+  dev_server: 0 | 1
+  /** First-screen data sent with the page (A-21); a missing part is asked for as usual. */
+  start?: {
+    counts?: Record<string, number>
+    views?: import('@/stores/views').SavedView[]
+    unread?: number
+    projects?: Project[]
+    timer?: { entry: any; review?: any[] }
+  }
 }

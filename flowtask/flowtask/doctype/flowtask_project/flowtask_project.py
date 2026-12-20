@@ -13,6 +13,8 @@ class FlowTaskProject(Document):
 		self.project_name = (self.project_name or "").strip()
 		if not self.project_owner:
 			self.project_owner = frappe.session.user
+		if self.project_owner != "Administrator" and not is_staff(self.project_owner):
+			frappe.throw(_("{0} is not a developer or manager").format(self.project_owner))
 		if self.color and not (self.color.startswith("#") and len(self.color) in (4, 7)):
 			frappe.throw(_("Color must look like #5B5BD6"))
 		if self.start_date and self.target_date and self.target_date < self.start_date:

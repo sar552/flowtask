@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Archive, ArchiveRestore, Check, ChevronRight, Copy, Ellipsis, HelpCircle, Lock, Maximize2, Plus, RotateCcw, X } from '@lucide/vue'
+import { Archive, ArchiveRestore, ArrowLeft, Check, ChevronRight, Copy, Ellipsis, GitBranch, HelpCircle, Lock, Maximize2, Plus, RotateCcw, Unlink, Users, X } from '@lucide/vue'
 import Btn from '@/components/ui/Btn.vue'
 import IconBtn from '@/components/ui/IconBtn.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import Popover from '@/components/ui/Popover.vue'
 import MenuList from '@/components/ui/MenuList.vue'
+import LoadError from '@/components/ui/LoadError.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import StatusPicker from './StatusPicker.vue'
 import StatusIcon from './StatusIcon.vue'
@@ -14,6 +15,7 @@ import PriorityPicker from './PriorityPicker.vue'
 import AssigneePicker from './AssigneePicker.vue'
 import DuePicker from './DuePicker.vue'
 import ProjectPicker from './ProjectPicker.vue'
+import TeamPicker from './TeamPicker.vue'
 import TypePicker from './TypePicker.vue'
 import Attachments from './Attachments.vue'
 import Checklist from './Checklist.vue'
@@ -21,12 +23,14 @@ import Subtasks from './Subtasks.vue'
 import Timeline from './Timeline.vue'
 import Composer from './Composer.vue'
 import TimeTracker from './TimeTracker.vue'
+import EstimatePicker from './EstimatePicker.vue'
 import { useTasks } from '@/stores/tasks'
 import { useSession } from '@/stores/session'
+import { askCancelReason } from '@/lib/cancel'
+import { normalizeTaskId } from '@/lib/taskId'
 import { useUI } from '@/stores/ui'
 import { useNotifications } from '@/stores/notifications'
-import { call } from '@/lib/api'
-import { __ } from '@/lib/i18n'
+import { __, count } from '@/lib/i18n'
 import { URGENCIES } from '@/lib/meta'
 import { formatDateTime, relative } from '@/lib/dates'
 import { renderRich } from '@/lib/text'
@@ -41,7 +45,8 @@ const ui = useUI()
 const notifications = useNotifications()
 const router = useRouter()
 const openTask = useOpenTask()
-const state = ref<'loading' | 'ready' | 'missing'>('loading')
+const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
+const loadError = ref<unknown>(null)
 const busyAction = ref<string | null>(null)
 const t = computed<Task | undefined>(() => store.byName[props.name])
 const staff = session.isStaff
@@ -51,9 +56,12 @@ const titleDraft = ref('')
 const descEditing = ref(false)
 const descDraft = ref('')
 const tagDraft = ref('')
+const tagOpen = ref(false)
+const tagInput = ref<HTMLInputElement | null>(null)
 const composer = ref<InstanceType<typeof Composer> | null>(null)
 const timeline = ref<InstanceType<typeof Timeline> | null>(null)
 const attachments = ref<InstanceType<typeof Attachments> | null>(null)
+const root = ref<HTMLElement | null>(null)
 
 async function load() {
   state.value = store.byName[props.name]?.can ? 'ready' : 'loading'
@@ -65,24 +73,44 @@ async function load() {
       if (notifications.unread) notifications.markRead(undefined, props.name).catch(() => undefined)
     }
   } catch (e) {
-    ui.error(e)
-    state.value = store.byName[props.name] ? 'ready' : 'missing'
+    // A dropped connection is not a missing task: say what happened and offer a retry.
+    loadError.value = e
+    if (store.byName[props.name]) {
+      state.value = 'ready'
+      ui.error(e)
+    } else state.value = 'error'
   }
 }
 watch(() => props.name, load, { immediate: true })
-watch(() => t.value?.title, (v) => v !== undefined && (titleDraft.value = v))
+/** While the title is being typed, someone else's rename waits: the typed text wins on save. */
+const titleFocused = ref(false)
+watch(
+  () => t.value?.title,
+  (v, old) => {
+    if (v === undefined) return
+    if (!titleFocused.value || titleDraft.value === old) titleDraft.value = v
+  },
+)
 
 const can = computed(() => t.value?.can)
 const files = computed(() => (Array.isArray(t.value?.attachments) ? (t.value!.attachments as FileInfo[]) : []))
 const checklist = computed(() => (Array.isArray(t.value?.checklist) && typeof (t.value!.checklist as any)[0] !== 'number' ? (t.value!.checklist as ChecklistItem[]) : []))
 const subtasks = computed(() => (Array.isArray(t.value?.subtasks) && typeof (t.value!.subtasks as any)[0] !== 'number' ? (t.value!.subtasks as Task[]) : []))
 const isRequester = computed(() => !!t.value && (t.value.requested_by === me || t.value.owner === me))
-const dirty = computed(() => descEditing.value && descDraft.value !== (t.value?.description || ''))
+const descDirty = computed(() => descEditing.value && descDraft.value !== (t.value?.description || ''))
+/** Typed and not saved: the description, or a comment being edited. */
+const dirty = computed(() => descDirty.value || !!timeline.value?.editDirty)
+const dirtyText = () => (descDirty.value ? __('The description has unsaved changes.') : __('Your comment edit is not saved.'))
+function dropEdits() {
+  descEditing.value = false
+  timeline.value?.cancelEdit()
+}
 
 async function set(values: Record<string, any>) {
   await store.update(props.name, values).catch(() => undefined)
 }
 async function saveTitle() {
+  titleFocused.value = false
   const v = titleDraft.value.trim()
   if (!t.value) return
   if (!v) return (titleDraft.value = t.value.title)
@@ -101,7 +129,8 @@ async function saveDescription() {
 async function setStatus(status: Status) {
   let reason: string | null = null
   if (status === 'Cancelled') {
-    reason = await ui.ask({ title: __('Cancel task'), placeholder: __('Reason (optional)'), confirmLabel: __('Cancel task'), danger: true })
+    if (!t.value) return
+    reason = await askCancelReason([t.value])
     if (reason === null) return
   }
   await set(reason ? { status, reason } : { status })
@@ -122,7 +151,43 @@ const ACTIONS: Record<string, { label: string; primary?: boolean; danger?: boole
 }
 const actionList = computed(() => (can.value?.actions || []).filter((a) => ACTIONS[a]))
 const mainActions = computed(() => actionList.value.filter((a) => !['archive', 'restore', 'duplicate', 'reject'].includes(a)))
+// one filled button: the first primary step (Accept before Complete on an Inbox request)
+const primaryAction = computed(() => mainActions.value.find((a) => ACTIONS[a].primary))
+function urgencyClass(u?: string | null) {
+  return u === 'Urgent' ? 'text-danger' : u === 'High' ? 'text-warning' : ''
+}
 const moreActions = computed(() => actionList.value.filter((a) => ['archive', 'restore', 'duplicate', 'reject'].includes(a)))
+// changes made in the panel itself (spec §8: visibility and parent after creation); the server has the final word
+const LOCAL_ACTIONS: Record<string, { label: string; icon: any }> = {
+  make_personal: { label: 'Make personal', icon: Lock },
+  make_standard: { label: 'Show to the team', icon: Users },
+  set_parent: { label: 'Make a subtask of…', icon: GitBranch },
+  remove_parent: { label: 'Remove from parent', icon: Unlink },
+}
+const localActions = computed(() => {
+  const c = can.value
+  if (!c) return []
+  const out: string[] = []
+  if (c.make_personal) out.push('make_personal')
+  if (c.make_standard) out.push('make_standard')
+  if (c.plan) {
+    out.push('set_parent')
+    if (t.value?.parent_task) out.push('remove_parent')
+  }
+  return out
+})
+const menuOptions = computed(() => [
+  ...moreActions.value.map((a) => ({ value: a, label: __(ACTIONS[a].label), danger: ACTIONS[a].danger, icon: a === 'archive' ? Archive : a === 'restore' ? ArchiveRestore : undefined })),
+  ...localActions.value.map((a) => ({ value: a, label: __(LOCAL_ACTIONS[a].label), icon: LOCAL_ACTIONS[a].icon })),
+])
+async function runLocal(action: string) {
+  if (action === 'make_personal') return set({ visibility: 'Private' })
+  if (action === 'make_standard') return set({ visibility: 'Standard' })
+  if (action === 'remove_parent') return set({ parent_task: null })
+  const answer = await ui.ask({ title: __('Make a subtask of'), placeholder: __('Parent task number, e.g. 12 or FT-00012'), needText: true, confirmLabel: __('Move') })
+  if (answer === null) return
+  await set({ parent_task: normalizeTaskId(answer) })
+}
 
 async function run(action: string) {
   const def = ACTIONS[action]
@@ -132,8 +197,7 @@ async function run(action: string) {
     reason = await ui.ask({ title: __(def.ask.title), placeholder: __(def.ask.placeholder), needText: def.ask.needText, confirmLabel: __(def.ask.confirm), danger: def.danger })
     if (reason === null) return
     if (action === 'duplicate') {
-      const id = reason.trim().toUpperCase()
-      values.duplicate_of = /^\d+$/.test(id) ? 'FT-' + id.padStart(5, '0') : id
+      values.duplicate_of = normalizeTaskId(reason)
       reason = null
     }
   }
@@ -162,27 +226,32 @@ async function copyLink() {
 }
 async function close() {
   if (dirty.value) {
-    const ok = await ui.ask({ title: __('Discard changes?'), text: __('The description has unsaved changes.'), confirmLabel: __('Discard'), danger: true })
+    const ok = await ui.ask({ title: __('Discard changes?'), text: dirtyText(), confirmLabel: __('Discard'), danger: true })
     if (ok === null) return
   }
-  descEditing.value = false
+  dropEdits()
   emit('close')
+}
+function openTag() {
+  tagOpen.value = true
+  nextTick(() => tagInput.value?.focus())
 }
 async function addTag() {
   const tag = tagDraft.value.trim()
   if (!tag || !t.value) return
   tagDraft.value = ''
+  if (t.value.tags?.includes(tag)) return
   try {
-    const fresh = await call<Task>('tasks.set_tags', { name: props.name, tags: [...(t.value.tags || []), tag] })
-    store.upsert([fresh])
+    // by difference: someone tagging the same task at the same time keeps their tag
+    await store.tags(props.name, { add: [tag] })
   } catch (e) {
+    tagDraft.value = tag
     ui.error(e)
   }
 }
 async function removeTag(tag: string) {
   try {
-    const fresh = await call<Task>('tasks.set_tags', { name: props.name, tags: (t.value?.tags || []).filter((x) => x !== tag) })
-    store.upsert([fresh])
+    await store.tags(props.name, { remove: [tag] })
   } catch (e) {
     ui.error(e)
   }
@@ -194,32 +263,48 @@ function addFollower(user: string | null) {
 function removeFollower(user: string) {
   set({ followers: (t.value?.followers || []).filter((u) => u !== user) })
 }
+/** A screenshot pasted anywhere in the task (also in the title or description) is attached to it.
+ * The comment box takes its own pastes first; fields outside this task are left alone. */
 function onPaste(e: ClipboardEvent) {
+  if (e.defaultPrevented || !can.value?.follow) return
   const target = e.target as HTMLElement
-  if (target.closest('textarea,input')) return
+  const inField = !!target?.closest?.('textarea,input,[contenteditable]')
+  if (inField && !root.value?.contains(target)) return
   const list = Array.from(e.clipboardData?.files || [])
-  if (list.length && can.value?.follow) {
-    e.preventDefault()
-    attachments.value?.send(list)
-  }
+  if (!list.length) return
+  e.preventDefault()
+  attachments.value?.send(list)
+  ui.toast(count(list.length, 'Attaching {0} file to {1}', 'Attaching {0} files to {1}', props.name))
 }
 function beforeUnload(e: BeforeUnloadEvent) {
   if (dirty.value) e.preventDefault()
 }
+/** Leaving this task in the app (sidebar, Back, another task) with an unsaved description asks
+ *  first, like closing the panel does. Staying on the task (other query changes) does not ask. */
+let removeGuard: (() => void) | undefined
 onMounted(() => {
   window.addEventListener('paste', onPaste)
   window.addEventListener('beforeunload', beforeUnload)
+  removeGuard = router.beforeEach(async (to) => {
+    if (!dirty.value || to.query.task === props.name || to.params.name === props.name) return true
+    const ok = await ui.ask({ title: __('Discard changes?'), text: dirtyText(), confirmLabel: __('Discard'), danger: true })
+    if (ok === null) return false
+    dropEdits()
+    return true
+  })
 })
 onBeforeUnmount(() => {
   window.removeEventListener('paste', onPaste)
   window.removeEventListener('beforeunload', beforeUnload)
+  removeGuard?.()
 })
 defineExpose({ close })
 </script>
 
 <template>
-  <div class="flex h-full min-h-0 flex-col">
+  <div ref="root" class="flex h-full min-h-0 flex-col">
     <header class="flex h-14 shrink-0 items-center gap-1 border-b border-line px-3 sm:px-4">
+      <IconBtn v-if="mode === 'page'" class="-ml-1 mr-1" :label="__('Back')" @click="close"><ArrowLeft class="size-4" /></IconBtn>
       <template v-if="t?.parent">
         <button type="button" class="max-w-44 truncate text-13 text-muted hover:text-ink" @click="openTask(t.parent.name)">{{ t.parent.title }}</button>
         <ChevronRight class="size-3.5 shrink-0 text-faint" />
@@ -229,13 +314,10 @@ defineExpose({ close })
       <div class="ml-auto flex items-center gap-0.5">
         <IconBtn :label="__('Copy link')" @click="copyLink"><Copy class="size-4" /></IconBtn>
         <IconBtn v-if="mode === 'drawer'" :label="__('Open full page')" @click="router.push({ name: 'task', params: { name } })"><Maximize2 class="size-4" /></IconBtn>
-        <Popover v-if="moreActions.length" :width="200" placement="bottom-end">
+        <Popover v-if="menuOptions.length" :width="220" placement="bottom-end">
           <template #trigger><IconBtn :label="__('More actions')"><Ellipsis class="size-4" /></IconBtn></template>
           <template #default="{ close: closeMenu }">
-            <MenuList
-              :options="moreActions.map((a) => ({ value: a, label: __(ACTIONS[a].label), danger: ACTIONS[a].danger, icon: a === 'archive' ? Archive : a === 'restore' ? ArchiveRestore : undefined }))"
-              @pick="(a) => (closeMenu(), run(a))"
-            />
+            <MenuList :options="menuOptions" @pick="(a) => (closeMenu(), LOCAL_ACTIONS[a] ? runLocal(a) : run(a))" />
           </template>
         </Popover>
         <IconBtn v-if="mode === 'drawer'" :label="__('Close') + ' (Esc)'" @click="close"><X class="size-4" /></IconBtn>
@@ -245,6 +327,7 @@ defineExpose({ close })
     <div v-if="state === 'loading' && !t" class="space-y-4 p-6" aria-hidden="true">
       <span class="skeleton block h-6 w-3/4" /><span class="skeleton block h-4 w-1/2" /><span class="skeleton block h-24 w-full" />
     </div>
+    <LoadError v-else-if="state === 'error'" :error="loadError" @retry="load" />
     <EmptyState v-else-if="state === 'missing' || !t" :title="__('Task not found')" :text="__('It was deleted, or you do not have access to it.')" />
 
     <div v-else class="min-h-0 flex-1 overflow-y-auto">
@@ -271,6 +354,7 @@ defineExpose({ close })
             class="block w-full resize-none bg-transparent text-title font-semibold tracking-[-0.01em] text-ink outline-none [field-sizing:content]"
             :aria-label="__('Title')"
             maxlength="240"
+            @focus="titleFocused = true"
             @blur="saveTitle"
             @keydown.enter.prevent="($event.target as HTMLTextAreaElement).blur()"
             @keydown.escape.stop="((titleDraft = t.title), ($event.target as HTMLTextAreaElement).blur())"
@@ -284,88 +368,122 @@ defineExpose({ close })
         </div>
 
         <div v-if="mainActions.length" class="flex flex-wrap gap-2">
-          <Btn v-for="a in mainActions" :key="a" size="sm" :variant="ACTIONS[a].primary ? 'primary' : ACTIONS[a].danger ? 'ghost' : 'secondary'" :loading="busyAction === a" @click="run(a)">
+          <Btn v-for="a in mainActions" :key="a" size="sm" :variant="a === primaryAction ? 'primary' : ACTIONS[a].danger ? 'ghost' : 'secondary'" :loading="busyAction === a" @click="run(a)">
             {{ __(ACTIONS[a].label) }}
           </Btn>
         </div>
 
-        <dl class="grid grid-cols-[112px_1fr] items-center gap-x-3 gap-y-1.5 text-13 sm:grid-cols-[112px_1fr_112px_1fr]">
-          <dt class="text-muted">{{ __('Status') }}</dt>
-          <dd>
-            <StatusPicker v-if="can?.plan" :status="t.status" show-label @change="setStatus" />
-            <span v-else class="inline-flex items-center gap-1.5 px-1"><StatusIcon :status="t.status" />{{ __(t.status) }}</span>
-          </dd>
-          <template v-if="staff">
-            <dt class="text-muted">{{ __('Priority') }}</dt>
-            <dd><PriorityPicker :priority="t.priority" show-label :disabled="!can?.plan" @change="(p) => set({ priority: p })" /></dd>
-          </template>
-          <dt class="text-muted">{{ __('Assignee') }}</dt>
-          <dd><AssigneePicker :user="t.assigned_to" show-label :disabled="!can?.plan || t.visibility === 'Private'" @change="(u) => set({ assigned_to: u })" /></dd>
-          <dt class="text-muted">{{ __('Due date') }}</dt>
-          <dd><DuePicker :date="t.due_date" :status="t.status" show-empty :disabled="!can?.plan" @change="(d) => set({ due_date: d })" /></dd>
-          <template v-if="staff">
-            <dt class="text-muted">{{ __('Project') }}</dt>
-            <dd><ProjectPicker :project="t.project" show-empty :disabled="!can?.plan" @change="(p) => set({ project: p })" /></dd>
-          </template>
-          <dt class="text-muted">{{ __('Type') }}</dt>
-          <dd><TypePicker :type="t.task_type" show-label :disabled="!can?.edit" :requester="!staff" :personal="t.visibility === 'Private'" @change="(v) => set({ task_type: v })" /></dd>
-          <template v-if="t.visibility !== 'Private'">
-            <dt class="text-muted">{{ __('Requester') }}</dt>
-            <dd class="flex min-w-0 items-center gap-1.5 px-1">
-              <Avatar :user="store.users[t.requested_by || '']" :name="t.requested_by" :size="18" />
-              <span class="truncate">{{ store.users[t.requested_by || '']?.full_name || t.requested_by }}</span>
-              <span v-if="t.department" class="truncate text-faint">· {{ t.department }}</span>
-            </dd>
-            <dt class="text-muted">{{ __('Urgency') }}</dt>
-            <dd>
-              <select
-                v-if="can?.edit"
-                :value="t.requested_urgency"
-                class="rounded-md bg-transparent px-1 py-0.5 text-13 hover:bg-hover"
-                :aria-label="__('Requested urgency')"
-                @change="set({ requested_urgency: ($event.target as HTMLSelectElement).value })"
-              >
-                <option v-for="u in URGENCIES" :key="u" :value="u">{{ __(u) }}</option>
-              </select>
-              <span v-else class="px-1">{{ __(t.requested_urgency) }}</span>
-            </dd>
-          </template>
-          <template v-if="staff">
-            <dt class="text-muted">{{ __('Estimate') }}</dt>
-            <dd>
-              <input
-                type="number"
-                min="0"
-                step="15"
-                :value="t.estimated_minutes || ''"
-                :placeholder="__('minutes')"
-                :disabled="!can?.plan"
-                class="w-24 rounded-md bg-transparent px-1 py-0.5 text-13 hover:bg-hover focus:bg-surface focus:outline-none"
-                :aria-label="__('Estimate in minutes')"
-                @change="set({ estimated_minutes: Number(($event.target as HTMLInputElement).value) || null })"
-              />
-            </dd>
-          </template>
-          <dt class="text-muted">{{ __('Followers') }}</dt>
-          <dd class="flex flex-wrap items-center gap-1 sm:col-span-3">
-            <span v-for="f in t.followers || []" :key="f" class="group inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pr-1.5 pl-0.5">
-              <Avatar :user="store.users[f]" :name="f" :size="18" /><span class="text-meta">{{ store.users[f]?.full_name || f }}</span>
-              <button v-if="can?.follow" type="button" class="text-faint hover:text-ink" :aria-label="__('Remove')" @click="removeFollower(f)"><X class="size-3" /></button>
-            </span>
-            <AssigneePicker v-if="can?.follow" purpose="follow" :allow-none="false" @change="addFollower">
-              <button type="button" class="inline-flex h-6 items-center gap-1 rounded-full px-2 text-meta text-muted hover:bg-hover"><Plus class="size-3" />{{ __('Add') }}</button>
-            </AssigneePicker>
-          </dd>
-          <template v-if="staff">
-            <dt class="text-muted">{{ __('Tags') }}</dt>
-            <dd class="flex flex-wrap items-center gap-1 sm:col-span-3">
-              <span v-for="tag in t.tags" :key="tag" class="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-meta">
-                {{ tag }}<button v-if="can?.plan" type="button" class="text-faint hover:text-ink" :aria-label="__('Remove')" @click="removeTag(tag)"><X class="size-3" /></button>
-              </span>
-              <form v-if="can?.plan" @submit.prevent="addTag"><input v-model="tagDraft" :placeholder="__('Add tag')" class="h-6 w-24 rounded-md bg-transparent px-1.5 text-meta outline-none placeholder:text-faint focus:bg-surface" :aria-label="__('Add tag')" /></form>
-            </dd>
-          </template>
-        </dl>
+        <!-- the task's fields, top to bottom in three groups: one question per group -->
+        <div class="flex flex-col gap-4">
+          <section data-prop-group :aria-label="__('Work')">
+            <h3 class="prop-heading">{{ __('Work') }}</h3>
+            <dl class="prop-list">
+              <dt>{{ __('Status') }}</dt>
+              <dd>
+                <StatusPicker v-if="can?.plan" :status="t.status" show-label @change="setStatus" />
+                <span v-else class="inline-flex items-center gap-1.5 px-1"><StatusIcon :status="t.status" />{{ __(t.status) }}</span>
+              </dd>
+              <dt>{{ __('Assignee') }}</dt>
+              <dd><AssigneePicker :user="t.assigned_to" show-label prompt-empty :disabled="!can?.plan || t.visibility === 'Private'" @change="(u) => set({ assigned_to: u })" /></dd>
+              <template v-if="staff">
+                <dt>{{ __('Priority') }}</dt>
+                <dd><PriorityPicker :priority="t.priority" show-label prompt-empty :disabled="!can?.plan" @change="(p) => set({ priority: p })" /></dd>
+              </template>
+              <dt>{{ __('Due date') }}</dt>
+              <dd><DuePicker :date="t.due_date" :status="t.status" prompt-empty :disabled="!can?.plan" @change="(d) => set({ due_date: d })" /></dd>
+              <template v-if="staff">
+                <dt>{{ __('Start date') }}</dt>
+                <dd><DuePicker :date="t.start_date" :label="__('Start date')" prompt-empty no-overdue :disabled="!can?.plan" @change="(d) => set({ start_date: d })" /></dd>
+                <dt>{{ __('Estimate') }}</dt>
+                <dd><EstimatePicker :minutes="t.estimated_minutes" :disabled="!can?.plan" @change="(m) => set({ estimated_minutes: m })" /></dd>
+              </template>
+            </dl>
+          </section>
+
+          <section v-if="t.visibility !== 'Private'" data-prop-group :aria-label="__('Request')">
+            <h3 class="prop-heading">{{ __('Request') }}</h3>
+            <dl class="prop-list">
+              <dt>{{ __('Requester') }}</dt>
+              <dd class="flex min-w-0 items-center gap-1.5 px-1">
+                <Avatar :user="store.users[t.requested_by || '']" :name="t.requested_by" :size="18" />
+                <span class="min-w-0 truncate">{{ store.users[t.requested_by || '']?.full_name || t.requested_by }}</span>
+                <span v-if="t.department" class="min-w-0 truncate text-faint">· {{ t.department }}</span>
+              </dd>
+              <dt>{{ __('Type') }}</dt>
+              <dd><TypePicker :type="t.task_type" show-label :disabled="!can?.edit" :requester="!staff" :personal="false" @change="(v) => set({ task_type: v })" /></dd>
+              <dt :title="staff ? __('Chosen by the requester. The team decides the priority.') : undefined">{{ __('Requested urgency') }}</dt>
+              <dd>
+                <Popover v-if="can?.edit && !staff" :width="180">
+                  <template #trigger>
+                    <button type="button" class="rounded-md px-1 py-0.5 text-13 hover:bg-hover" :class="urgencyClass(t.requested_urgency)" :aria-label="__('Requested urgency') + ': ' + __(t.requested_urgency)">{{ __(t.requested_urgency) }}</button>
+                  </template>
+                  <template #default="{ close: closeMenu }">
+                    <MenuList
+                      :options="URGENCIES.map((u) => ({ value: u, label: __(u) }))"
+                      :selected="t.requested_urgency"
+                      @pick="(u) => (closeMenu(), u !== t?.requested_urgency && set({ requested_urgency: u }))"
+                    />
+                  </template>
+                </Popover>
+                <span v-else class="px-1" :class="urgencyClass(t.requested_urgency)">{{ __(t.requested_urgency) }}</span>
+              </dd>
+              <template v-if="!staff && t.followers?.length">
+                <dt>{{ __('Followers') }}</dt>
+                <dd class="flex flex-wrap items-center gap-1">
+                  <span v-for="f in t.followers" :key="f" class="inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pr-1.5 pl-0.5">
+                    <Avatar :user="store.users[f]" :name="f" :size="18" /><span class="text-meta">{{ store.users[f]?.full_name || f }}</span>
+                  </span>
+                </dd>
+              </template>
+            </dl>
+          </section>
+
+          <section v-if="staff" data-prop-group :aria-label="__('Organize')">
+            <h3 class="prop-heading">{{ __('Organize') }}</h3>
+            <dl class="prop-list">
+              <template v-if="t.visibility === 'Private'">
+                <dt>{{ __('Type') }}</dt>
+                <dd><TypePicker :type="t.task_type" show-label :disabled="!can?.edit" :personal="true" @change="(v) => set({ task_type: v })" /></dd>
+              </template>
+              <dt>{{ __('Project') }}</dt>
+              <dd><ProjectPicker :project="t.project" prompt-empty :disabled="!can?.plan" @change="(p) => set({ project: p })" /></dd>
+              <dt>{{ __('Team') }}</dt>
+              <dd><TeamPicker :team="t.team" prompt-empty :disabled="!can?.plan" @change="(v) => set({ team: v })" /></dd>
+              <dt>{{ __('Followers') }}</dt>
+              <dd class="flex flex-wrap items-center gap-1">
+                <span v-for="f in t.followers || []" :key="f" class="group inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pr-1.5 pl-0.5">
+                  <Avatar :user="store.users[f]" :name="f" :size="18" /><span class="text-meta">{{ store.users[f]?.full_name || f }}</span>
+                  <button v-if="can?.manage_followers" type="button" class="text-faint hover:text-ink" :aria-label="__('Remove')" @click="removeFollower(f)"><X class="size-3" /></button>
+                </span>
+                <AssigneePicker v-if="can?.manage_followers" purpose="follow" :allow-none="false" @change="addFollower">
+                  <button type="button" class="inline-flex h-6 items-center gap-1 rounded-md px-1 text-13 text-faint hover:bg-hover hover:text-ink"><Plus class="size-3.5" aria-hidden="true" />{{ __('Add') }}</button>
+                </AssigneePicker>
+                <span v-else-if="!t.followers?.length" class="px-1 text-faint">—</span>
+              </dd>
+              <dt>{{ __('Tags') }}</dt>
+              <dd class="flex flex-wrap items-center gap-1">
+                <span v-for="tag in t.tags" :key="tag" class="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-meta">
+                  {{ tag }}<button v-if="can?.plan" type="button" class="text-faint hover:text-ink" :aria-label="__('Remove')" @click="removeTag(tag)"><X class="size-3" /></button>
+                </span>
+                <template v-if="can?.plan">
+                  <form v-if="tagOpen" @submit.prevent="addTag">
+                    <input
+                      ref="tagInput"
+                      v-model="tagDraft"
+                      :placeholder="__('Add tag')"
+                      class="h-6 w-28 rounded-md bg-surface px-1.5 text-meta outline-none placeholder:text-faint"
+                      :aria-label="__('Add tag')"
+                      @blur="!tagDraft.trim() && (tagOpen = false)"
+                      @keydown.escape.stop="((tagDraft = ''), (tagOpen = false))"
+                    />
+                  </form>
+                  <button v-else type="button" class="inline-flex h-6 items-center gap-1 rounded-md px-1 text-13 text-faint hover:bg-hover hover:text-ink" @click="openTag"><Plus class="size-3.5" aria-hidden="true" />{{ __('Add') }}</button>
+                </template>
+                <span v-else-if="!t.tags?.length" class="px-1 text-faint">—</span>
+              </dd>
+            </dl>
+          </section>
+        </div>
 
         <section>
           <h3 class="mb-1.5 text-13 font-medium text-muted">{{ __('Description') }}</h3>
@@ -403,7 +521,7 @@ defineExpose({ close })
 
         <section>
           <h3 class="mb-1.5 text-13 font-medium text-muted">{{ __('Attachments') }}</h3>
-          <Attachments ref="attachments" :files="files" doctype="FlowTask Task" :docname="name" :can-upload="can?.follow" :can-delete="(f) => !!can?.follow && (staff || f.owner === me)" @changed="store.fetchTask(name, true)" />
+          <Attachments ref="attachments" :files="files" doctype="FlowTask Task" :docname="name" :can-upload="can?.follow" @changed="store.fetchTask(name, true)" />
         </section>
 
         <section v-if="staff && can?.track_time">

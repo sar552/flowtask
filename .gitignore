@@ -1,0 +1,12 @@
+.DS_Store
+*.pyc
+__pycache__
+*.egg-info
+node_modules
+# built by `bench build` (frontend/ -> yarn build)
+flowtask/public/frontend
+flowtask/www/flowtask.html
+# Playwright (frontend/e2e): per-run users with random passwords, results and reports
+frontend/e2e/.state/
+frontend/e2e/.results/
+frontend/e2e/.report/

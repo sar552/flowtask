@@ -4,3 +4,7 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+flowtask.patches.v0_1.backfill_task_flags
+flowtask.patches.v0_1.general_task_icon
+flowtask.patches.v0_1.add_indexes
+flowtask.patches.v0_1.subtasks_follow_parent

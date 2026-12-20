@@ -6,6 +6,7 @@ import Avatar from '@/components/ui/Avatar.vue'
 import { useTasks } from '@/stores/tasks'
 import { useOpenTask } from '@/lib/nav'
 import { useUI } from '@/stores/ui'
+import { askCancelReason } from '@/lib/cancel'
 import { __ } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
 
@@ -32,7 +33,13 @@ async function add() {
   }
 }
 async function setStatus(name: string, status: any) {
-  await store.update(name, { status }).catch(() => undefined)
+  const sub = store.byName[name] || props.subtasks.find((s) => s.name === name)
+  let reason: string | null = null
+  if (status === 'Cancelled' && sub) {
+    reason = await askCancelReason([sub])
+    if (reason === null) return
+  }
+  await store.update(name, reason ? { status, reason } : { status }).catch(() => undefined)
   emit('changed')
 }
 </script>

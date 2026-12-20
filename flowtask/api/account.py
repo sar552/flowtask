@@ -38,14 +38,44 @@ def _prefs_doc(create=False):
 	return doc
 
 
+# Optional task-list columns a user can choose per view (frontend lib/columns.ts).
+LIST_COLUMNS = ("type", "requester", "project", "due", "priority", "assignee", "tags")
+
+
+def clean_columns(value) -> dict:
+	"""{view: [column, ...]} with known columns only. An old flat list carries no view, so it is dropped."""
+	if not isinstance(value, dict):
+		return {}
+	out = {}
+	for view, cols in list(value.items())[:40]:
+		if isinstance(view, str) and isinstance(cols, list):
+			out[view[:40]] = [c for c in cols if c in LIST_COLUMNS]
+	return out
+
+
 def prefs_dict(doc) -> dict:
 	data = {k: doc.get(k) for k in PREF_FIELDS}
-	for key in ("favorite_projects", "list_columns"):
-		try:
-			data[key] = json.loads(data[key]) if data[key] else []
-		except ValueError:
-			data[key] = []
+	try:
+		data["favorite_projects"] = json.loads(data["favorite_projects"]) if data["favorite_projects"] else []
+	except ValueError:
+		data["favorite_projects"] = []
+	try:
+		data["list_columns"] = clean_columns(json.loads(data["list_columns"]) if data["list_columns"] else {})
+	except ValueError:
+		data["list_columns"] = {}
 	return data
+
+
+@frappe.whitelist()
+def session_token():
+	"""The current session's user and CSRF token. After the user signs in again in another
+	tab, the open page uses this to carry on (the page checks the user is still the same)
+	instead of reloading and losing what was typed. Same-origin only, like the token the
+	/flowtask page itself carries."""
+	_require_access()
+	from frappe.sessions import get_csrf_token
+
+	return {"user": frappe.session.user, "csrf_token": get_csrf_token()}
 
 
 @frappe.whitelist()
@@ -63,8 +93,10 @@ def save_preferences(values):
 		if key not in values:
 			continue
 		value = values[key]
-		if key in ("favorite_projects", "list_columns"):
+		if key == "favorite_projects":
 			value = json.dumps(value or [])
+		elif key == "list_columns":
+			value = json.dumps(clean_columns(value))
 		doc.set(key, value)
 	doc.save()
 	return prefs_dict(doc)
@@ -76,17 +108,25 @@ def save_preferences(values):
 @frappe.whitelist()
 def notifications(start: int = 0, limit: int = 30):
 	_require_access()
+	page = max(1, min(cint(limit), 100))
 	rows = frappe.get_list(
 		"Notification Log",
 		filters={"for_user": frappe.session.user, "document_type": "FlowTask Task"},
 		fields=["name", "subject", "read", "document_name", "from_user", "creation"],
 		order_by="creation desc",
-		start=cint(start),
-		page_length=max(1, min(cint(limit), 100)),
+		offset=cint(start),
+		limit=page + 1,
 	)
 	from flowtask.api.tasks import user_cards
 
-	return {"items": rows, "users": user_cards({r.from_user for r in rows}), "unread": unread_count()}
+	has_more = len(rows) > page
+	rows = rows[:page]
+	return {
+		"items": rows,
+		"has_more": has_more,
+		"users": user_cards({r.from_user for r in rows}),
+		"unread": unread_count(),
+	}
 
 
 @frappe.whitelist()
@@ -109,8 +149,8 @@ def mark_read(name: str | None = None, task: str | None = None):
 		filters["name"] = name
 	if task:
 		filters["document_name"] = task
-	for row in frappe.get_list("Notification Log", filters=filters, pluck="name", page_length=1000):
-		frappe.db.set_value("Notification Log", row, "read", 1, update_modified=False)
+	# one UPDATE for all of them; the filter keeps it to the user's own notifications
+	frappe.db.set_value("Notification Log", filters, "read", 1, update_modified=False)
 	return {"unread": unread_count()}
 
 
@@ -125,7 +165,7 @@ def saved_views():
 		filters={"owner": frappe.session.user},
 		fields=["name", "title", "view_type", "is_favorite", "query", "sort_order_index"],
 		order_by="sort_order_index asc, creation asc",
-		page_length=100,
+		limit=100,
 	)
 	for r in rows:
 		try:

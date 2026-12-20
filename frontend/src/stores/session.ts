@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, reactive, ref, watch } from 'vue'
 import { call } from '@/lib/api'
 import { getBoot } from '@/lib/boot'
+import { __ } from '@/lib/i18n'
+import { useUI } from './ui'
 import type { Prefs, TaskType } from '@/lib/types'
 
 export const useSession = defineStore('session', () => {
@@ -37,6 +39,8 @@ export const useSession = defineStore('session', () => {
 
   let saveTimer: number | undefined
   const pending: Partial<Prefs> = {}
+  /** What the server last confirmed, to put back if a save fails. */
+  const saved: Partial<Prefs> = JSON.parse(JSON.stringify(boot.prefs))
   function setPref<K extends keyof Prefs>(key: K, value: Prefs[K]) {
     prefs[key] = value
     ;(pending as any)[key] = value
@@ -44,7 +48,16 @@ export const useSession = defineStore('session', () => {
     saveTimer = window.setTimeout(async () => {
       const values = { ...pending }
       for (const k of Object.keys(pending)) delete (pending as any)[k]
-      await call('account.save_preferences', { values }).catch(() => undefined)
+      try {
+        await call('account.save_preferences', { values })
+        Object.assign(saved, JSON.parse(JSON.stringify(values)))
+      } catch (e) {
+        // Undo only what is still showing the unsaved value; a newer choice is saved on its own.
+        for (const [k, v] of Object.entries(values)) {
+          if (JSON.stringify((prefs as any)[k]) === JSON.stringify(v) && !(k in pending)) (prefs as any)[k] = (saved as any)[k]
+        }
+        useUI().toast(__('Could not save your settings: {0}', e instanceof Error ? e.message : String(e)), 'error')
+      }
     }, 400)
   }
 

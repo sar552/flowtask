@@ -73,20 +73,12 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 10:00:00.000000",
+ "modified": "2026-12-20 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "FlowTask",
  "name": "FlowTask Settings",
  "owner": "Administrator",
  "permissions": [
-  {
-   "create": 0,
-   "delete": 0,
-   "permlevel": 0,
-   "read": 1,
-   "role": "FlowTask Requester",
-   "write": 0
-  },
   {
    "create": 0,
    "delete": 0,

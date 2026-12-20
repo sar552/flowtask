@@ -17,7 +17,8 @@ export interface ListQuery {
  * A server-paginated task list. Keeps only names; the rows live in the task store.
  * Live changes re-run the first pages quietly (debounced), so other people's edits appear.
  */
-export function useTaskList(query: Ref<ListQuery>, pageSize = 50) {
+/** `enabled`: hold the first load until it says yes (a project page waits to know the project exists). */
+export function useTaskList(query: Ref<ListQuery>, pageSize = 50, enabled?: () => boolean) {
   const store = useTasks()
   const names = ref<string[]>([])
   const loading = ref(false)
@@ -41,6 +42,7 @@ export function useTaskList(query: Ref<ListQuery>, pageSize = 50) {
   }
 
   async function load(silent = false) {
+    if (enabled && !enabled()) return
     const my = ++seq
     if (!silent) loading.value = true
     error.value = null
@@ -92,7 +94,7 @@ export function useTaskList(query: Ref<ListQuery>, pageSize = 50) {
     window.clearTimeout(refreshTimer)
   })
 
-  watch(query, () => load(), { deep: true, immediate: true })
+  watch(() => [query.value, enabled ? enabled() : true], () => load(), { deep: true, immediate: true })
 
   return { names, loading, loadingMore, hasMore, error, loaded, load, loadMore }
 }

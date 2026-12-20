@@ -16,7 +16,8 @@ export const useCounts = defineStore('counts', () => {
     window.clearTimeout(timer)
     timer = window.setTimeout(load, 1200)
   }
-  onRealtime('flowtask', schedule)
+  // a timer push changes no counter
+  onRealtime('flowtask', (msg: { kind?: string }) => msg?.kind !== 'timer' && schedule())
   useTasks().subscribe((_n, event) => event !== 'timeline' && schedule())
 
   return { c, load, schedule }

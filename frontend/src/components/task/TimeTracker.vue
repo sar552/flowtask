@@ -31,12 +31,14 @@ async function toggle() {
 async function addManual(close: () => void) {
   if (!minutes.value || minutes.value <= 0) return
   try {
-    await call('time.add_entry', { task: props.task.name, minutes: minutes.value, date: day.value, note: note.value || undefined })
+    const res = await call<{ overlaps_timer?: boolean }>('time.add_entry', { task: props.task.name, minutes: minutes.value, date: day.value, note: note.value || undefined })
     minutes.value = null
     note.value = ''
     close()
     store.fetchTask(props.task.name, true)
-    ui.toast(__('Time added'), 'success')
+    // the running timer will add its own time when stopped
+    if (res?.overlaps_timer) ui.toast(__('Time added. The timer is running on this task too, so check the time is not counted twice.'), 'info', undefined, 8000)
+    else ui.toast(__('Time added'), 'success')
   } catch (e) {
     ui.error(e)
   }
@@ -63,7 +65,7 @@ async function addManual(close: () => void) {
       </template>
     </Popover>
     <span class="text-meta text-muted tabular">
-      {{ __('Spent') }} {{ minutesLabel(task.actual_minutes) }}<template v-if="task.estimated_minutes"> / {{ minutesLabel(task.estimated_minutes) }}</template>
+      {{ task.estimated_minutes ? __('Spent {0} of {1}', minutesLabel(task.actual_minutes), minutesLabel(task.estimated_minutes)) : __('Spent {0}', minutesLabel(task.actual_minutes)) }}
     </span>
   </div>
 </template>
