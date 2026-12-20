@@ -1,0 +1,148 @@
+{
+ "actions": [],
+ "autoname": "field:user",
+ "creation": "2026-12-20 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "theme",
+  "language",
+  "sidebar_collapsed",
+  "column_break_1",
+  "email_notifications",
+  "notify_assignment",
+  "notify_status",
+  "notify_comment",
+  "notify_due",
+  "data_section",
+  "favorite_projects",
+  "list_columns"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "System",
+   "fieldname": "theme",
+   "fieldtype": "Select",
+   "label": "Theme",
+   "options": "System\nLight\nDark"
+  },
+  {
+   "fieldname": "language",
+   "fieldtype": "Select",
+   "label": "Language",
+   "options": "\nuz\nru\nen"
+  },
+  {
+   "default": "0",
+   "fieldname": "sidebar_collapsed",
+   "fieldtype": "Check",
+   "label": "Sidebar Collapsed"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "email_notifications",
+   "fieldtype": "Check",
+   "label": "Email Notifications"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_assignment",
+   "fieldtype": "Check",
+   "label": "Notify On Assignment"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_status",
+   "fieldtype": "Check",
+   "label": "Notify On Status Change"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_comment",
+   "fieldtype": "Check",
+   "label": "Notify On Comments"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_due",
+   "fieldtype": "Check",
+   "label": "Notify On Due Dates"
+  },
+  {
+   "fieldname": "data_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "favorite_projects",
+   "fieldtype": "Small Text",
+   "label": "Favorite Projects (JSON)"
+  },
+  {
+   "fieldname": "list_columns",
+   "fieldtype": "Small Text",
+   "label": "List Columns (JSON)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FlowTask",
+ "name": "FlowTask User Preferences",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Requester",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Developer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

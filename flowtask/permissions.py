@@ -1,0 +1,307 @@
+"""Who may see and change what in FlowTask.
+
+Every API and every desk/REST access goes through these functions: the
+`has_permission` hooks decide single documents, the
+`*_query_conditions` hooks decide every list query.
+"""
+
+import frappe
+
+REQUESTER = "FlowTask Requester"
+DEVELOPER = "FlowTask Developer"
+MANAGER = "FlowTask Manager"
+SYSTEM_MANAGER = "System Manager"
+FLOWTASK_ROLES = (REQUESTER, DEVELOPER, MANAGER)
+
+OPEN_STATUSES = ("Inbox", "To Do", "In Progress", "Waiting", "In Review")
+CLOSED_STATUSES = ("Done", "Cancelled")
+
+
+def _cache() -> dict:
+	if not hasattr(frappe.local, "flowtask_perm_cache"):
+		frappe.local.flowtask_perm_cache = {}
+	return frappe.local.flowtask_perm_cache
+
+
+def access_level(user: str | None = None) -> str | None:
+	"""'manager', 'developer', 'requester' or None for users without FlowTask access."""
+	user = user or frappe.session.user
+	if user == "Administrator":
+		return "manager"
+	if user == "Guest":
+		return None
+	key = ("level", user)
+	cache = _cache()
+	if key not in cache:
+		roles = set(frappe.get_roles(user))
+		if MANAGER in roles or SYSTEM_MANAGER in roles:
+			cache[key] = "manager"
+		elif DEVELOPER in roles:
+			cache[key] = "developer"
+		elif REQUESTER in roles:
+			cache[key] = "requester"
+		else:
+			cache[key] = None
+	return cache[key]
+
+
+def is_staff(user: str | None = None) -> bool:
+	return access_level(user) in ("manager", "developer")
+
+
+def is_manager(user: str | None = None) -> bool:
+	return access_level(user) == "manager"
+
+
+def has_app_access(user: str | None = None) -> bool:
+	return access_level(user) is not None
+
+
+def user_teams(user: str) -> list[str]:
+	key = ("teams", user)
+	cache = _cache()
+	if key not in cache:
+		member_of = frappe.get_all(
+			"FlowTask Team Member", filters={"user": user, "parenttype": "FlowTask Team"}, pluck="parent"
+		)
+		leads = frappe.get_all("FlowTask Team", filters={"lead": user}, pluck="name")
+		cache[key] = sorted(set(member_of) | set(leads))
+	return cache[key]
+
+
+def staff_users() -> dict[str, str]:
+	"""Enabled users with developer or manager access: {user: level}."""
+	key = ("staff",)
+	cache = _cache()
+	if key not in cache:
+		rows = frappe.get_all(
+			"Has Role",
+			filters={"role": ["in", [DEVELOPER, MANAGER, SYSTEM_MANAGER]], "parenttype": "User"},
+			fields=["parent", "role"],
+		)
+		enabled = set(
+			frappe.get_all(
+				"User",
+				filters={"name": ["in", list({r.parent for r in rows}) or [""]], "enabled": 1, "user_type": "System User"},
+				pluck="name",
+			)
+		)
+		levels: dict[str, str] = {}
+		for r in rows:
+			if r.parent not in enabled or r.parent in ("Administrator", "Guest"):
+				continue
+			lvl = "manager" if r.role in (MANAGER, SYSTEM_MANAGER) else "developer"
+			if levels.get(r.parent) != "manager":
+				levels[r.parent] = lvl
+		cache[key] = levels
+	return cache[key]
+
+
+def _followers(doc) -> list[str]:
+	rows = doc.get("followers") or []
+	return [r.get("user") if isinstance(r, dict) else r.user for r in rows]
+
+
+def can_read_task(doc, user: str | None = None) -> bool:
+	user = user or frappe.session.user
+	lvl = access_level(user)
+	if not lvl:
+		return False
+	if user == "Administrator":
+		return True
+	followers = _followers(doc)
+	personal_circle = user in (doc.get("owner"), doc.get("assigned_to")) or user in followers
+	if doc.get("visibility") == "Private":
+		return personal_circle
+	if lvl == "manager":
+		return True
+	if lvl == "developer":
+		if personal_circle or user == doc.get("requested_by"):
+			return True
+		return not doc.get("team") or doc.get("team") in user_teams(user)
+	# requester
+	return personal_circle or user == doc.get("requested_by")
+
+
+def can_write_task(doc, user: str | None = None) -> bool:
+	"""Whether the user may save the task at all. Field-level rules live in the controller."""
+	user = user or frappe.session.user
+	if not can_read_task(doc, user):
+		return False
+	if user == "Administrator":
+		return True
+	if doc.get("visibility") == "Private":
+		return user in (doc.get("owner"), doc.get("assigned_to"))
+	if is_staff(user):
+		return True
+	return user in (doc.get("owner"), doc.get("requested_by"))
+
+
+# ---------------------------------------------------------------- hooks: single documents
+
+
+def task_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if ptype == "create":
+		return has_app_access(user)
+	if ptype in ("write", "submit", "cancel", "amend"):
+		return can_write_task(doc, user)
+	if ptype == "delete":
+		return user == "Administrator" or SYSTEM_MANAGER in frappe.get_roles(user)
+	if ptype == "share":
+		return False
+	return can_read_task(doc, user)
+
+
+def _task_for(child) -> object | None:
+	if not child.get("task"):
+		return None
+	try:
+		return frappe.get_lazy_doc("FlowTask Task", child.get("task"))
+	except frappe.DoesNotExistError:
+		frappe.clear_last_message()
+		return None
+
+
+def comment_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	task = _task_for(doc)
+	if not task or not can_read_task(task, user):
+		return False
+	if ptype in ("write", "delete"):
+		return user == "Administrator" or doc.get("owner") == user or (doc.is_new() and ptype == "write")
+	return True
+
+
+def internal_note_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if not is_staff(user):
+		return False
+	task = _task_for(doc)
+	if not task or not can_read_task(task, user):
+		return False
+	if ptype in ("write", "delete"):
+		return user == "Administrator" or doc.get("owner") == user or doc.is_new()
+	return True
+
+
+def activity_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	task = _task_for(doc)
+	if not task or not can_read_task(task, user):
+		return False
+	if doc.get("is_internal") and not is_staff(user):
+		return False
+	if ptype in ("write", "delete"):
+		return user == "Administrator"
+	return True
+
+
+def time_entry_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	if not is_staff(user):
+		return False
+	if doc.get("user") == user or doc.is_new():
+		return True
+	return ptype in ("read", "select", "report") and is_manager(user)
+
+
+def project_has_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	lvl = access_level(user)
+	if lvl == "manager":
+		return True
+	if lvl != "developer":
+		return False
+	if ptype == "create":
+		return True
+	members = [r.get("user") if isinstance(r, dict) else r.user for r in (doc.get("members") or [])]
+	in_circle = user in (doc.get("owner"), doc.get("project_owner")) or user in members
+	if ptype in ("write", "delete"):
+		return in_circle
+	return in_circle or doc.get("visibility") != "Members"
+
+
+# ---------------------------------------------------------------- hooks: list queries
+
+
+def task_condition_sql(user: str, alias: str = "`tabFlowTask Task`") -> str:
+	"""SQL condition limiting FlowTask Task rows to those the user may read."""
+	lvl = access_level(user)
+	if user == "Administrator":
+		return ""
+	if not lvl:
+		return "1=0"
+	u = frappe.db.escape(user)
+	follower = (
+		f"exists (select 1 from `tabFlowTask Follower` ftf where ftf.parent = {alias}.name"
+		f" and ftf.parenttype = 'FlowTask Task' and ftf.user = {u})"
+	)
+	circle = f"({alias}.owner = {u} or {alias}.assigned_to = {u} or {follower})"
+	private = f"({alias}.visibility = 'Private' and {circle})"
+	standard = f"ifnull({alias}.visibility, 'Standard') != 'Private'"
+	if lvl == "manager":
+		return f"(({standard}) or {private})"
+	if lvl == "developer":
+		teams = user_teams(user)
+		team_sql = f"ifnull({alias}.team, '') = ''"
+		if teams:
+			team_sql += f" or {alias}.team in ({', '.join(frappe.db.escape(t) for t in teams)})"
+		return (
+			f"(({standard} and ({team_sql} or {circle} or {alias}.requested_by = {u})) or {private})"
+		)
+	return f"(({standard} and ({circle} or {alias}.requested_by = {u})) or {private})"
+
+
+def task_query_conditions(user=None, doctype=None):
+	return task_condition_sql(user or frappe.session.user)
+
+
+def _via_task(user: str, table: str, extra: str = "") -> str:
+	if user == "Administrator":
+		return ""
+	cond = task_condition_sql(user, alias="ftt")
+	inner = "select ftt.name from `tabFlowTask Task` ftt" + (f" where {cond}" if cond else "")
+	sql = f"`{table}`.task in ({inner})"
+	return f"({sql}{extra})"
+
+
+def comment_query_conditions(user=None, doctype=None):
+	user = user or frappe.session.user
+	return _via_task(user, "tabFlowTask Comment")
+
+
+def internal_note_query_conditions(user=None, doctype=None):
+	user = user or frappe.session.user
+	if not is_staff(user):
+		return "1=0"
+	return _via_task(user, "tabFlowTask Internal Note")
+
+
+def activity_query_conditions(user=None, doctype=None):
+	user = user or frappe.session.user
+	extra = "" if is_staff(user) else " and ifnull(`tabFlowTask Activity`.is_internal, 0) = 0"
+	return _via_task(user, "tabFlowTask Activity", extra)
+
+
+def time_entry_query_conditions(user=None, doctype=None):
+	user = user or frappe.session.user
+	if user == "Administrator" or is_manager(user):
+		return ""
+	return f"`tabFlowTask Time Entry`.user = {frappe.db.escape(user)}"
+
+
+def project_query_conditions(user=None, doctype=None):
+	user = user or frappe.session.user
+	lvl = access_level(user)
+	if user == "Administrator" or lvl == "manager":
+		return ""
+	if lvl != "developer":
+		return "1=0"
+	u = frappe.db.escape(user)
+	t = "`tabFlowTask Project`"
+	member = (
+		f"exists (select 1 from `tabFlowTask Project Member` fpm where fpm.parent = {t}.name"
+		f" and fpm.parenttype = 'FlowTask Project' and fpm.user = {u})"
+	)
+	return f"(ifnull({t}.visibility, 'Team') != 'Members' or {t}.owner = {u} or {t}.project_owner = {u} or {member})"

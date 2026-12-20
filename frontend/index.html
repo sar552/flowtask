@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="{{ lang or 'uz' }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFFFF" />
+    <title>FlowTask</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/flowtask/images/logo.svg" />
+    <script>
+      // apply the saved theme before the first paint, so dark mode never flashes white
+      try {
+        var t = localStorage.getItem('flowtask:theme') || 'System'
+        var dark = t === 'Dark' || (t === 'System' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="application/json" id="flowtask-boot">{{ boot | tojson }}</script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

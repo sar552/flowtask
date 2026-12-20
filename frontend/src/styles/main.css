@@ -1,0 +1,198 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+
+/* ---- design tokens: one source for every colour, size and motion ---- */
+:root {
+  --bg: #ffffff;
+  --sidebar: #f8f9fb;
+  --surface: #f4f5f7;
+  --hover: #eff0f3;
+  --text: #18181b;
+  --text-2: #71717a;
+  --text-3: #a1a1aa;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #5b5bd6;
+  --accent-hover: #4f46c7;
+  --accent-soft: rgb(91 91 214 / 0.1);
+  --on-accent: #ffffff;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #2563eb;
+  --review: #7c3aed;
+  --overlay: rgb(24 24 27 / 0.32);
+  --pop-shadow: 0 10px 30px -8px rgb(24 24 27 / 0.18), 0 0 0 1px var(--border);
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --dur: 140ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #111113;
+  --sidebar: #161618;
+  --surface: #1d1d21;
+  --hover: #24242a;
+  --text: #f4f4f5;
+  --text-2: #a1a1aa;
+  --text-3: #71717a;
+  --border: #2b2b30;
+  --border-strong: #3a3a41;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgb(129 140 248 / 0.14);
+  --on-accent: #111113;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #f87171;
+  --info: #60a5fa;
+  --review: #a78bfa;
+  --overlay: rgb(0 0 0 / 0.55);
+  --pop-shadow: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 0 0 1px var(--border);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-canvas: var(--bg);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-hover: var(--hover);
+  --color-ink: var(--text);
+  --color-muted: var(--text-2);
+  --color-faint: var(--text-3);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-review: var(--review);
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-13: 13px;
+  --text-13--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-section: 16px;
+  --text-section--line-height: 22px;
+  --text-title: 22px;
+  --text-title--line-height: 28px;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius-lg);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--accent-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.mention {
+  color: var(--accent);
+  font-weight: 500;
+}
+.rich a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.rich code {
+  background: var(--surface);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 12.5px;
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--dur) var(--ease);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+.drawer-enter-active,
+.drawer-leave-active {
+  transition:
+    transform 180ms var(--ease),
+    opacity 180ms var(--ease);
+}
+.drawer-enter-from,
+.drawer-leave-to {
+  transform: translateX(24px);
+  opacity: 0;
+}
+.pop-enter-active,
+.pop-leave-active {
+  transition:
+    transform 120ms var(--ease),
+    opacity 120ms var(--ease);
+}
+.pop-enter-from,
+.pop-leave-to {
+  transform: translateY(-4px) scale(0.98);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.sortable-ghost {
+  opacity: 0.35;
+}
+.sortable-drag {
+  box-shadow: var(--pop-shadow);
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 0%, var(--hover) 50%, var(--surface) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

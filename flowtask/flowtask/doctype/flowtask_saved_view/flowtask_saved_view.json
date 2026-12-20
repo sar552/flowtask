@@ -1,0 +1,102 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "view_type",
+  "is_favorite",
+  "column_break_1",
+  "query",
+  "sort_order_index"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "length": 140,
+   "reqd": 1
+  },
+  {
+   "default": "list",
+   "fieldname": "view_type",
+   "fieldtype": "Select",
+   "label": "View",
+   "options": "list\nboard\ncalendar"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_favorite",
+   "fieldtype": "Check",
+   "label": "Favorite"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Filters, sort and grouping",
+   "fieldname": "query",
+   "fieldtype": "Small Text",
+   "label": "Query (JSON)"
+  },
+  {
+   "default": "0",
+   "fieldname": "sort_order_index",
+   "fieldtype": "Int",
+   "label": "Order"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FlowTask",
+ "name": "FlowTask Saved View",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Requester",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Developer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "if_owner": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title"
+}

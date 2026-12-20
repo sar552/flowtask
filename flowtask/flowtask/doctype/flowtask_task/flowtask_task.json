@@ -1,0 +1,445 @@
+{
+ "actions": [],
+ "autoname": "FT-.#####",
+ "creation": "2026-12-20 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "task_type",
+  "requested_urgency",
+  "column_break_main",
+  "status",
+  "requested_by",
+  "department",
+  "visibility",
+  "description_section",
+  "description",
+  "planning_section",
+  "assigned_to",
+  "due_date",
+  "priority",
+  "project",
+  "team",
+  "column_break_planning",
+  "start_date",
+  "estimated_minutes",
+  "actual_minutes",
+  "parent_task",
+  "duplicate_of",
+  "checklist_section",
+  "checklist",
+  "followers_section",
+  "followers",
+  "state_section",
+  "completed_on",
+  "confirmed_on",
+  "waiting_on",
+  "reopen_requested",
+  "reopen_reason",
+  "archived",
+  "column_break_state",
+  "rank",
+  "day_order",
+  "priority_rank",
+  "due_sort",
+  "status_before_waiting",
+  "due_soon_notified",
+  "overdue_notified"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_global_search": 0,
+   "in_list_view": 1,
+   "label": "Title",
+   "length": 240,
+   "reqd": 1
+  },
+  {
+   "fieldname": "task_type",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Type",
+   "options": "FlowTask Task Type"
+  },
+  {
+   "default": "Medium",
+   "fieldname": "requested_urgency",
+   "fieldtype": "Select",
+   "label": "Requested Urgency",
+   "options": "Low\nMedium\nHigh\nUrgent"
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Inbox",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Inbox\nTo Do\nIn Progress\nWaiting\nIn Review\nDone\nCancelled",
+   "search_index": 1
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Requested By",
+   "options": "User",
+   "search_index": 1
+  },
+  {
+   "fieldname": "department",
+   "fieldtype": "Data",
+   "label": "Department",
+   "read_only": 1
+  },
+  {
+   "default": "Standard",
+   "fieldname": "visibility",
+   "fieldtype": "Select",
+   "label": "Visibility",
+   "options": "Standard\nPrivate"
+  },
+  {
+   "fieldname": "description_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Long Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "planning_section",
+   "fieldtype": "Section Break",
+   "label": "Planning"
+  },
+  {
+   "fieldname": "assigned_to",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Assigned To",
+   "options": "User",
+   "permlevel": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "Due Date",
+   "permlevel": 1,
+   "search_index": 1
+  },
+  {
+   "default": "No Priority",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Priority",
+   "options": "Urgent\nHigh\nMedium\nLow\nNo Priority",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Project",
+   "options": "FlowTask Project",
+   "permlevel": 2,
+   "search_index": 1
+  },
+  {
+   "fieldname": "team",
+   "fieldtype": "Link",
+   "label": "Team",
+   "options": "FlowTask Team",
+   "permlevel": 2,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_planning",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "permlevel": 2
+  },
+  {
+   "fieldname": "estimated_minutes",
+   "fieldtype": "Int",
+   "label": "Estimated Minutes",
+   "non_negative": 1,
+   "permlevel": 2
+  },
+  {
+   "fieldname": "actual_minutes",
+   "fieldtype": "Int",
+   "label": "Actual Minutes",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "parent_task",
+   "fieldtype": "Link",
+   "label": "Parent Task",
+   "options": "FlowTask Task",
+   "search_index": 1
+  },
+  {
+   "fieldname": "duplicate_of",
+   "fieldtype": "Link",
+   "label": "Duplicate Of",
+   "options": "FlowTask Task",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "checklist_section",
+   "fieldtype": "Section Break",
+   "label": "Checklist"
+  },
+  {
+   "fieldname": "checklist",
+   "fieldtype": "Table",
+   "label": "Checklist",
+   "options": "FlowTask Checklist Item",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "followers_section",
+   "fieldtype": "Section Break",
+   "label": "Followers"
+  },
+  {
+   "fieldname": "followers",
+   "fieldtype": "Table",
+   "label": "Followers",
+   "options": "FlowTask Follower"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "state_section",
+   "fieldtype": "Section Break",
+   "label": "State"
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_on",
+   "fieldtype": "Datetime",
+   "label": "Confirmed By Requester On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "waiting_on",
+   "fieldtype": "Select",
+   "label": "Waiting On",
+   "options": "\nRequester\nOther",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "reopen_requested",
+   "fieldtype": "Check",
+   "label": "Reopen Requested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reopen_reason",
+   "fieldtype": "Small Text",
+   "label": "Reopen Reason",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "archived",
+   "fieldtype": "Check",
+   "label": "Archived",
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_state",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rank",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "Board Order",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "day_order",
+   "fieldtype": "Float",
+   "hidden": 1,
+   "label": "Today Order",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "priority_rank",
+   "fieldtype": "Int",
+   "hidden": 1,
+   "label": "Priority Rank",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "due_sort",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Due Sort",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status_before_waiting",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Status Before Waiting",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "due_soon_notified",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Due Soon Notified",
+   "permlevel": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "overdue_notified",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Overdue Notified",
+   "permlevel": 2,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FlowTask",
+ "name": "FlowTask Task",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Requester",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "read": 1,
+   "role": "FlowTask Requester",
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "export": 1,
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "role": "FlowTask Developer",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "read": 1,
+   "role": "FlowTask Developer",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 2,
+   "read": 1,
+   "role": "FlowTask Developer",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "export": 1,
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "role": "FlowTask Manager",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "read": 1,
+   "role": "FlowTask Manager",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 2,
+   "read": 1,
+   "role": "FlowTask Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "permlevel": 2,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "search_fields": "title,status",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "title",
+ "track_changes": 0
+}

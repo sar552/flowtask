@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Plus } from '@lucide/vue'
+import StatusPicker from './StatusPicker.vue'
+import Avatar from '@/components/ui/Avatar.vue'
+import { useTasks } from '@/stores/tasks'
+import { useOpenTask } from '@/lib/nav'
+import { useUI } from '@/stores/ui'
+import { __ } from '@/lib/i18n'
+import type { Task } from '@/lib/types'
+
+const props = defineProps<{ task: Task; subtasks: Task[]; editable: boolean }>()
+const emit = defineEmits<{ changed: [] }>()
+const store = useTasks()
+const ui = useUI()
+const openTask = useOpenTask()
+const title = ref('')
+const busy = ref(false)
+
+async function add() {
+  const t = title.value.trim()
+  if (!t || busy.value) return
+  busy.value = true
+  try {
+    await store.create({ title: t, parent_task: props.task.name, project: props.task.project, assigned_to: props.task.assigned_to, task_type: 'General Task' })
+    title.value = ''
+    emit('changed')
+  } catch (e) {
+    ui.error(e)
+  } finally {
+    busy.value = false
+  }
+}
+async function setStatus(name: string, status: any) {
+  await store.update(name, { status }).catch(() => undefined)
+  emit('changed')
+}
+</script>
+
+<template>
+  <div v-if="subtasks.length || editable">
+    <h3 class="mb-1.5 text-13 font-medium text-muted">{{ __('Subtasks') }} <span v-if="subtasks.length" class="font-normal text-faint tabular">{{ subtasks.filter((s) => s.status === 'Done' || s.status === 'Cancelled').length }}/{{ subtasks.length }}</span></h3>
+    <ul class="overflow-hidden rounded-md border border-line" :class="!subtasks.length && 'hidden'">
+      <li v-for="s in subtasks" :key="s.name" class="flex h-9 items-center gap-2 border-b border-line px-2 last:border-b-0 hover:bg-hover/60">
+        <StatusPicker :status="store.byName[s.name]?.status || s.status" :disabled="!editable" @change="(st) => setStatus(s.name, st)" />
+        <button type="button" class="min-w-0 flex-1 truncate text-left text-body" :class="(store.byName[s.name]?.status || s.status) === 'Done' && 'text-muted line-through'" @click="openTask(s.name)">{{ store.byName[s.name]?.title || s.title }}</button>
+        <span class="font-mono text-meta text-faint">{{ s.name }}</span>
+        <Avatar v-if="s.assigned_to" :user="store.users[s.assigned_to]" :name="s.assigned_to" :size="18" />
+      </li>
+    </ul>
+    <form v-if="editable" class="mt-1 flex items-center gap-2 px-1" @submit.prevent="add">
+      <Plus class="size-4 text-faint" aria-hidden="true" />
+      <input v-model="title" :disabled="busy" :placeholder="__('Add a subtask')" :aria-label="__('Add a subtask')" class="h-8 flex-1 bg-transparent text-body outline-none placeholder:text-faint" />
+    </form>
+  </div>
+</template>

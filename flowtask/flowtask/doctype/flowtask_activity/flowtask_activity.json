@@ -1,0 +1,97 @@
+{
+ "actions": [],
+ "creation": "2026-12-20 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "task",
+  "activity_type",
+  "from_value",
+  "to_value",
+  "reason",
+  "is_internal"
+ ],
+ "fields": [
+  {
+   "fieldname": "task",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Task",
+   "options": "FlowTask Task",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "activity_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Type",
+   "options": "Created\nStatus\nAssignment\nPriority\nDue Date\nProject\nType\nTitle\nCompleted\nReopened\nConfirmed\nReopen Requested\nInfo Requested\nReplied\nDuplicate\nArchived\nRestored"
+  },
+  {
+   "fieldname": "from_value",
+   "fieldtype": "Data",
+   "label": "From"
+  },
+  {
+   "fieldname": "to_value",
+   "fieldtype": "Data",
+   "label": "To"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_internal",
+   "fieldtype": "Check",
+   "label": "Internal"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-20 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "FlowTask",
+ "name": "FlowTask Activity",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Requester",
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Developer",
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "permlevel": 0,
+   "read": 1,
+   "role": "FlowTask Manager",
+   "write": 0
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "permlevel": 0,
+   "read": 1,
+   "role": "System Manager",
+   "write": 0
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}
