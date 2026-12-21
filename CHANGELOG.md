@@ -14,6 +14,13 @@ All notable changes to FlowTask. Dates are when the version was built.
 - History lines: all 30 kinds the server writes are now described and translated. Visibility,
   requester, team, parent task, start date, estimate, description, followers, checklist, tags,
   attachments and department used to show as the raw English kind name in every language.
+- Fresh install fixed: `install-app` failed with "Table 'tabFlowTask Follower' doesn't exist" when the
+  server listed the DocType folders with FlowTask Task first (Frappe syncs them in directory order).
+  The follower and project-member indexes now live in their own DocType's `on_doctype_update`.
+  Verified by a clean install on an empty site (install, migrate twice, first task, browser suite).
+- Opening a task no longer answers 500 when a new notification for the same user arrives at that
+  moment: MariaDB 11.6.2+ (snapshot isolation, on by default) refused the "mark as read" UPDATE with
+  error 1020. `mark_read` now takes a fresh snapshot and retries.
 
 ## 0.0.2 — 2026-12-21 (release candidate)
 

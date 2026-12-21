@@ -684,5 +684,5 @@ def on_doctype_update():
 	frappe.db.add_index("FlowTask Task", ["completed_on"])
 	frappe.db.add_index("FlowTask Task", ["assigned_to", "status", "archived"], "assigned_status_archived")
 	frappe.db.add_index("FlowTask Task", ["requested_by", "status"], "requested_by_status")
-	frappe.db.add_index("FlowTask Follower", ["user", "parent"], "user_parent")
-	frappe.db.add_index("FlowTask Project Member", ["user"])
+	# child-table indexes live in their own DocType's hook: a fresh install syncs DocTypes in directory
+	# order, so this hook can run before `tabFlowTask Follower` exists

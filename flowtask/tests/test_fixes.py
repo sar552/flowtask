@@ -17,6 +17,7 @@ import frappe
 from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate, strip_html
 
 from flowtask import notify as nt
+from flowtask.api import account as account_api
 from flowtask.api import comments as comments_api
 from flowtask.api import tasks as tasks_api
 from flowtask.api import time as time_api
@@ -1861,3 +1862,91 @@ class TestE2eFixture(unittest.TestCase):
 		self.assertTrue(frappe.db.exists("Contact", mixed), "a contact with a real address is kept")
 		self.assertTrue(frappe.db.exists("Email Queue", other_mail), "mail someone else queued is kept")
 		self.assertTrue(frappe.db.exists("Error Log", other_error), "errors of other users are kept")
+
+
+class TestFreshInstall(unittest.TestCase):
+	"""A fresh `install-app` syncs DocTypes in directory order (os.listdir), which differs per server.
+
+	`on_doctype_update` runs right after its own DocType's table is created, so it may only index that
+	table: on erp.artglass.uz the Task hook ran before `tabFlowTask Follower` existed and the install
+	failed with "Table ... doesn't exist"."""
+
+	def _indexed_by(self, func):
+		touched = []
+		with mock.patch.object(frappe.db, "add_index", side_effect=lambda dt, *a, **k: touched.append(dt)):
+			func()
+		return touched
+
+	def test_each_doctype_hook_indexes_only_its_own_table(self):
+		for dt in frappe.get_all("DocType", filters={"module": "FlowTask"}, pluck="name"):
+			module = frappe.get_module(f"flowtask.flowtask.doctype.{frappe.scrub(dt)}.{frappe.scrub(dt)}")
+			hook = getattr(module, "on_doctype_update", None)
+			if hook:
+				self.assertEqual(set(self._indexed_by(hook)), {dt}, dt)
+
+	def test_child_tables_index_their_own_lookup_columns(self):
+		for dt in ("FlowTask Follower", "FlowTask Project Member"):
+			module = frappe.get_module(f"flowtask.flowtask.doctype.{frappe.scrub(dt)}.{frappe.scrub(dt)}")
+			self.assertIn(dt, self._indexed_by(module.on_doctype_update))
+
+	def test_index_patch_still_covers_every_indexed_table(self):
+		from flowtask.patches.v0_1 import add_indexes
+
+		self.assertEqual(
+			set(self._indexed_by(add_indexes.execute)),
+			{"FlowTask Task", "FlowTask Time Entry", "FlowTask Follower", "FlowTask Project Member"},
+		)
+
+
+class TestSnapshotConflict(unittest.TestCase):
+	"""MariaDB 11.6.2+ (innodb_snapshot_isolation, on by default; erp.artglass.uz runs 11.8) refuses to UPDATE
+	a row another connection committed after this transaction's first read: error 1020, which Frappe raises
+	as QueryDeadlockError. Opening a task marks its notifications read; if a new notification for the same
+	user lands in that moment, mark_read answered 500 (seen 9 times in the browser tests)."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		if not frappe.db.sql("select @@innodb_snapshot_isolation")[0][0]:
+			self.skipTest("this MariaDB does not use snapshot isolation")
+		# earlier tests leave row and gap locks on Notification Log in this run's open transaction; the
+		# other connection's insert would wait for them, so start from a clean transaction
+		frappe.db.rollback()
+		from frappe.database import get_db
+
+		conf = frappe.conf
+		self.other = get_db(socket=conf.db_socket, host=conf.db_host, port=conf.db_port, user=conf.db_user,
+			password=conf.db_password, cur_db_name=conf.db_name)
+		self.other.connect()
+		self.rows = []
+
+	def tearDown(self):
+		# this transaction holds the row locks of the UPDATE; release them (mark_read already rolled
+		# back once) so the other connection can remove the rows it committed
+		frappe.db.rollback()
+		if self.rows:
+			self.other.sql("delete from `tabNotification Log` where name in %s", (tuple(self.rows),))
+			self.other.commit()
+		self.other.close()
+
+	def _arrive(self, task: str) -> str:
+		"""A notification for Administrator, written and committed by another connection."""
+		name = frappe.generate_hash(length=12)
+		now = frappe.utils.now()
+		self.other.sql(
+			"""insert into `tabNotification Log` (name, creation, modified, owner, modified_by, for_user,
+			document_type, document_name, subject, type, `read`) values (%s, %s, %s, 'Administrator',
+			'Administrator', 'Administrator', 'FlowTask Task', %s, 'snapshot test', 'Alert', 0)""",
+			(name, now, now, task),
+		)
+		self.other.commit()
+		self.rows.append(name)
+		return name
+
+	def test_mark_read_survives_a_notification_committed_mid_request(self):
+		task = "FT-SNAPSHOT-" + frappe.generate_hash(length=6)
+		frappe.db.sql("select count(*) from `tabNotification Log`")  # this transaction's read view starts here
+		arrived = self._arrive(task)
+		result = account_api.mark_read(task=task)
+		self.assertEqual(frappe.db.get_value("Notification Log", arrived, "read"), 1)
+		self.assertIsInstance(result["unread"], int)
+

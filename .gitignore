@@ -3,6 +3,8 @@
 __pycache__
 *.egg-info
 node_modules
+# `bench get-app` runs `yarn install` at the app root, which only installs frontend/
+/yarn.lock
 # built by `bench build` (frontend/ -> yarn build)
 flowtask/public/frontend
 flowtask/www/flowtask.html

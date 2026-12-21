@@ -150,7 +150,17 @@ def mark_read(name: str | None = None, task: str | None = None):
 	if task:
 		filters["document_name"] = task
 	# one UPDATE for all of them; the filter keeps it to the user's own notifications
-	frappe.db.set_value("Notification Log", filters, "read", 1, update_modified=False)
+	for attempt in range(3):
+		try:
+			frappe.db.set_value("Notification Log", filters, "read", 1, update_modified=False)
+			break
+		except frappe.QueryDeadlockError:
+			# MariaDB 11.6.2+ (innodb_snapshot_isolation) refuses the UPDATE when a new notification for
+			# this user was committed after this request's first read (error 1020). Nothing was written
+			# before this point, so a rollback only takes a fresh snapshot; then the UPDATE goes through.
+			if attempt == 2:
+				raise
+			frappe.db.rollback()
 	return {"unread": unread_count()}
 
 
