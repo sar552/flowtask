@@ -90,6 +90,19 @@ Kiruvchidagi so'rovni oching va bittasini tanlang:
 - **Dublikat deb belgilash:** xuddi shunday so'rov oldin kelgan bo'lsa;
 - **Rad etish:** sababini yozasiz, xodim uni ko'radi.
 
+### Berilgan vazifa — mas'ulniki
+
+Vazifani kimgadir bersangiz (masalan, Madiyorbekka), u endi o'shaniki:
+
+- **Faqat mas'ul** uni qabul qiladi, holatini o'zgartiradi («Jarayonda», «Tekshiruvda»…) va
+  «Bajarildi» qiladi. Kerak bo'lsa qayta ochadi ham o'zi.
+- **Vazifani bergan odam va rahbar** uni boshqaga o'tkaza oladi, muddat, muhimlik va matnni
+  o'zgartiradi, bekor qiladi. Lekin mas'ulning o'rniga qabul qilmaydi va yakunlamaydi. Vazifa
+  panelida «Bu vazifaning holatini faqat Madiyorbek o'zgartira oladi» deb yozib turadi.
+- **Boshqa dasturchilar** vazifani ko'radi va izoh yozadi, xolos. Ularda tugmalar va taymer
+  chiqmaydi, doskada kartani sudrab bo'lmaydi.
+- Hech kimga berilmagan so'rovni esa avvalgidek istalgan dasturchi qabul qiladi.
+
 O'zingiz vazifa yaratganda ham fayl qo'sha olasiz: **«Yangi vazifa»** oynasida
 **«Fayl biriktirish»** ni bosing, faylni oynaga sudrab tashlang yoki skrinshotni Ctrl + V bilan
 joylang. Vazifa yaratilishi bilan fayllar unga biriktiriladi. **«Ovoz»** tugmasi bilan ovozli

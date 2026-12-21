@@ -68,6 +68,11 @@ export interface Task {
   rank?: number | null
   day_order?: number | null
   duplicate_of?: string | null
+  /** who gave the task to its assignee */
+  assigned_by?: string | null
+  /** list rows: may plan the task (dates, people, text) / may move it through its statuses */
+  can_write?: boolean
+  can_work?: boolean
   tags: string[]
   comments: number
   attachments: number | FileInfo[]
@@ -86,6 +91,8 @@ export interface Task {
   can?: {
     edit: boolean
     plan: boolean
+    /** accept, change the status, complete, reopen: the assignee's alone once the task is given */
+    work?: boolean
     comment: boolean
     internal: boolean
     follow: boolean

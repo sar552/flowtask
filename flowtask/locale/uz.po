@@ -2738,3 +2738,15 @@ msgstr "Mikrofon boshqa dasturda band."
 
 msgid "Could not start the recording: {0}"
 msgstr "Yozishni boshlab bo'lmadi: {0}"
+
+msgid "Only {0} can change the status of this task"
+msgstr "Bu vazifaning holatini faqat {0} o'zgartira oladi"
+
+msgid "This task is assigned to {0}. You can read it and comment."
+msgstr "Mas'ul: {0}. Siz bu vazifani o'qib, izoh yoza olasiz."
+
+msgid "Assigned By"
+msgstr "Kim bergan"
+
+msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
+msgstr "Vazifani mas'ulga kim bergani. Berilgan vazifaning holatini faqat mas'ul o'zgartiradi; bergan odam va rahbar uni rejalashtiradi."

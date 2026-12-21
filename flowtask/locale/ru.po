@@ -2738,3 +2738,15 @@ msgstr "Микрофон занят другой программой."
 
 msgid "Could not start the recording: {0}"
 msgstr "Не удалось начать запись: {0}"
+
+msgid "Only {0} can change the status of this task"
+msgstr "Статус этой задачи может менять только {0}"
+
+msgid "This task is assigned to {0}. You can read it and comment."
+msgstr "Ответственный: {0}. Вы можете читать задачу и комментировать её."
+
+msgid "Assigned By"
+msgstr "Кто назначил"
+
+msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
+msgstr "Кто поручил задачу ответственному. Статус назначенной задачи меняет только ответственный; поручивший и руководители её планируют."

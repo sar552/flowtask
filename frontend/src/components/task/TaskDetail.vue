@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Archive, ArchiveRestore, ArrowLeft, Check, ChevronRight, Copy, Ellipsis, GitBranch, HelpCircle, Lock, Maximize2, Plus, RotateCcw, Unlink, Users, X } from '@lucide/vue'
+import { Archive, ArchiveRestore, ArrowLeft, Check, ChevronRight, Copy, Ellipsis, GitBranch, HelpCircle, Lock, Maximize2, Plus, RotateCcw, Unlink, UserCheck, Users, X } from '@lucide/vue'
 import Btn from '@/components/ui/Btn.vue'
 import IconBtn from '@/components/ui/IconBtn.vue'
 import Avatar from '@/components/ui/Avatar.vue'
@@ -31,7 +31,7 @@ import { normalizeTaskId } from '@/lib/taskId'
 import { useUI } from '@/stores/ui'
 import { useNotifications } from '@/stores/notifications'
 import { __, count } from '@/lib/i18n'
-import { URGENCIES } from '@/lib/meta'
+import { URGENCIES, statusChoices, statusExclude } from '@/lib/meta'
 import { formatDateTime, relative } from '@/lib/dates'
 import { renderRich } from '@/lib/text'
 import { useOpenTask } from '@/lib/nav'
@@ -93,6 +93,16 @@ watch(
 )
 
 const can = computed(() => t.value?.can)
+/** The status menu: every move for whoever works the task, only cancelling for whoever just plans it. */
+const statusRights = computed(() => (t.value ? { status: t.value.status, can_work: !!can.value?.work, can_write: !!can.value?.plan } : null))
+const statusMenu = computed(() => (statusRights.value ? { choices: statusChoices(statusRights.value), exclude: statusExclude(statusRights.value) } : { choices: [], exclude: [] }))
+/** A task given to someone else: say whose work it is, so missing buttons are not a puzzle. */
+const ownerNote = computed(() => {
+  const task = t.value
+  if (!staff || !task?.assigned_to || task.assigned_to === me || task.visibility === 'Private' || can.value?.work) return ''
+  const name = store.users[task.assigned_to]?.full_name || task.assigned_to
+  return can.value?.plan ? __('Only {0} can change the status of this task', name) : __('This task is assigned to {0}. You can read it and comment.', name)
+})
 const files = computed(() => (Array.isArray(t.value?.attachments) ? (t.value!.attachments as FileInfo[]) : []))
 const checklist = computed(() => (Array.isArray(t.value?.checklist) && typeof (t.value!.checklist as any)[0] !== 'number' ? (t.value!.checklist as ChecklistItem[]) : []))
 const subtasks = computed(() => (Array.isArray(t.value?.subtasks) && typeof (t.value!.subtasks as any)[0] !== 'number' ? (t.value!.subtasks as Task[]) : []))
@@ -372,6 +382,7 @@ defineExpose({ close })
             {{ __(ACTIONS[a].label) }}
           </Btn>
         </div>
+        <p v-if="ownerNote" class="-mt-2 flex items-center gap-1.5 text-13 text-muted"><UserCheck class="size-3.5 shrink-0" />{{ ownerNote }}</p>
 
         <!-- the task's fields, top to bottom in three groups: one question per group -->
         <div class="flex flex-col gap-4">
@@ -380,7 +391,7 @@ defineExpose({ close })
             <dl class="prop-list">
               <dt>{{ __('Status') }}</dt>
               <dd>
-                <StatusPicker v-if="can?.plan" :status="t.status" show-label @change="setStatus" />
+                <StatusPicker v-if="can?.plan && statusMenu.choices.length" :status="t.status" :exclude="statusMenu.exclude" show-label @change="setStatus" />
                 <span v-else class="inline-flex items-center gap-1.5 px-1"><StatusIcon :status="t.status" />{{ __(t.status) }}</span>
               </dd>
               <dt>{{ __('Assignee') }}</dt>

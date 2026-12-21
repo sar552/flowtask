@@ -32,3 +32,24 @@ export const STAFF_TRANSITIONS: Record<Status, Status[]> = {
 export function canMove(from: Status, to: Status): boolean {
   return from === to || STAFF_TRANSITIONS[from].includes(to)
 }
+
+type Rights = { status: Status; can_work?: boolean; can_write?: boolean }
+
+/**
+ * Statuses this person may move the task to (mirrors the server). Whoever works the task (its
+ * assignee, or anyone allowed while nobody is assigned) has every move; whoever only plans it
+ * (whoever gave it, managers) may cancel it or take a cancellation back; anyone else none.
+ * Flags a row does not carry leave the decision to the server.
+ */
+export function statusChoices(t: Rights): Status[] {
+  const moves = STAFF_TRANSITIONS[t.status] || []
+  if (t.can_work !== false) return moves
+  if (t.can_write === false) return []
+  return moves.filter((s) => t.status === 'Cancelled' || s === 'Cancelled')
+}
+
+/** The statuses to leave out of a status menu, for StatusPicker's `exclude`. */
+export function statusExclude(t: Rights): Status[] {
+  const ok = statusChoices(t)
+  return STATUSES.filter((s) => s !== t.status && !ok.includes(s))
+}

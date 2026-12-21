@@ -2733,3 +2733,15 @@ msgstr ""
 
 msgid "Could not start the recording: {0}"
 msgstr ""
+
+msgid "Only {0} can change the status of this task"
+msgstr ""
+
+msgid "This task is assigned to {0}. You can read it and comment."
+msgstr ""
+
+msgid "Assigned By"
+msgstr ""
+
+msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
+msgstr ""

@@ -6,6 +6,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import get_datetime, getdate, time_diff_in_seconds
 
+from flowtask.permissions import can_write_task
 from flowtask.realtime import publish_doc_update
 
 DAY_MINUTES = 24 * 60
@@ -21,9 +22,10 @@ class FlowTaskTimeEntry(Document):
 			frappe.throw(_("Time is recorded only for yourself"), frappe.PermissionError)
 		old = self.get_doc_before_save()
 		# the task is checked when time is put on it; stopping or correcting your own entry
-		# keeps working even after you lose access to the task
+		# keeps working even after you lose access to the task. Time is work on the task: someone
+		# else's assigned task takes time from its assignee, whoever gave it and managers only.
 		if self.is_new() or (old and old.task != self.task):
-			if not frappe.get_doc("FlowTask Task", self.task).has_permission("read"):
+			if not can_write_task(frappe.get_doc("FlowTask Task", self.task), user):
 				frappe.throw(_("You cannot track time on this task"), frappe.PermissionError)
 		if self.started_at and getdate(self.started_at) > getdate():
 			frappe.throw(_("Time cannot be recorded for a future date"))

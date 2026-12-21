@@ -4,6 +4,14 @@ All notable changes to FlowTask. Dates are when the version was built.
 
 ## Unreleased
 
+- An assigned task belongs to its assignee: only they accept it, change its status, complete and
+  reopen it. Whoever gave it (new field **Assigned By**), its author and requester and managers
+  plan it (reassign, dates, priority, text) and may cancel it; other developers read and comment
+  (no timer on it either).
+  Rights are decided on the saved task, so naming yourself the assignee (API, REST, Desk Assign To,
+  bulk edit) no longer takes a task over. The panel says whose work it is; list rows, the Inbox
+  buttons, the board and the calendar offer only what each person may do. Older tasks learn who
+  gave them from their history (patch `backfill_assigned_by`).
 - Voice messages: a microphone button in New request, New task and the comment / internal note
   box. Record, stop, listen before sending; the message is attached like a screenshot and plays in
   place on the task and in comments (browser player, with its length). Audio files from a phone or

@@ -17,6 +17,7 @@
   "description",
   "planning_section",
   "assigned_to",
+  "assigned_by",
   "due_date",
   "priority",
   "project",
@@ -130,6 +131,15 @@
    "options": "User",
    "permlevel": 1,
    "search_index": 1
+  },
+  {
+   "description": "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it.",
+   "fieldname": "assigned_by",
+   "fieldtype": "Link",
+   "label": "Assigned By",
+   "options": "User",
+   "permlevel": 1,
+   "read_only": 1
   },
   {
    "fieldname": "due_date",
@@ -343,7 +353,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-20 21:00:00.000000",
+ "modified": "2026-12-21 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "FlowTask",
  "name": "FlowTask Task",

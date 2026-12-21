@@ -15,6 +15,7 @@ import { useTasks } from '@/stores/tasks'
 import { useSession } from '@/stores/session'
 import { useUI } from '@/stores/ui'
 import { askCancelReason } from '@/lib/cancel'
+import { statusChoices, statusExclude } from '@/lib/meta'
 import { __ } from '@/lib/i18n'
 import type { Status } from '@/lib/types'
 
@@ -26,6 +27,10 @@ const ui = useUI()
 const t = computed(() => store.byName[props.name])
 const staff = session.isStaff
 const done = computed(() => t.value?.status === 'Done' || t.value?.status === 'Cancelled')
+/** plan the task (dates, people, project) / move it along: once it is given, the assignee's alone */
+const canWrite = computed(() => staff && t.value?.can_write !== false)
+const canWork = computed(() => staff && t.value?.can_work !== false)
+const statusMenu = computed(() => (t.value ? { choices: statusChoices(t.value), exclude: statusExclude(t.value) } : { choices: [], exclude: [] }))
 const sub = computed(() => subtaskCounts(t.value))
 const check = computed(() => checklistCounts(t.value))
 const files = computed(() => fileCount(t.value))
@@ -131,7 +136,7 @@ async function markDone() {
     >
       <Check v-if="selected" class="size-3" :stroke-width="3" />
     </button>
-    <StatusPicker :status="t.status" :disabled="!staff" @change="setStatus" @click.stop />
+    <StatusPicker :status="t.status" :disabled="!staff || !statusMenu.choices.length" :exclude="statusMenu.exclude" @change="setStatus" @click.stop />
     <span class="hidden w-[68px] shrink-0 font-mono text-meta text-faint tabular sm:inline">{{ t.name }}</span>
     <TypeIcon v-if="columns.has('type')" :type="t.task_type" class="hidden sm:block" />
     <div class="flex min-w-0 flex-1 items-center gap-2">
@@ -150,9 +155,9 @@ async function markDone() {
       </span>
     </div>
     <div class="flex shrink-0 items-center gap-1" @click.stop>
-      <InboxActions v-if="staff && t.status === 'Inbox' && t.visibility !== 'Private'" :name="name" />
+      <InboxActions v-if="canWrite && t.status === 'Inbox' && t.visibility !== 'Private'" :name="name" />
       <button
-        v-if="staff && !done && t.status !== 'Inbox'"
+        v-if="canWork && !done && t.status !== 'Inbox'"
         type="button"
         class="flex size-7 items-center justify-center rounded-md text-faint transition-opacity hover:bg-canvas hover:text-success [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
         :aria-label="__('Mark as done')"
@@ -167,10 +172,10 @@ async function markDone() {
         <span class="max-w-36 truncate text-ink/80">{{ store.users[t.requested_by]?.full_name || t.requested_by }}</span>
         <span class="shrink-0 text-faint tabular">{{ relative(t.creation) }}</span>
       </span>
-      <ProjectPicker v-if="staff && columns.has('project')" :project="t.project" show-empty class="max-lg:hidden" :class="!t.project && EMPTY" @change="(p) => set({ project: p })" />
-      <DuePicker v-if="columns.has('due')" :date="t.due_date" :status="t.status" :show-empty="staff" :disabled="!staff" :class="!t.due_date && EMPTY" @change="(d) => set({ due_date: d })" />
-      <PriorityPicker v-if="staff && columns.has('priority')" :class="!t.priority || t.priority === 'No Priority' ? 'max-sm:hidden' : ''" :priority="t.priority" @change="(p) => set({ priority: p })" />
-      <AssigneePicker v-if="columns.has('assignee')" :class="t.assigned_to ? '' : 'max-sm:hidden'" :user="t.assigned_to" :disabled="!staff || t.visibility === 'Private'" @change="(u) => set({ assigned_to: u })" />
+      <ProjectPicker v-if="staff && columns.has('project')" :project="t.project" :disabled="!canWrite" show-empty class="max-lg:hidden" :class="!t.project && EMPTY" @change="(p) => set({ project: p })" />
+      <DuePicker v-if="columns.has('due')" :date="t.due_date" :status="t.status" :show-empty="canWrite" :disabled="!canWrite" :class="!t.due_date && EMPTY" @change="(d) => set({ due_date: d })" />
+      <PriorityPicker v-if="staff && columns.has('priority')" :class="!t.priority || t.priority === 'No Priority' ? 'max-sm:hidden' : ''" :priority="t.priority" :disabled="!canWrite" @change="(p) => set({ priority: p })" />
+      <AssigneePicker v-if="columns.has('assignee')" :class="t.assigned_to ? '' : 'max-sm:hidden'" :user="t.assigned_to" :disabled="!canWrite || t.visibility === 'Private'" @change="(u) => set({ assigned_to: u })" />
     </div>
   </div>
 </template>

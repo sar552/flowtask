@@ -150,25 +150,70 @@ def in_task_team(doc, user: str) -> bool:
 	return not doc.get("team") or doc.get("team") in user_teams(user)
 
 
-def can_write_task(doc, user: str | None = None) -> bool:
-	"""Whether the user may save the task at all. Field-level rules live in the controller.
+# Who a task belongs to, as the database has it.
+OWNERSHIP_FIELDS = ("name", "owner", "assigned_to", "assigned_by", "requested_by", "team", "visibility")
 
-	Following a task gives read access (and comments), never edit rights: a developer edits
-	tasks of their own teams, or tasks they created, requested or are assigned to.
-	"""
-	user = user or frappe.session.user
+
+def _stored(doc):
+	"""The task as saved: rights follow whom the task belongs to now, never what an unsaved edit
+	says (otherwise putting yourself in "Assigned To" would hand you the task). List rows already
+	come from the database and are used as they are."""
+	if isinstance(doc, dict) or doc.is_new() or not doc.get("name"):
+		return doc
+	return frappe.db.get_value("FlowTask Task", doc.name, OWNERSHIP_FIELDS, as_dict=True) or doc
+
+
+def _can_write(doc, user: str, d) -> bool:
 	if not can_read_task(doc, user):
 		return False
 	if user == "Administrator":
 		return True
-	if doc.get("visibility") == "Private":
-		return user in (doc.get("owner"), doc.get("assigned_to"))
+	if d.get("visibility") == "Private":
+		return user in (d.get("owner"), d.get("assigned_to"))
 	lvl = access_level(user)
 	if lvl == "manager":
 		return True
 	if lvl == "developer":
-		return user in (doc.get("owner"), doc.get("assigned_to"), doc.get("requested_by")) or in_task_team(doc, user)
-	return user in (doc.get("owner"), doc.get("requested_by"))
+		if d.get("assigned_to"):
+			# a task given to someone is theirs and the giver's: other developers only read and comment
+			return user in (d.get("assigned_to"), d.get("assigned_by"), d.get("owner"), d.get("requested_by"))
+		return user in (d.get("owner"), d.get("requested_by")) or in_task_team(d, user)
+	return user in (d.get("owner"), d.get("requested_by"))
+
+
+def can_write_task(doc, user: str | None = None) -> bool:
+	"""Whether the user may save the task at all. Field-level rules live in the controller.
+
+	Following a task gives read access (and comments), never edit rights. A developer edits an
+	unassigned task of their own teams, or one they created or requested; once it is assigned,
+	only the assignee, whoever gave it to them, its author and requester, and managers.
+	"""
+	user = user or frappe.session.user
+	return _can_write(doc, user, _stored(doc))
+
+
+def can_work_task(doc, user: str | None = None) -> bool:
+	"""Whether the user may move the task through its statuses (accept, start, wait, review,
+	complete, reopen). An assigned task is worked by its assignee alone; the giver and managers
+	plan it (reassign, dates, priority, text) and may cancel it."""
+	user = user or frappe.session.user
+	if not is_staff(user):
+		return False
+	d = _stored(doc)
+	if not _can_write(doc, user, d):
+		return False
+	if user == "Administrator":
+		return True
+	return not d.get("assigned_to") or d.get("assigned_to") == user
+
+
+def row_rights(row, user: str | None = None) -> tuple[bool, bool]:
+	"""can_write_task and can_work_task for a list row, which is already the saved state: no queries."""
+	user = user or frappe.session.user
+	write = _can_write(row, user, row)
+	assignee = row.get("assigned_to")
+	work = write and is_staff(user) and (user == "Administrator" or not assignee or assignee == user)
+	return write, work
 
 
 # ---------------------------------------------------------------- hooks: single documents

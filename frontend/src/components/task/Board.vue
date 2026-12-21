@@ -10,7 +10,7 @@ import MenuList from '@/components/ui/MenuList.vue'
 import LoadError from '@/components/ui/LoadError.vue'
 import { call } from '@/lib/api'
 import { __ } from '@/lib/i18n'
-import { BOARD_STATUSES, canMove } from '@/lib/meta'
+import { BOARD_STATUSES, canMove, statusChoices } from '@/lib/meta'
 import { dueLabel, isOverdue } from '@/lib/dates'
 import { useTasks } from '@/stores/tasks'
 import { useProjects } from '@/stores/projects'
@@ -140,9 +140,18 @@ function scheduleReload() {
   reloadTimer = window.setTimeout(() => loadAll(true), 800)
 }
 
+/** Moving a card to another column is the assignee's once the task is given (the server checks too). */
+function refusedMove(task: Task, to: Status): boolean {
+  if (to === task.status || statusChoices(task).includes(to) || !canMove(task.status, to)) return false
+  const who = task.assigned_to ? store.users[task.assigned_to]?.full_name || task.assigned_to : null
+  ui.toast(who ? __('Only {0} can change the status of this task', who) : __('You cannot edit this task'), 'error')
+  return true
+}
+
 async function move(name: string, to: Status, before: string | null, after: string | null, from: Status) {
   const task = store.byName[name]
   if (!task) return
+  if (from !== to && refusedMove({ ...task, status: from }, to)) return loadAll(true)
   if (!canMove(from, to)) {
     ui.toast(__('A task cannot move from {0} to {1}', __(from), __(to)), 'error')
     loadAll(true)
@@ -176,6 +185,9 @@ function bind() {
         delay: 200,
         delayOnTouchOnly: true,
         draggable: '[data-card]',
+        // someone else's task: open it, comment on it, but no drag
+        filter: '[data-locked]',
+        preventOnFilter: false,
         onEnd: (evt) => {
           const name = (evt.item as HTMLElement).dataset.card!
           const to = (evt.to as HTMLElement).dataset.status as Status
@@ -220,7 +232,7 @@ async function quickAdd(status: Status) {
   }
 }
 
-const moveOptions = (t: Task) => BOARD_STATUSES.filter((s) => s !== t.status && canMove(t.status, s)).map((s) => ({ value: s, label: __(s) }))
+const moveOptions = (t: Task) => BOARD_STATUSES.filter((s) => s !== t.status && canMove(t.status, s) && statusChoices(t).includes(s)).map((s) => ({ value: s, label: __(s) }))
 /** After a keyboard move the card is re-rendered somewhere else; keep the keyboard on it. */
 function focusCard(name: string) {
   nextTick(() => document.querySelector<HTMLElement>(`[data-card="${CSS.escape(name)}"]`)?.focus())
@@ -231,6 +243,7 @@ function keyMove(t: Task, dir: number) {
   const to = BOARD_STATUSES[i + dir]
   if (!to) return ui.toast(__('The task cannot move further this way'))
   if (!canMove(t.status, to)) return ui.toast(__('A task cannot move from {0} to {1}', __(t.status), __(to)), 'error')
+  if (refusedMove(t, to)) return
   const from = t.status
   columns[from].names = columns[from].names.filter((n) => n !== t.name)
   columns[to].names = [t.name, ...columns[to].names]
@@ -239,6 +252,7 @@ function keyMove(t: Task, dir: number) {
 }
 /** Shift+↑/↓: one place up or down inside the column, saved like a drag (spec 15). */
 function keyReorder(t: Task, dir: number) {
+  if (t.can_write === false) return ui.toast(__('You cannot edit this task'), 'error')
   const names = columns[t.status].names
   const i = names.indexOf(t.name)
   const j = i + dir
@@ -288,8 +302,10 @@ function cardHasMeta(t: Task) {
           v-show="store.byName[n]"
           :key="n"
           :data-card="n"
+          :data-locked="store.byName[n]?.can_work === false ? '' : undefined"
           tabindex="0"
-          class="group cursor-grab rounded-md border border-line bg-canvas p-2.5 text-13 transition-colors hover:border-line-strong focus-visible:outline-2 active:cursor-grabbing"
+          class="group rounded-md border border-line bg-canvas p-2.5 text-13 transition-colors hover:border-line-strong focus-visible:outline-2"
+          :class="store.byName[n]?.can_work === false ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'"
           @click="openTask(n)"
           @keydown.enter="openTask(n)"
           @keydown.shift.right.prevent="store.byName[n] && keyMove(store.byName[n], 1)"
@@ -301,7 +317,7 @@ function cardHasMeta(t: Task) {
             <div class="flex items-center gap-1.5 text-meta text-faint">
               <span class="font-mono">{{ n }}</span>
               <span v-if="projectOf(store.byName[n].project)" class="flex min-w-0 items-center gap-1 truncate"><span class="size-2 rounded-sm" :style="{ background: projectOf(store.byName[n].project)?.color }" />{{ projectOf(store.byName[n].project)?.project_name }}</span>
-              <Popover :width="190" placement="bottom-end">
+              <Popover v-if="moveOptions(store.byName[n]).length" :width="190" placement="bottom-end">
                 <template #trigger>
                   <button type="button" class="ml-auto rounded px-1 text-faint hover:bg-hover hover:text-ink group-hover:block group-focus-within:block [@media(hover:hover)]:hidden" :aria-label="__('Move to')" @click.stop>⋯</button>
                 </template>

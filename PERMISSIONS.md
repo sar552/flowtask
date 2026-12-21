@@ -54,7 +54,9 @@ shares it by adding a follower. Its subtasks are private in the same way.
 | Create a request | yes | yes | yes |
 | Edit title, description, type, requested urgency | own request, while it is in Inbox | yes | yes |
 | Add or remove followers | no (a follower can read the task, so only staff share it) | yes | yes |
-| Status, priority, assignee, project, team, dates, estimate, checklist | no | yes | yes |
+| Priority, assignee, project, team, dates, estimate, checklist | no | unassigned: tasks of their teams, or ones they created or requested. Assigned: only if they are the assignee, gave it, created or requested it | yes |
+| Status: accept, start, wait, review, complete, reopen | no | unassigned: as above. Assigned: only the assignee | unassigned tasks, and their own |
+| Cancel (reject, duplicate) or take a cancellation back | no | whoever may change the task's priority (row above) | yes |
 | Make a task personal, or show it to the team again | no | own task, not a request and not assigned to someone else | own task, same rule |
 | Make it a subtask of another task, or remove the parent | no | yes | yes |
 | Workflow actions | see below | see below | see below |
@@ -76,6 +78,34 @@ How it is enforced:
   second.
 - **Private tasks** can be saved only by their owner or assignee, even by staff.
 
+## An assigned task belongs to its assignee
+
+Once a task has an assignee, only that person accepts it and moves it through its statuses to
+Done (and reopens it). Whoever gave it to them (`assigned_by`), its author and requester and
+managers still plan it: reassign it, change the due date, priority, title and description, and
+cancel it or take a cancellation back. Other developers read it and comment, internal notes
+included, but do not put time on it. An unassigned task stays open to every developer allowed to
+see it, as before.
+
+- **Who gave it.** `assigned_by` (permlevel 1, read only) is set by the save that names the
+  assignee, to the person saving. It cannot be typed in through any save path; clearing the
+  assignee clears it. The patch `backfill_assigned_by` fills it for older tasks from the
+  assignment history, or the author when a developer or manager created the task already assigned.
+- **Decided on the saved task.** `can_write_task` and `can_work_task` read the task's owner,
+  assignee, giver, requester and team from the database, not from the edit being saved, so
+  putting yourself in "Assigned To" (API, REST, Desk Assign To or bulk edit) does not hand you the
+  task: it is refused before anything changes.
+- **Status changes** are checked in `_check_transition` for every save path (panel, list, board,
+  bulk edit, workflow actions). A refused change says "Only {assignee} can change the status of
+  this task".
+- **The screens** get the same answer: the task panel's `can.work`, and `can_write` / `can_work` on
+  every list row. Someone else's task shows no Complete or Accept buttons, its board card cannot
+  be dragged, and the panel says whose work it is.
+- **Time** is put on a task (timer, manual entry, moving an entry to another task) only by someone
+  who may change the task (`can_write_task`), checked in the time entry controller. Stopping or
+  correcting your own entry keeps working after you lose the task.
+- **Administrator** keeps full access.
+
 ## Workflow actions
 
 Each action in `FlowTaskTask.run_action` checks who runs it and in which status. Anything else
@@ -83,15 +113,15 @@ raises "This action is not available for this task".
 
 | Action | Who | When |
 |---|---|---|
-| Accept (set assignee, priority, due date, project) | staff | Inbox |
-| Request information | staff | not Done or Cancelled; a reason is required |
+| Accept (set assignee, priority, due date, project) | staff; once the request is assigned, its assignee only | Inbox |
+| Request information | staff; once assigned, the assignee only | not Done or Cancelled; a reason is required |
 | Reply | requester of the task | Waiting for the requester |
-| Mark duplicate | staff | not Done or Cancelled; the original must exist |
-| Reject | staff | not Done or Cancelled; a reason is required |
-| Complete | staff | not Done or Cancelled |
+| Mark duplicate | staff who may change the task (see above) | not Done or Cancelled; the original must exist |
+| Reject | staff who may change the task (see above) | not Done or Cancelled; a reason is required |
+| Complete | staff; once assigned, the assignee only | not Done or Cancelled |
 | Confirm completion | requester of the task | Done, not yet confirmed |
 | Request reopening | requester of the task | Done; a reason is required |
-| Reopen | staff | Done |
+| Reopen | staff; once assigned, the assignee only | Done |
 | Withdraw | requester of the task | Inbox, and only if **Requester can cancel** is on in Settings |
 | Archive, restore | manager | any |
 

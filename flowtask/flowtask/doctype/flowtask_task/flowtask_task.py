@@ -10,7 +10,7 @@ from frappe.utils import now_datetime
 
 from flowtask import notify as nt
 from flowtask import freshness
-from flowtask.permissions import access_level, can_write_task, is_manager, is_staff
+from flowtask.permissions import access_level, can_work_task, can_write_task, is_manager, is_staff
 from flowtask.realtime import publish_doc_update
 
 PRIORITY_RANK = {"Urgent": 1, "High": 2, "Medium": 3, "Low": 4, "No Priority": 5}
@@ -254,6 +254,7 @@ class FlowTaskTask(Document):
 			self.assigned_to = frappe.session.user
 		if self.status == "Inbox" and self.visibility == "Private":
 			self.status = "To Do"
+		self.assigned_by = frappe.session.user if self.assigned_to and lvl != "requester" else None
 
 	def _validate_changes(self, lvl, old):
 		action = self.flags.flowtask_action
@@ -290,6 +291,11 @@ class FlowTaskTask(Document):
 
 		if old.status != self.status:
 			self._check_transition(lvl, old.status, self.status, action)
+		# who gave the task to its assignee: set by the save that names the assignee, never typed in
+		if (self.assigned_to or None) != (old.assigned_to or None):
+			self.assigned_by = user if self.assigned_to else None
+		else:
+			self.assigned_by = old.assigned_by
 
 	def _check_visibility_change(self, old, user):
 		if old.visibility == "Private":
@@ -325,6 +331,14 @@ class FlowTaskTask(Document):
 		if lvl in ("manager", "developer"):
 			if after not in STAFF_TRANSITIONS.get(before, set()):
 				frappe.throw(_("A task cannot move from {0} to {1}").format(_(before), _(after)))
+			# an assigned task is moved along by its assignee; the giver and managers may still
+			# cancel it or take a cancellation back
+			if "Cancelled" not in (before, after) and not can_work_task(self):
+				assignee = frappe.db.get_value("FlowTask Task", self.name, "assigned_to")
+				frappe.throw(
+					_("Only {0} can change the status of this task").format(frappe.utils.get_fullname(assignee)),
+					frappe.PermissionError,
+				)
 			user = frappe.session.user
 			if (
 				after == "Cancelled"

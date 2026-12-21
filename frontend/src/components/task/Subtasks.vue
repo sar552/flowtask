@@ -7,6 +7,8 @@ import { useTasks } from '@/stores/tasks'
 import { useOpenTask } from '@/lib/nav'
 import { useUI } from '@/stores/ui'
 import { askCancelReason } from '@/lib/cancel'
+import { statusChoices, statusExclude } from '@/lib/meta'
+import { useSession } from '@/stores/session'
 import { __ } from '@/lib/i18n'
 import type { Task } from '@/lib/types'
 
@@ -15,6 +17,12 @@ const emit = defineEmits<{ changed: [] }>()
 const store = useTasks()
 const ui = useUI()
 const openTask = useOpenTask()
+const staff = useSession().isStaff
+/** each subtask carries its own rights: its assignee moves it along, whoever gave it may cancel it */
+function rights(s: Task) {
+  const row = store.byName[s.name] || s
+  return { status: row.status, can_work: row.can_work, can_write: row.can_write }
+}
 const title = ref('')
 const busy = ref(false)
 
@@ -49,7 +57,7 @@ async function setStatus(name: string, status: any) {
     <h3 class="mb-1.5 text-13 font-medium text-muted">{{ __('Subtasks') }} <span v-if="subtasks.length" class="font-normal text-faint tabular">{{ subtasks.filter((s) => s.status === 'Done' || s.status === 'Cancelled').length }}/{{ subtasks.length }}</span></h3>
     <ul class="overflow-hidden rounded-md border border-line" :class="!subtasks.length && 'hidden'">
       <li v-for="s in subtasks" :key="s.name" class="flex h-9 items-center gap-2 border-b border-line px-2 last:border-b-0 hover:bg-hover/60">
-        <StatusPicker :status="store.byName[s.name]?.status || s.status" :disabled="!editable" @change="(st) => setStatus(s.name, st)" />
+        <StatusPicker :status="rights(s).status" :disabled="!staff || !statusChoices(rights(s)).length" :exclude="statusExclude(rights(s))" @change="(st) => setStatus(s.name, st)" />
         <button type="button" class="min-w-0 flex-1 truncate text-left text-body" :class="(store.byName[s.name]?.status || s.status) === 'Done' && 'text-muted line-through'" @click="openTask(s.name)">{{ store.byName[s.name]?.title || s.title }}</button>
         <span class="font-mono text-meta text-faint">{{ s.name }}</span>
         <Avatar v-if="s.assigned_to" :user="store.users[s.assigned_to]" :name="s.assigned_to" :size="18" />

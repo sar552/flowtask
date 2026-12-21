@@ -1950,3 +1950,190 @@ class TestSnapshotConflict(unittest.TestCase):
 		self.assertEqual(frappe.db.get_value("Notification Log", arrived, "read"), 1)
 		self.assertIsInstance(result["unread"], int)
 
+
+
+class TestAssignedOwnership(FixBase):
+	"""A task given to someone is theirs (decided 2026-12-21): only the assignee accepts it and moves it
+	through its statuses to Done. Whoever gave it and managers may plan, reassign and cancel it; other
+	developers read and comment. Unassigned requests stay open to any developer."""
+
+	def given(self, giver=DEV1, assignee=DEV2, **values) -> str:
+		values.setdefault("status", "To Do")  # what "New task" sends unless another status is picked
+		return self.dev_task("Fix the price report", user=giver, assigned_to=assignee, **values)["name"]
+
+	def unassigned_request(self) -> str:
+		name = self.request("Unassigned request")["name"]  # requests arrive in the Inbox with no assignee
+		self.assertEqual((self.doc(name).status, self.doc(name).assigned_to), ("Inbox", None))
+		return name
+
+	def refused(self, user, fn, *args, **kwargs):
+		as_user(user)
+		with self.assertRaises(frappe.PermissionError, msg=f"{user} must be refused"):
+			fn(*args, **kwargs)
+
+	def test_only_the_assignee_moves_an_assigned_task_through_its_statuses(self):
+		name = self.given()
+		for user in (DEV3, DEV1, MGR):  # another developer, the giver, a manager
+			self.refused(user, tasks_api.task_action, name, "complete")
+			self.refused(user, tasks_api.update_task, name, {"status": "In Progress"})
+			self.refused(user, tasks_api.move_task, name, "In Review", None, None)
+			self.refused(user, tasks_api.task_action, name, "request_info", reason="Which report?")
+		self.assertEqual(self.doc(name).status, "To Do")
+		as_user(DEV2)
+		tasks_api.update_task(name, {"status": "In Progress"})
+		tasks_api.task_action(name, "complete")
+		self.assertEqual(self.doc(name).status, "Done")
+		for user in (DEV3, DEV1, MGR):
+			self.refused(user, tasks_api.task_action, name, "reopen")
+		as_user(DEV2)
+		tasks_api.task_action(name, "reopen")
+		self.assertEqual(self.doc(name).status, "To Do")
+
+	def test_other_developers_cannot_take_or_change_an_assigned_task(self):
+		name = self.given()
+		self.refused(DEV3, tasks_api.update_task, name, {"assigned_to": DEV3})
+		self.refused(DEV3, tasks_api.update_task, name, {"due_date": add_days(nowdate(), 3)})
+		self.refused(DEV3, tasks_api.update_task, name, {"title": "Mine now"})
+		self.refused(DEV3, tasks_api.task_action, name, "reject", reason="not needed")
+		doc = self.doc(name)
+		self.assertEqual((doc.assigned_to, doc.title, doc.status), (DEV2, "Fix the price report", "To Do"))
+		# reading and commenting stay open
+		as_user(DEV3)
+		self.assertEqual(tasks_api.get_task(name)["name"], name)
+		comments_api.add_comment(name, "I can help with the SQL")
+
+	def test_a_request_given_in_the_inbox_is_accepted_only_by_its_assignee(self):
+		name = self.unassigned_request()
+		self.assertFalse(self.doc(name).assigned_by)  # nobody gave it yet
+		as_user(MGR)
+		tasks_api.update_task(name, {"assigned_to": DEV1})
+		doc = self.doc(name)
+		self.assertEqual((doc.status, doc.assigned_to, doc.assigned_by), ("Inbox", DEV1, MGR))
+		self.refused(DEV2, tasks_api.task_action, name, "accept", values={"assigned_to": DEV2})
+		self.refused(DEV2, tasks_api.task_action, name, "accept")
+		self.refused(MGR, tasks_api.task_action, name, "accept")
+		as_user(DEV1)
+		tasks_api.task_action(name, "accept")
+		self.assertEqual((self.doc(name).status, self.doc(name).assigned_to), ("To Do", DEV1))
+
+	def test_giver_and_manager_plan_reassign_and_cancel(self):
+		name = self.given()
+		as_user(DEV1)
+		tasks_api.update_task(name, {"due_date": add_days(nowdate(), 2), "priority": "High", "title": "Fix the price report today"})
+		tasks_api.update_task(name, {"assigned_to": DEV3})
+		self.assertEqual((self.doc(name).assigned_to, self.doc(name).assigned_by), (DEV3, DEV1))
+		as_user(MGR)
+		tasks_api.update_task(name, {"assigned_to": DEV2})
+		self.assertEqual((self.doc(name).assigned_to, self.doc(name).assigned_by), (DEV2, MGR))
+		as_user(DEV1)  # the giver is still the creator
+		tasks_api.task_action(name, "reject", reason="Moved to next month")
+		self.assertEqual(self.doc(name).status, "Cancelled")
+		tasks_api.update_task(name, {"status": "To Do"})  # and may take the cancellation back
+		self.assertEqual(self.doc(name).status, "To Do")
+		# the previous assignee lost the task with the reassignment
+		self.refused(DEV3, tasks_api.update_task, name, {"status": "In Progress"})
+
+	def test_unassigned_requests_stay_open_to_any_developer(self):
+		name = self.unassigned_request()
+		as_user(DEV3)
+		tasks_api.task_action(name, "accept", values={"assigned_to": DEV2})
+		doc = self.doc(name)
+		self.assertEqual((doc.status, doc.assigned_to, doc.assigned_by), ("To Do", DEV2, DEV3))
+		# DEV3 gave it: plans it, but the work is DEV2's
+		tasks_api.update_task(name, {"priority": "Urgent"})
+		self.refused(DEV3, tasks_api.task_action, name, "complete")
+		as_user(DEV2)
+		tasks_api.task_action(name, "complete")
+		self.assertEqual(self.doc(name).status, "Done")
+
+	def test_taking_over_through_desk_assign_to_is_refused(self):
+		from frappe.desk.form import assign_to
+
+		name = self.given()
+		as_user(DEV3)
+		with self.assertRaises(frappe.PermissionError):
+			assign_to.add({"doctype": "FlowTask Task", "name": name, "assign_to": [DEV3]})
+		self.assertEqual(self.doc(name).assigned_to, DEV2)
+
+	def test_assigned_by_cannot_be_forged(self):
+		name = self.given()
+		as_user(DEV2)
+		with contextlib.suppress(frappe.ValidationError):
+			tasks_api.update_task(name, {"assigned_by": DEV3, "priority": "Low"})
+		self.assertEqual(self.doc(name).assigned_by, DEV1)
+
+	def test_other_developers_do_not_track_time_on_it(self):
+		name = self.given()
+		self.refused(DEV3, time_api.start_timer, name)
+		self.refused(DEV3, time_api.add_entry, name, 30)
+		as_user(DEV3)
+		self.assertFalse(tasks_api.get_task(name)["can"]["track_time"])
+		for user in (DEV2, DEV1):  # the assignee and the giver keep their timer
+			as_user(user)
+			self.assertTrue(tasks_api.get_task(name)["can"]["track_time"])
+			time_api.add_entry(name, 30)
+		self.assertEqual(frappe.db.get_value("FlowTask Task", name, "actual_minutes"), 60)
+
+	def test_panel_and_lists_offer_only_what_each_person_may_do(self):
+		name = self.given()
+		expect = {
+			DEV3: (False, False, set()),
+			DEV1: (True, False, {"duplicate", "reject"}),
+			MGR: (True, False, {"duplicate", "reject", "archive"}),
+			DEV2: (True, True, {"request_info", "complete", "duplicate", "reject"}),
+		}
+		for user, (write, work, actions) in expect.items():
+			as_user(user)
+			can = tasks_api.get_task(name)["can"]
+			self.assertEqual((can["plan"], can["work"], set(can["actions"])), (write, work, actions), user)
+			row = next(t for t in tasks_api.list_tasks(view="all")["tasks"] if t["name"] == name)
+			self.assertEqual((row["can_write"], row["can_work"]), (write, work), user)
+
+
+class TestAssignedByBackfill(FixBase):
+	"""flowtask.patches.v0_1.backfill_assigned_by: tasks assigned before assigned_by existed learn who gave them."""
+
+	def blank(self, name):
+		frappe.db.set_value("FlowTask Task", name, "assigned_by", None, update_modified=False)
+
+	def run_patch(self):
+		from flowtask.patches.v0_1 import backfill_assigned_by
+
+		as_user("Administrator")
+		backfill_assigned_by.execute()
+
+	def by(self, name):
+		return frappe.db.get_value("FlowTask Task", name, "assigned_by")
+
+	def test_giver_comes_from_the_assignment_history_or_the_author(self):
+		created = self.dev_task("Created assigned", user=DEV1, assigned_to=DEV2, status="To Do")["name"]
+		given = self.request("Given in the Inbox")["name"]
+		as_user(MGR)
+		tasks_api.update_task(given, {"assigned_to": DEV1})
+		accepted = self.request("Accepted for someone")["name"]
+		as_user(DEV3)
+		tasks_api.task_action(accepted, "accept", values={"assigned_to": DEV2})
+		reassigned = self.dev_task("Reassigned", user=DEV1, assigned_to=DEV2, status="To Do")["name"]
+		as_user(MGR)
+		tasks_api.update_task(reassigned, {"assigned_to": DEV3})
+		unassigned = self.request("Nobody yet")["name"]
+		for name in (created, given, accepted, reassigned, unassigned):
+			self.blank(name)
+		self.run_patch()
+		self.assertEqual(
+			[self.by(n) for n in (created, given, accepted, reassigned, unassigned)],
+			[DEV1, MGR, DEV3, MGR, None],
+		)
+
+	def test_an_employee_never_becomes_the_giver_and_set_values_stay(self):
+		# assigned through Desk by an employee-level account before the rule: no developer gave it
+		name = self.request("Employee row")["name"]
+		frappe.db.set_value("FlowTask Task", name, {"assigned_to": DEV2, "status": "To Do"}, update_modified=False)
+		kept = self.dev_task("Already known", user=DEV1, assigned_to=DEV2, status="To Do")["name"]
+		frappe.db.set_value("FlowTask Task", kept, "assigned_by", MGR, update_modified=False)
+		modified = frappe.db.get_value("FlowTask Task", kept, "modified")
+		self.run_patch()
+		self.run_patch()  # safe to run again
+		self.assertIsNone(self.by(name))
+		self.assertEqual(self.by(kept), MGR)
+		self.assertEqual(frappe.db.get_value("FlowTask Task", kept, "modified"), modified)

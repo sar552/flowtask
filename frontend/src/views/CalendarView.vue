@@ -113,6 +113,7 @@ function onDragStart(e: DragEvent, name: string) {
 async function reschedule(name: string, day: string | null) {
   const task = store.byName[name]
   if (!task || (task.due_date || null) === day) return
+  if (task.can_write === false) return ui.toast(__('You cannot edit this task'), 'error')
   const prev = task.due_date
   try {
     await store.update(task.name, { due_date: day })
@@ -258,7 +259,7 @@ function dotColor(n: string) {
               v-if="store.byName[n] && (mode === 'week' || i < LIMIT || (byDay[d] || []).length === LIMIT + 1)"
               role="button"
               tabindex="0"
-              draggable="true"
+              :draggable="store.byName[n].can_write !== false"
               :data-cal-task="n"
               :aria-keyshortcuts="'Shift+ArrowLeft Shift+ArrowRight Shift+ArrowUp Shift+ArrowDown'"
               class="flex h-6 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-left text-meta hover:bg-hover"

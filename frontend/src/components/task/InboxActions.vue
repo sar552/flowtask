@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { CircleCheck, HelpCircle, MoreHorizontal, UserCheck } from '@lucide/vue'
 import Popover from '@/components/ui/Popover.vue'
 import MenuList from '@/components/ui/MenuList.vue'
@@ -15,6 +15,20 @@ const props = defineProps<{ name: string }>()
 const store = useTasks()
 const session = useSession()
 const ui = useUI()
+
+/** accepting is the assignee's once the request is given to someone; cancelling also the giver's */
+const work = computed(() => store.byName[props.name]?.can_work !== false)
+const write = computed(() => store.byName[props.name]?.can_write !== false)
+const menu = computed(() => [
+  ...(work.value
+    ? [
+        { value: 'take', label: __('Accept and assign to me') },
+        { value: 'accept', label: __('Accept…'), icon: CircleCheck },
+        { value: 'info', label: __('Ask for more information'), icon: HelpCircle },
+      ]
+    : []),
+  ...(write.value ? [{ value: 'duplicate', label: __('Mark as duplicate') }, { value: 'reject', label: __('Reject'), danger: true }] : []),
+])
 
 const accepting = ref(false)
 const acceptBusy = ref(false)
@@ -52,24 +66,18 @@ async function more(value: string) {
 
 <template>
   <div class="flex items-center gap-0.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100" @click.stop>
-    <button type="button" class="hidden h-7 items-center gap-1 rounded-md px-2 text-13 text-muted hover:bg-canvas hover:text-ink sm:inline-flex" :title="__('Accept and assign to me')" @click="run('accept', null, { assigned_to: session.user.name }, __('Accepted'))">
+    <button v-if="work" type="button" class="hidden h-7 items-center gap-1 rounded-md px-2 text-13 text-muted hover:bg-canvas hover:text-ink sm:inline-flex" :title="__('Accept and assign to me')" @click="run('accept', null, { assigned_to: session.user.name }, __('Accepted'))">
       <UserCheck class="size-3.5" /><span class="hidden xl:inline">{{ __('Take') }}</span>
     </button>
-    <button type="button" class="hidden h-7 items-center gap-1 rounded-md px-2 text-13 text-muted hover:bg-canvas hover:text-ink sm:inline-flex" :title="__('Accept…')" @click="accepting = true">
+    <button v-if="work" type="button" class="hidden h-7 items-center gap-1 rounded-md px-2 text-13 text-muted hover:bg-canvas hover:text-ink sm:inline-flex" :title="__('Accept…')" @click="accepting = true">
       <CircleCheck class="size-3.5" /><span class="hidden xl:inline">{{ __('Accept…') }}</span>
     </button>
     <AcceptForm :name="name" :open="accepting" :busy="acceptBusy" @close="accepting = false" @accept="accept" />
-    <Popover :width="210" placement="bottom-end">
+    <Popover v-if="menu.length" :width="210" placement="bottom-end">
       <template #trigger><button type="button" class="inline-flex size-7 items-center justify-center rounded-md text-muted hover:bg-canvas hover:text-ink" :aria-label="__('More actions')"><MoreHorizontal class="size-4" /></button></template>
       <template #default="{ close }">
         <MenuList
-          :options="[
-            { value: 'take', label: __('Accept and assign to me') },
-            { value: 'accept', label: __('Accept…'), icon: CircleCheck },
-            { value: 'info', label: __('Ask for more information'), icon: HelpCircle },
-            { value: 'duplicate', label: __('Mark as duplicate') },
-            { value: 'reject', label: __('Reject'), danger: true },
-          ]"
+          :options="menu"
           @pick="(v) => (close(), v === 'take' ? run('accept', null, { assigned_to: session.user.name }, __('Accepted')) : v === 'accept' ? (accepting = true) : more(v))"
         />
       </template>

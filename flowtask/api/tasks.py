@@ -48,6 +48,7 @@ STAFF_FIELDS = [
 	"rank",
 	"day_order",
 	"duplicate_of",
+	"assigned_by",
 	"_user_tags",
 ]
 SORTABLE = {"modified", "creation", "due_sort", "priority_rank", "rank", "day_order", "title", "status", "completed_on"}
@@ -344,9 +345,14 @@ def requests_waiting():
 
 
 def decorate(rows: list[dict]):
-	"""Adds comment, attachment, subtask and checklist counts in a few batched queries."""
+	"""Adds what the user may do with each row (can_write: plan it; can_work: move it through its
+	statuses) and comment, attachment, subtask and checklist counts, in a few batched queries."""
+	from flowtask.permissions import row_rights
+
 	names = [r["name"] for r in rows]
+	user = frappe.session.user
 	for r in rows:
+		r["can_write"], r["can_work"] = row_rights(r, user)
 		r.update(comments=0, attachments=0, subtasks=[0, 0], checklist=[0, 0])
 		tags = r.pop("_user_tags", None)
 		r["tags"] = [t for t in (tags or "").split(",") if t]
@@ -434,7 +440,7 @@ def _check_fresh(doc, modified: str | None):
 
 
 def serialize(doc) -> dict:
-	from flowtask.permissions import can_write_task
+	from flowtask.permissions import can_work_task, can_write_task
 
 	user = frappe.session.user
 	staff = is_staff()
@@ -473,15 +479,20 @@ def serialize(doc) -> dict:
 		)
 	data["project_info"] = project
 	can_write = can_write_task(doc, user)
+	can_work = can_work_task(doc, user)
+	# the same flags a list row carries (decorate), so a row refreshed from this answer stays right
+	data["can_write"], data["can_work"] = can_write, can_work
 	requester = user in (doc.requested_by, doc.owner)
 	data["can"] = {
 		"edit": can_write and (staff or doc.status == "Inbox"),
 		"plan": can_write and staff,
+		# accept, change the status, complete, reopen: the assignee's alone once the task is given
+		"work": can_work,
 		"comment": True,
 		"internal": staff,
 		"follow": can_write,
 		"manage_followers": can_write and staff,
-		"track_time": staff and (doc.visibility != "Private" or user == doc.owner),
+		"track_time": staff and can_write and (doc.visibility != "Private" or user == doc.owner),
 		# the controller has the final word; these only decide which menu entries to offer
 		"make_personal": bool(
 			can_write
@@ -492,7 +503,7 @@ def serialize(doc) -> dict:
 			and (not doc.assigned_to or doc.assigned_to == user)
 		),
 		"make_standard": doc.visibility == "Private" and user == doc.owner,
-		"actions": available_actions(doc, staff, requester),
+		"actions": available_actions(doc, staff, requester, can_write, can_work),
 	}
 	people = [doc.assigned_to, doc.requested_by, doc.owner, *data["followers"]]
 	people += [c["done_by"] for c in data["checklist"]]
@@ -501,17 +512,20 @@ def serialize(doc) -> dict:
 	return data
 
 
-def available_actions(doc, staff: bool, requester: bool) -> list[str]:
+def available_actions(doc, staff: bool, requester: bool, write: bool = True, work: bool = True) -> list[str]:
+	"""Menu entries for the task panel; the controller has the final word. Moving the task along
+	(work) is the assignee's; cancelling it (write) is also open to whoever gave it and managers."""
 	s = doc.status
 	actions = []
 	if staff:
 		if s == "Inbox":
-			actions += ["accept", "duplicate", "reject"]
+			actions += (["accept"] if work else []) + (["duplicate", "reject"] if write else [])
 		if s not in ("Done", "Cancelled"):
-			actions += ["request_info", "complete"]
-			if s != "Inbox":
+			if work:
+				actions += ["request_info", "complete"]
+			if s != "Inbox" and write:
 				actions += ["duplicate", "reject"]
-		if s == "Done":
+		if s == "Done" and work:
 			actions.append("reopen")
 		if is_manager():
 			actions.append("restore" if doc.archived else "archive")
