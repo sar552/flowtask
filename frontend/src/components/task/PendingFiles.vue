@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { AlertCircle, FileText, RotateCw, X } from '@lucide/vue'
+import { AlertCircle, FileText, Mic, RotateCw, X } from '@lucide/vue'
+import AudioPlayer from '@/components/ui/AudioPlayer.vue'
 import { __ } from '@/lib/i18n'
 import { fileSize } from '@/lib/text'
 import type { UploadItem } from '@/lib/useUploads'
@@ -13,10 +14,14 @@ const emit = defineEmits<{ remove: [item: UploadItem]; retry: [item: UploadItem]
     <li
       v-for="f in items"
       :key="f.id"
-      class="relative flex w-32 flex-col overflow-hidden rounded-md border bg-surface"
-      :class="f.error ? 'border-danger/50' : 'border-line'"
+      class="relative flex flex-col overflow-hidden rounded-md border bg-surface"
+      :class="[f.error ? 'border-danger/50' : 'border-line', f.audio ? 'w-72 max-w-full' : 'w-32']"
     >
       <img v-if="f.preview" :src="f.preview" alt="" class="h-16 w-full object-cover" />
+      <span v-else-if="f.audio" class="flex flex-col gap-1 px-1.5 pt-1.5 pr-8">
+        <span class="flex items-center gap-1 text-[11px] font-medium text-accent"><Mic class="size-3" />{{ __('Voice message') }}</span>
+        <AudioPlayer :src="f.audio" :label="f.name" />
+      </span>
       <span v-else class="flex h-16 items-center justify-center" :class="f.error ? 'text-danger' : 'text-faint'">
         <AlertCircle v-if="f.error" class="size-5" /><FileText v-else class="size-5" />
       </span>

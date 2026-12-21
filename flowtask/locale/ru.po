@@ -2630,3 +2630,111 @@ msgstr "Используйте FlowTask"
 
 msgid "Only the assignee can complete this to-do."
 msgstr "Завершить эту задачу может только исполнитель."
+
+msgid "changed the visibility to {0}"
+msgstr "изменил(а) видимость на «{0}»"
+
+msgid "changed the requester to {0}"
+msgstr "сменил(а) автора заявки на {0}"
+
+msgid "moved it to team {0}"
+msgstr "перенёс(ла) в команду «{0}»"
+
+msgid "removed it from the team"
+msgstr "убрал(а) из команды"
+
+msgid "made it a subtask of {0}"
+msgstr "сделал(а) подзадачей {0}"
+
+msgid "made it a standalone task"
+msgstr "сделал(а) отдельной задачей"
+
+msgid "set the start date to {0}"
+msgstr "установил(а) дату начала: {0}"
+
+msgid "removed the start date"
+msgstr "убрал(а) дату начала"
+
+msgid "set the estimate to {0}"
+msgstr "установил(а) оценку: {0}"
+
+msgid "removed the estimate"
+msgstr "убрал(а) оценку"
+
+msgid "edited the description"
+msgstr "изменил(а) описание"
+
+msgid "added followers: {0}; removed: {1}"
+msgstr "добавил(а) наблюдателей: {0}; убрал(а): {1}"
+
+msgid "added followers: {0}"
+msgstr "добавил(а) наблюдателей: {0}"
+
+msgid "removed followers: {0}"
+msgstr "убрал(а) наблюдателей: {0}"
+
+msgid "updated the checklist ({0})"
+msgstr "обновил(а) чек-лист ({0})"
+
+msgid "added tags: {0}; removed: {1}"
+msgstr "добавил(а) теги: {0}; убрал(а): {1}"
+
+msgid "added tags: {0}"
+msgstr "добавил(а) теги: {0}"
+
+msgid "removed tags: {0}"
+msgstr "убрал(а) теги: {0}"
+
+msgid "attached {0}"
+msgstr "прикрепил(а) файл {0}"
+
+msgid "removed the file {0}"
+msgstr "удалил(а) файл {0}"
+
+msgid "set the department to {0}"
+msgstr "указал(а) отдел: {0}"
+
+msgid "removed the department"
+msgstr "убрал(а) отдел"
+
+msgid "Voice message"
+msgstr "Голосовое сообщение"
+
+msgid "Voice recording works only on a secure (https) page."
+msgstr "Запись голоса работает только на защищённой странице (https)."
+
+msgid "The recording stopped at {0} minutes."
+msgstr "Запись остановлена на {0} минутах."
+
+msgid "Nothing was recorded. Check the microphone and try again."
+msgstr "Ничего не записалось. Проверьте микрофон и попробуйте ещё раз."
+
+msgid "Recording {0}"
+msgstr "Идёт запись {0}"
+
+msgid "Stop and attach"
+msgstr "Остановить и прикрепить"
+
+msgid "Stop"
+msgstr "Стоп"
+
+msgid "Cancel recording"
+msgstr "Отменить запись"
+
+msgid "Record a voice message"
+msgstr "Записать голосовое сообщение"
+
+msgid "Voice"
+msgstr "Голос"
+
+msgid "Microphone access was denied. Allow it in the browser (the icon next to the address) and try again."
+msgstr "Доступ к микрофону запрещён. Разрешите его в браузере (значок рядом с адресом) и попробуйте ещё раз."
+
+msgid "No microphone found on this device."
+msgstr "На этом устройстве не найден микрофон."
+
+msgid "The microphone is busy in another program."
+msgstr "Микрофон занят другой программой."
+
+msgid "Could not start the recording: {0}"
+msgstr "Не удалось начать запись: {0}"

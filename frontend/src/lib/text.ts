@@ -86,3 +86,8 @@ export function fileSize(bytes?: number): string {
 export function isImage(name: string): boolean {
   return /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(name)
 }
+
+/** Voice messages and other sound files: played in place instead of opened. */
+export function isAudio(name: string): boolean {
+  return /\.(webm|ogg|oga|opus|m4a|mp3|wav|aac)$/i.test(name)
+}

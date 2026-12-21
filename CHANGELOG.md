@@ -2,6 +2,19 @@
 
 All notable changes to FlowTask. Dates are when the version was built.
 
+## Unreleased
+
+- Voice messages: a microphone button in New request, New task and the comment / internal note
+  box. Record, stop, listen before sending; the message is attached like a screenshot and plays in
+  place on the task and in comments (browser player, with its length). Audio files from a phone or
+  Telegram (webm, ogg, opus, m4a, mp3, wav, aac) can be attached too and follow the task's file
+  permissions. Recording needs https (or localhost) and stops by itself after 10 minutes.
+- Assignee pickers show your own name, not your email, on a fresh Inbox (the Accept dialog and
+  New task start with you, and no loaded task carried your card yet).
+- History lines: all 30 kinds the server writes are now described and translated. Visibility,
+  requester, team, parent task, start date, estimate, description, followers, checklist, tags,
+  attachments and department used to show as the raw English kind name in every language.
+
 ## 0.0.2 — 2026-12-21 (release candidate)
 
 Fixes from FLOWTASK_FINAL_AUDIT.md; the full list with root causes and tests is in

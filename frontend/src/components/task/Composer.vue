@@ -4,6 +4,7 @@ import { Lock, Paperclip } from '@lucide/vue'
 import Btn from '@/components/ui/Btn.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import PendingFiles from './PendingFiles.vue'
+import VoiceRecorder from './VoiceRecorder.vue'
 import { call } from '@/lib/api'
 import { __ } from '@/lib/i18n'
 import { modKey } from '@/lib/shortcuts'
@@ -21,6 +22,7 @@ const session = useSession()
 const text = ref('')
 const internal = ref(!!props.initialInternal && props.canInternal)
 const uploads = useUploads()
+const recording = ref(false)
 const busy = ref(false)
 const over = ref(false)
 const area = ref<HTMLTextAreaElement | null>(null)
@@ -136,7 +138,7 @@ function onPaste(e: ClipboardEvent) {
 
 async function submit() {
   const files = uploads.queued.value
-  if (busy.value || (!text.value.trim() && !files.length)) return
+  if (busy.value || recording.value || (!text.value.trim() && !files.length)) return
   busy.value = true
   const sentMode = mode()
   const asNote = internal.value
@@ -193,6 +195,7 @@ defineExpose({ focus: () => area.value?.focus() })
     <div class="flex items-center gap-1 px-2 pt-1 pb-2">
       <button type="button" class="inline-flex size-7 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink" :aria-label="__('Attach files')" :title="__('Attach files')" @click="fileInput?.click()"><Paperclip class="size-3.5" /></button>
       <input ref="fileInput" type="file" multiple :accept="acceptList()" class="hidden" @change="uploads.pick" />
+      <VoiceRecorder look="icon" v-model:recording="recording" @recorded="(f) => uploads.add([f])" />
       <button
         v-if="canInternal"
         type="button"
@@ -204,7 +207,7 @@ defineExpose({ focus: () => area.value?.focus() })
         <Lock class="size-3" />{{ __('Internal') }}
       </button>
       <span class="ml-auto hidden text-meta text-faint sm:inline">{{ modKey }}+Enter</span>
-      <Btn variant="primary" size="sm" data-test="send" :loading="busy" :disabled="!text.trim() && !uploads.queued.value.length" @click="submit">{{ internal ? __('Add note') : __('Comment') }}</Btn>
+      <Btn variant="primary" size="sm" data-test="send" :loading="busy" :disabled="recording || (!text.trim() && !uploads.queued.value.length)" @click="submit">{{ internal ? __('Add note') : __('Comment') }}</Btn>
     </div>
   </div>
 </template>

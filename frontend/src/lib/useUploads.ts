@@ -2,6 +2,7 @@ import { computed, onBeforeUnmount, reactive, ref } from 'vue'
 import { ApiError, call, refreshSession, sessionEnded, upload } from '@/lib/api'
 import { getBoot } from '@/lib/boot'
 import { __ } from '@/lib/i18n'
+import { isAudio } from '@/lib/text'
 import type { FileInfo } from '@/lib/types'
 
 /** failed: did not reach the server, Retry may help; rejected: the server refused the file, Retry would not. */
@@ -17,6 +18,8 @@ export interface UploadItem {
   size: number
   /** object URL for an image preview before upload */
   preview: string | null
+  /** object URL to listen to a voice message before upload */
+  audio: string | null
   state: UploadState
   pct: number
   error: string
@@ -88,6 +91,7 @@ export function useUploads() {
         name,
         size: file.size,
         preview: !error && PREVIEWABLE.test(file.type) ? URL.createObjectURL(file) : null,
+        audio: !error && isAudio(name) ? URL.createObjectURL(file) : null,
         state: error ? 'invalid' : 'queued',
         pct: 0,
         error,
@@ -101,6 +105,7 @@ export function useUploads() {
 
   function forget(item: UploadItem) {
     if (item.preview) URL.revokeObjectURL(item.preview)
+    if (item.audio) URL.revokeObjectURL(item.audio)
     items.value = items.value.filter((i) => i.id !== item.id)
   }
 
@@ -112,7 +117,7 @@ export function useUploads() {
 
   function clear() {
     controllers.forEach((c) => c.abort())
-    items.value.forEach((i) => i.preview && URL.revokeObjectURL(i.preview))
+    items.value.forEach((i) => [i.preview, i.audio].forEach((u) => u && URL.revokeObjectURL(u)))
     items.value = []
   }
 

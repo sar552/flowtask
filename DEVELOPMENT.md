@@ -107,7 +107,9 @@ Real browser sessions of five test users against a running site: the 32-step bus
 (an employee reports a bug with a screenshot, PDF and Excel file; a developer accepts, plans, asks,
 tracks time, completes; the employee asks to reopen and confirms; a manager reviews), the
 employee's three-action request, attachments (paste, pick, drop, blocked types, picture viewer,
-comment thumbnails, private file access), roles and privacy, the board and Today drag and drop,
+comment thumbnails, private file access), voice messages (recorded with Chrome's fake microphone,
+heard by the developer, a voice comment back, refused to another employee), roles and privacy, the
+board and Today drag and drop,
 Desk's Assign To and comments, writes without `modified`, the task panel, and phones at 360 and
 390 px.
 
@@ -158,6 +160,10 @@ Environment variables:
 Results: `e2e/.results/` (screenshots, traces of failed tests: `npx playwright show-trace …`) and
 the HTML report in `e2e/.report/` (`npx playwright show-report e2e/.report`). Both are ignored by
 git. `yarn typecheck:e2e` type-checks the specs.
+
+Chrome runs with `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` and the
+microphone permission (see `playwright.config.ts`): the voice tests record a steady tone without a
+prompt. Playwright's own Chromium understands the same flags.
 
 ## Translations
 

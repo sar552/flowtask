@@ -502,6 +502,20 @@ class TestFiles(FixBase):
 			self.assertTrue(saved["is_private"])
 		self.assertEqual(len(tasks_api.get_task(task)["attachments"]), 5)
 
+	def test_voice_messages_and_audio_files_can_be_attached(self):
+		"""A recording made in the browser (webm, or m4a on iPhone) and voice files from a phone or Telegram."""
+		task = self.request("Voice")["name"]
+		as_user(REQ1)
+		tag = frappe.generate_hash(length=6)
+		names = (f"{tag} Ovozli xabar 13-42.webm", f"{tag} telegram ovoz.ogg", f"{tag} telefon yozuvi.m4a", f"{tag} eski.mp3", f"{tag} diktofon.wav")
+		for name in names:
+			saved = self.attach(task, name, b"\x1aE\xdf\xa3 e2e audio")
+			self.assertEqual(saved["file_name"], name)
+			self.assertTrue(saved["is_private"])
+		attached = {f["file_name"]: f for f in tasks_api.get_task(task)["attachments"]}
+		self.assertEqual(set(attached), set(names))
+		self.assertFalse(any(f["is_image"] for f in attached.values()))
+
 	def test_dangerous_types_are_refused_with_a_clear_message(self):
 		task = self.request("Bad types")["name"]
 		as_user(REQ1)

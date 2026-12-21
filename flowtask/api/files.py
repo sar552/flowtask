@@ -15,12 +15,15 @@ from frappe.core.api.file import get_max_file_size
 
 from flowtask.permissions import has_app_access
 
-# documents, screenshots, phone photos, spreadsheets and archives; nothing a browser would run
+# voice messages: recorded in the browser (webm; m4a on iPhone), from a phone or Telegram (ogg)
+AUDIO_EXTENSIONS = ("webm", "ogg", "oga", "opus", "m4a", "mp3", "wav", "aac")
+# documents, screenshots, phone photos, spreadsheets, archives and voice; nothing a browser would run
 ALLOWED_EXTENSIONS = (
 	"png", "jpg", "jpeg", "webp", "gif", "heic", "heif",
 	"pdf", "txt", "csv", "log", "json",
 	"xlsx", "xls", "docx", "doc", "pptx", "ppt", "odt", "ods",
 	"zip",
+	*AUDIO_EXTENSIONS,
 )  # fmt: skip
 IMAGE_EXTENSIONS = ("png", "jpg", "jpeg", "webp", "gif")
 TARGETS = ("FlowTask Task", "FlowTask Comment", "FlowTask Internal Note")

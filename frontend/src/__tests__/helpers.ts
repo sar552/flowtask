@@ -2,7 +2,7 @@ import { vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-export const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'heic', 'heif', 'pdf', 'txt', 'csv', 'xlsx', 'docx', 'zip']
+export const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'heic', 'heif', 'pdf', 'txt', 'csv', 'xlsx', 'docx', 'zip', 'webm', 'ogg', 'm4a', 'mp3', 'wav']
 
 /** Puts a boot block in the page and loads it, as the server does for /flowtask. */
 export async function bootAs(level: string, user = 'dev@x.uz', extra: Record<string, unknown> = {}) {

@@ -16,7 +16,7 @@ jobs and real-time events.
 
 | For employees (FlowTask Requester) | For developers and managers |
 |---|---|
-| New request with only a title; optional description, type, urgency, files (drag, drop or paste a screenshot) | Inbox with accept, assign, ask for details, mark duplicate, reject |
+| New request with only a title; optional description, type, urgency, files (drag, drop or paste a screenshot), voice message | Inbox with accept, assign, ask for details, mark duplicate, reject |
 | My requests: waiting for my answer, then Active / Completed / All tabs with search | My Tasks grouped by due date (or status, priority, project, type), Today with manual order, Upcoming, Overdue, Personal tasks |
 | Comments with files, confirm the work, ask to reopen | List with inline editing, multi-select and bulk changes, saved views, configurable columns |
 | Notifications in the app (and by email if enabled) | Kanban board with drag and drop, calendar (month and week), projects, internal notes, time tracking, reports |

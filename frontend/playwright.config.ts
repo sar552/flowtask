@@ -24,6 +24,9 @@ export default defineConfig({
     actionTimeout: 15_000,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
+    // a fake microphone that is allowed without a prompt, for the voice message tests
+    launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+    permissions: ['microphone'],
   },
   projects: [
     { name: 'desktop', testIgnore: /mobile\.spec\.ts/, use: { viewport: { width: 1440, height: 900 } } },

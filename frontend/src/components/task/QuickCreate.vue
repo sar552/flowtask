@@ -14,6 +14,7 @@ import StatusIcon from './StatusIcon.vue'
 import PriorityIcon from './PriorityIcon.vue'
 import TypeIcon from './TypeIcon.vue'
 import PendingFiles from './PendingFiles.vue'
+import VoiceRecorder from './VoiceRecorder.vue'
 import { useUI } from '@/stores/ui'
 import { useSession } from '@/stores/session'
 import { useTasks } from '@/stores/tasks'
@@ -32,6 +33,7 @@ const busy = ref(false)
 const more = ref(false)
 const over = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
+const recording = ref(false)
 const uploads = useUploads()
 const { items, remove, pick, onPaste, onDrop, retry } = uploads
 const creation = useCreateWithFiles(uploads)
@@ -95,7 +97,7 @@ function finish(name: string) {
 }
 
 async function submit(keepOpen = false) {
-  if (!form.title.trim() || busy.value || creation.created.value) return
+  if (!form.title.trim() || busy.value || recording.value || creation.created.value) return
   busy.value = true
   keepOpenAfter = keepOpen
   try {
@@ -199,13 +201,14 @@ async function retryFile(item: (typeof items.value)[number]) {
         </TypePicker>
         <Btn size="sm" :title="__('Attach files or paste a screenshot')" @click="fileInput?.click()"><Paperclip class="size-3.5" />{{ __('Attach') }}</Btn>
         <input ref="fileInput" type="file" multiple :accept="acceptList()" class="hidden" @change="pick" />
+        <VoiceRecorder look="button" v-model:recording="recording" @recorded="(f) => uploads.add([f])" />
       </div>
       <div class="flex items-center gap-2 border-t border-line px-4 py-2.5">
         <span class="hidden text-meta text-faint sm:inline">{{ modKey }}+Enter</span>
         <button v-if="restored" type="button" class="text-meta text-muted underline-offset-2 hover:text-ink hover:underline" @click="clearDraft">{{ __('Clear draft') }}</button>
         <Btn class="ml-auto" variant="ghost" @click="close">{{ __('Cancel') }}</Btn>
-        <Btn variant="secondary" :disabled="!form.title.trim()" :loading="busy" @click="submit(true)">{{ __('Create and add another') }}</Btn>
-        <Btn type="submit" variant="primary" :disabled="!form.title.trim()" :loading="busy">{{ __('Create task') }}</Btn>
+        <Btn variant="secondary" :disabled="!form.title.trim() || recording" :loading="busy" @click="submit(true)">{{ __('Create and add another') }}</Btn>
+        <Btn type="submit" variant="primary" :disabled="!form.title.trim() || recording" :loading="busy">{{ __('Create task') }}</Btn>
       </div>
       </template>
     </form>

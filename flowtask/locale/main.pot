@@ -2625,3 +2625,111 @@ msgstr ""
 
 msgid "Only the assignee can complete this to-do."
 msgstr ""
+
+msgid "changed the visibility to {0}"
+msgstr ""
+
+msgid "changed the requester to {0}"
+msgstr ""
+
+msgid "moved it to team {0}"
+msgstr ""
+
+msgid "removed it from the team"
+msgstr ""
+
+msgid "made it a subtask of {0}"
+msgstr ""
+
+msgid "made it a standalone task"
+msgstr ""
+
+msgid "set the start date to {0}"
+msgstr ""
+
+msgid "removed the start date"
+msgstr ""
+
+msgid "set the estimate to {0}"
+msgstr ""
+
+msgid "removed the estimate"
+msgstr ""
+
+msgid "edited the description"
+msgstr ""
+
+msgid "added followers: {0}; removed: {1}"
+msgstr ""
+
+msgid "added followers: {0}"
+msgstr ""
+
+msgid "removed followers: {0}"
+msgstr ""
+
+msgid "updated the checklist ({0})"
+msgstr ""
+
+msgid "added tags: {0}; removed: {1}"
+msgstr ""
+
+msgid "added tags: {0}"
+msgstr ""
+
+msgid "removed tags: {0}"
+msgstr ""
+
+msgid "attached {0}"
+msgstr ""
+
+msgid "removed the file {0}"
+msgstr ""
+
+msgid "set the department to {0}"
+msgstr ""
+
+msgid "removed the department"
+msgstr ""
+
+msgid "Voice message"
+msgstr ""
+
+msgid "Voice recording works only on a secure (https) page."
+msgstr ""
+
+msgid "The recording stopped at {0} minutes."
+msgstr ""
+
+msgid "Nothing was recorded. Check the microphone and try again."
+msgstr ""
+
+msgid "Recording {0}"
+msgstr ""
+
+msgid "Stop and attach"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Cancel recording"
+msgstr ""
+
+msgid "Record a voice message"
+msgstr ""
+
+msgid "Voice"
+msgstr ""
+
+msgid "Microphone access was denied. Allow it in the browser (the icon next to the address) and try again."
+msgstr ""
+
+msgid "No microphone found on this device."
+msgstr ""
+
+msgid "The microphone is busy in another program."
+msgstr ""
+
+msgid "Could not start the recording: {0}"
+msgstr ""

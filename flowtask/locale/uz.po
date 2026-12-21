@@ -2630,3 +2630,111 @@ msgstr "FlowTask'dan foydalaning"
 
 msgid "Only the assignee can complete this to-do."
 msgstr "Bu vazifani faqat mas'ul yakunlay oladi."
+
+msgid "changed the visibility to {0}"
+msgstr "ko'rinish doirasini o'zgartirdi: {0}"
+
+msgid "changed the requester to {0}"
+msgstr "so'rovchini o'zgartirdi: {0}"
+
+msgid "moved it to team {0}"
+msgstr "{0} jamoasiga o'tkazdi"
+
+msgid "removed it from the team"
+msgstr "jamoadan chiqardi"
+
+msgid "made it a subtask of {0}"
+msgstr "{0} ning kichik vazifasiga aylantirdi"
+
+msgid "made it a standalone task"
+msgstr "alohida vazifaga aylantirdi"
+
+msgid "set the start date to {0}"
+msgstr "boshlanish sanasini belgiladi: {0}"
+
+msgid "removed the start date"
+msgstr "boshlanish sanasini olib tashladi"
+
+msgid "set the estimate to {0}"
+msgstr "taxminiy vaqtni belgiladi: {0}"
+
+msgid "removed the estimate"
+msgstr "taxminiy vaqtni olib tashladi"
+
+msgid "edited the description"
+msgstr "tavsifni o'zgartirdi"
+
+msgid "added followers: {0}; removed: {1}"
+msgstr "kuzatuvchi qo'shdi: {0}; olib tashladi: {1}"
+
+msgid "added followers: {0}"
+msgstr "kuzatuvchi qo'shdi: {0}"
+
+msgid "removed followers: {0}"
+msgstr "kuzatuvchini olib tashladi: {0}"
+
+msgid "updated the checklist ({0})"
+msgstr "nazorat ro'yxatini yangiladi ({0})"
+
+msgid "added tags: {0}; removed: {1}"
+msgstr "teg qo'shdi: {0}; olib tashladi: {1}"
+
+msgid "added tags: {0}"
+msgstr "teg qo'shdi: {0}"
+
+msgid "removed tags: {0}"
+msgstr "tegni olib tashladi: {0}"
+
+msgid "attached {0}"
+msgstr "fayl biriktirdi: {0}"
+
+msgid "removed the file {0}"
+msgstr "faylni olib tashladi: {0}"
+
+msgid "set the department to {0}"
+msgstr "bo'limni belgiladi: {0}"
+
+msgid "removed the department"
+msgstr "bo'limni olib tashladi"
+
+msgid "Voice message"
+msgstr "Ovozli xabar"
+
+msgid "Voice recording works only on a secure (https) page."
+msgstr "Ovoz yozish faqat xavfsiz (https) sahifada ishlaydi."
+
+msgid "The recording stopped at {0} minutes."
+msgstr "Yozish {0} daqiqada to'xtadi."
+
+msgid "Nothing was recorded. Check the microphone and try again."
+msgstr "Hech narsa yozilmadi. Mikrofonni tekshirib, qayta urinib ko'ring."
+
+msgid "Recording {0}"
+msgstr "Yozilmoqda {0}"
+
+msgid "Stop and attach"
+msgstr "To'xtatish va qo'shish"
+
+msgid "Stop"
+msgstr "To'xtatish"
+
+msgid "Cancel recording"
+msgstr "Yozishni bekor qilish"
+
+msgid "Record a voice message"
+msgstr "Ovozli xabar yozish"
+
+msgid "Voice"
+msgstr "Ovoz"
+
+msgid "Microphone access was denied. Allow it in the browser (the icon next to the address) and try again."
+msgstr "Mikrofonga ruxsat berilmadi. Brauzerda ruxsat bering (manzil yonidagi belgi) va qayta urinib ko'ring."
+
+msgid "No microphone found on this device."
+msgstr "Bu qurilmada mikrofon topilmadi."
+
+msgid "The microphone is busy in another program."
+msgstr "Mikrofon boshqa dasturda band."
+
+msgid "Could not start the recording: {0}"
+msgstr "Yozishni boshlab bo'lmadi: {0}"

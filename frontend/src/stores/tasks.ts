@@ -6,6 +6,7 @@ import { onRealtime } from '@/lib/realtime'
 import type { Task, TaskPage, UserCard } from '@/lib/types'
 import { splitCounts } from '@/lib/counts'
 import { useUI } from './ui'
+import { getBoot } from '@/lib/boot'
 
 type Listener = (name: string, event: string) => void
 
@@ -15,7 +16,10 @@ type Listener = (name: string, event: string) => void
  */
 export const useTasks = defineStore('tasks', () => {
   const byName = reactive<Record<string, Task>>({})
-  const users = reactive<Record<string, UserCard>>({})
+  // My own card is always known: pickers that start with me (Accept, New task) must show my name,
+  // even when no loaded task carries it yet (a fresh Inbox holds only unassigned requests).
+  const me = getBoot().user
+  const users = reactive<Record<string, UserCard>>({ [me.name]: { name: me.name, full_name: me.full_name || me.name, image: me.image ?? null } })
   const listeners = new Set<Listener>()
   const inflight = new Map<string, Promise<Task | null>>()
   const recentlyMine = new Map<string, number>()

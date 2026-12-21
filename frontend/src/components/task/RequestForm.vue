@@ -4,6 +4,7 @@ import { CheckCircle2, ImagePlus } from '@lucide/vue'
 import Btn from '@/components/ui/Btn.vue'
 import TypeIcon from './TypeIcon.vue'
 import PendingFiles from './PendingFiles.vue'
+import VoiceRecorder from './VoiceRecorder.vue'
 import { useSession } from '@/stores/session'
 import { useTasks } from '@/stores/tasks'
 import { useUI } from '@/stores/ui'
@@ -27,6 +28,8 @@ const creation = useCreateWithFiles(uploads)
 const over = ref(false)
 const busy = ref(false)
 const input = ref<HTMLInputElement | null>(null)
+/** the microphone is on: the message is not in the list yet, so sending would leave it out */
+const recording = ref(false)
 const types = computed(() => session.taskTypes.filter((t) => t.requester_can_select && !t.disabled && !t.is_personal))
 
 onMounted(() => {
@@ -58,7 +61,7 @@ function finish(name: string) {
 }
 
 async function submit() {
-  if (!form.title.trim() || busy.value || creation.created.value) return
+  if (!form.title.trim() || busy.value || recording.value || creation.created.value) return
   busy.value = true
   try {
     const res = await creation.submit((defer) => store.create({ ...form, title: form.title.trim(), defer_notify: defer ? 1 : undefined }))
@@ -136,6 +139,7 @@ function skipFailed() {
       </label>
       <button type="button" class="inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-13 text-muted hover:bg-hover hover:text-ink" @click="input?.click()"><ImagePlus class="size-3.5" />{{ __('Attach') }}</button>
       <input ref="input" type="file" multiple :accept="acceptList()" class="hidden" @change="pick" />
+      <VoiceRecorder v-model:recording="recording" @recorded="(f) => uploads.add([f])" />
     </div>
     <div v-if="creation.created.value" class="flex items-center justify-end gap-2 border-t border-line px-4 py-2.5">
       <Btn variant="primary" :disabled="uploads.busy.value" @click="skipFailed">{{ __('Open request') }}</Btn>
@@ -143,7 +147,7 @@ function skipFailed() {
     <div v-else class="flex items-center gap-2 border-t border-line px-4 py-2.5">
       <span class="hidden text-meta text-faint sm:inline">{{ modKey }}+Enter</span>
       <Btn v-if="inDialog" class="ml-auto" variant="ghost" @click="emit('cancel')">{{ __('Cancel') }}</Btn>
-      <Btn type="submit" variant="primary" :class="!inDialog && 'ml-auto'" :disabled="!form.title.trim()" :loading="busy">{{ __('Send request') }}</Btn>
+      <Btn type="submit" variant="primary" :class="!inDialog && 'ml-auto'" :disabled="!form.title.trim() || recording" :loading="busy">{{ __('Send request') }}</Btn>
     </div>
   </form>
 </template>

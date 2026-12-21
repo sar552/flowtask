@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { Download, FileText, Paperclip, Trash2, Upload } from '@lucide/vue'
+import { Download, FileText, Mic, Paperclip, Trash2, Upload } from '@lucide/vue'
+import AudioPlayer from '@/components/ui/AudioPlayer.vue'
 import PendingFiles from './PendingFiles.vue'
 import { call } from '@/lib/api'
 import { __ } from '@/lib/i18n'
-import { fileSize, isImage } from '@/lib/text'
+import { fileSize, isAudio, isImage } from '@/lib/text'
 import { acceptList, useUploads } from '@/lib/useUploads'
 import { useUI } from '@/stores/ui'
 import type { FileInfo } from '@/lib/types'
@@ -25,6 +26,7 @@ const input = ref<HTMLInputElement | null>(null)
 const uploads = useUploads()
 
 const picture = (f: FileInfo) => f.is_image ?? isImage(f.file_name)
+const sound = (f: FileInfo) => !picture(f) && isAudio(f.file_name)
 const images = computed(() => props.files.filter(picture))
 const deletable = (f: FileInfo) => f.can_delete ?? props.canDelete?.(f) ?? false
 
@@ -73,12 +75,16 @@ defineExpose({ send })
     @drop.prevent="canUpload && onDrop($event)"
   >
     <ul v-if="files.length" class="grid gap-2" :class="compact ? 'grid-cols-[repeat(auto-fill,minmax(112px,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(150px,1fr))]'">
-      <li v-for="f in files" :key="f.name" class="group relative overflow-hidden rounded-md border border-line bg-surface">
+      <li v-for="f in files" :key="f.name" class="group relative overflow-hidden rounded-md border border-line bg-surface" :class="sound(f) && 'col-span-full'">
         <button v-if="picture(f)" type="button" class="block w-full text-left" :aria-label="__('View {0}', f.file_name)" @click="view(f)">
           <img :src="f.file_url" :alt="f.file_name" class="w-full bg-canvas object-cover" :class="compact ? 'h-20' : 'h-24'" loading="lazy" />
           <span class="block truncate px-2 pt-1 text-meta text-ink">{{ f.file_name }}</span>
           <span class="block px-2 pb-1 text-[11px] text-faint">{{ fileSize(f.file_size) }}</span>
         </button>
+        <div v-else-if="sound(f)" class="flex flex-col gap-1.5 py-2 pr-18 pl-2.5">
+          <span class="flex min-w-0 items-center gap-1.5 text-meta text-ink"><Mic class="size-3.5 shrink-0 text-accent" /><span class="truncate">{{ f.file_name }}</span><span class="shrink-0 text-[11px] text-faint">{{ fileSize(f.file_size) }}</span></span>
+          <AudioPlayer :src="f.file_url" :label="f.file_name" class="max-w-md" />
+        </div>
         <a v-else :href="f.file_url" target="_blank" rel="noopener" class="block" :title="__('Open {0}', f.file_name)">
           <span class="flex items-center justify-center text-faint" :class="compact ? 'h-20' : 'h-24'"><FileText class="size-6" /></span>
           <span class="block truncate px-2 pt-1 text-meta text-ink">{{ f.file_name }}</span>

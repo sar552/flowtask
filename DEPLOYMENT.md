@@ -30,6 +30,10 @@ scheduler no reminders are sent.
 No nginx changes are needed. `/flowtask` and every route under it are served by Frappe's website
 router, and the built assets are served from `sites/assets` like any other app's.
 
+Voice messages need the site on https: browsers give the microphone only to secure pages (and to
+`localhost`). On plain http the microphone button explains this instead of recording. Do not send a
+`Permissions-Policy` header that blocks `microphone` for the site.
+
 ## First deployment
 
 ```bash
@@ -144,3 +148,4 @@ until you delete them. This cannot be undone without the backup. See
 - [ ] No Assignment Rule on FlowTask Task
 - [ ] One test request sent and received, then deleted
 - [ ] Outgoing email works, if email notifications are on
+- [ ] The site is on https, so the voice message button can use the microphone

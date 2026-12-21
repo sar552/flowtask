@@ -19,6 +19,10 @@ Qo'llanma ikki qismdan iborat: [xodimlar uchun](#xodimlar-uchun) va
    - **So'rov turi:** Xato, Yangi imkoniyat so'rovi, Yordam so'rovi va boshqalar;
    - **So'ralgan shoshilinchlik:** ish qanchalik shoshilinch;
    - **Fayllar:** faylni sudrab tashlang yoki skrinshotni Ctrl + V bilan qo'ying.
+   - **Ovozli xabar:** **«Ovoz»** ni bosing va gapiring. Tugatgach **«To'xtatish»** ni bosing:
+     xabar fayllar qatoriga tushadi, yuborishdan oldin eshitib ko'rishingiz mumkin. Keraksiz bo'lsa
+     × bilan olib tashlang. Brauzer birinchi marta mikrofonga ruxsat so'raydi: «Ruxsat berish» ni
+     bosing.
 4. **«So'rov yuborish»** ni bosing.
 
 So'rovga raqam beriladi, masalan **FT-00012**, va u dasturchiga boradi. Faqat sarlavha yozib
@@ -88,7 +92,9 @@ Kiruvchidagi so'rovni oching va bittasini tanlang:
 
 O'zingiz vazifa yaratganda ham fayl qo'sha olasiz: **«Yangi vazifa»** oynasida
 **«Fayl biriktirish»** ni bosing, faylni oynaga sudrab tashlang yoki skrinshotni Ctrl + V bilan
-joylang. Vazifa yaratilishi bilan fayllar unga biriktiriladi.
+joylang. Vazifa yaratilishi bilan fayllar unga biriktiriladi. **«Ovoz»** tugmasi bilan ovozli
+xabar ham qo'shasiz. Izoh va ichki eslatma qutisida ham mikrofon tugmasi bor: javobni ovoz bilan
+yuborish mumkin. Ovozli xabarlar vazifa va izoh ichida pleer bilan eshitiladi.
 
 Ish tugagach **«Yakunlash»** ni bosing. Xodim qayta ochishni so'rasa, vazifada belgi chiqadi:
 **«Qayta ochish»** bilan vazifa yana ishga qaytadi. Oldingi bajarilish tarixi saqlanib qoladi.
