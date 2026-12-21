@@ -6,11 +6,11 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, cint, get_datetime, getdate, now_datetime
 
-from flowtask.permissions import is_manager, is_staff
+from flowtask.permissions import is_manager, works_tasks
 
 
 def _require_staff():
-	if not is_staff():
+	if not works_tasks():
 		frappe.throw(_("Only developers and managers can track time"), frappe.PermissionError)
 
 

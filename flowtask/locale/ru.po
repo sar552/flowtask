@@ -2750,3 +2750,6 @@ msgstr "Кто назначил"
 
 msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
 msgstr "Кто поручил задачу ответственному. Статус назначенной задачи меняет только ответственный; поручивший и руководители её планируют."
+
+msgid "Only people who do tasks can do this"
+msgstr "Это могут делать только те, кто выполняет задачи"

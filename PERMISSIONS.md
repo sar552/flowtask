@@ -13,15 +13,18 @@ apply to Desk, `frappe.get_list`, reports and REST calls, not only to the FlowTa
 | Role | Access level | Meant for |
 |---|---|---|
 | FlowTask Requester | requester | Employees who send requests and follow them |
+| FlowTask Worker | worker | Workers who are given tasks: they do their own tasks like a developer but see nothing else |
 | FlowTask Developer | developer | People who do the work |
 | FlowTask Manager | manager | People who plan, assign and configure |
 | System Manager | none, unless it also holds a FlowTask role | Keeps its Desk rights; sees no tasks, notes or time in FlowTask |
 | Administrator | manager, sees everything | Site administrator |
 
 A user with none of these roles has no FlowTask access: `/flowtask` refuses them and every API
-call raises `PermissionError`. If a user holds several roles, the highest one counts.
+call raises `PermissionError`. If a user holds several roles, the highest one counts
+(Manager > Developer > Worker > Requester).
 
-"Staff" below means developers and managers.
+"Staff" below means developers and managers. Workers are not staff: see
+[The Worker role](#the-worker-role).
 
 ## Which tasks a user can read
 
@@ -36,6 +39,7 @@ followers.
 | Level | Standard tasks | Private (personal) tasks |
 |---|---|---|
 | Requester | Ones they created, requested, are assigned to or follow | Only their personal circle |
+| Worker | Only their own: they created, requested, gave (Assigned By), are assigned to or follow | Only their personal circle |
 | Developer | Tasks with no team or a team they belong to or lead, plus any task they are in the personal circle of or requested | Only their personal circle |
 | Manager | All | Only their personal circle |
 | Administrator | All | All |
@@ -145,10 +149,34 @@ the reason. Reopening keeps the earlier completion in the history.
 
 Requesters do not see projects. The interface never shows them teams either; the Team record is readable so that names can be displayed.
 
+## The Worker role
+
+**FlowTask Worker** is for people who are given tasks (a workshop worker, an installer) and do
+them the same way a developer does, without seeing the rest of the workspace.
+
+- **Reads** only their own tasks (table above) and the projects they are a member of. No Inbox,
+  no other people's tasks, no Reports, no Teams, no workspace Settings, no new or edited projects.
+  The `inbox` view, reports, teams, settings and project saves raise `PermissionError`.
+- **Does** the tasks given to them like a developer: accept, every status, complete, reopen,
+  checklist, subtasks (a worker's subtask without an assignee is theirs), timer and time entries.
+  An assigned task is still moved only by its assignee (section above), so a worker never moves
+  a task given to someone else, and nobody else moves theirs.
+- **Gives** tasks: any developer, manager or worker can be the assignee. The worker becomes
+  **Assigned By**, plans the task (reassign, dates, priority, text) and may cancel it.
+- **Without an assignee** a worker's task is a request: it gets status Inbox and the default team,
+  developers are notified as for an employee's request, and only a developer accepts it. The
+  worker can withdraw it while it waits. The requester is always the worker themselves.
+- **Internal notes**: a worker reads and writes them on tasks they are assigned to or gave, never
+  on a task they only asked for. The same rule applies to note mentions, notifications and
+  real-time messages (`can_see_internal`).
+- Developers and managers can choose a worker as assignee (a team limits only which developers
+  are offered). Requesters still cannot be assigned.
+
 ## Internal notes
 
 Internal notes are a separate DocType (**FlowTask Internal Note**) that the Requester role has no
-permission on. They therefore cannot appear in anything a requester receives: task detail
+permission on. Workers have the DocType permission but see notes only on the tasks they do or gave
+(see above). They therefore cannot appear in anything a requester receives: task detail
 responses, the activity timeline, search, notifications, real-time messages or exports. Covered by
 `test_12_employee_cannot_see_internal_notes`.
 

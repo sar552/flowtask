@@ -45,7 +45,7 @@ onMounted(() => {
   else views.load()
   if (typeof start.unread === 'number') notifications.unread = start.unread
   else notifications.refreshCount()
-  if (session.isStaff) {
+  if (session.doesWork) {
     if (start.projects) projects.seed(start.projects)
     else projects.load()
     if (start.timer) timer.seed(start.timer)
@@ -100,7 +100,7 @@ useShortcuts({
     </Transition>
     <main id="main" class="relative flex min-w-0 flex-1 flex-col pb-[calc(56px+env(safe-area-inset-bottom))] md:pb-0">
       <SessionBanner />
-      <TimerReview v-if="session.isStaff" />
+      <TimerReview v-if="session.doesWork" />
       <div v-if="offline || !connected" class="flex h-8 shrink-0 items-center justify-center gap-2 bg-warning/10 text-meta text-warning" role="status">
         <WifiOff class="size-3.5" />{{ offline ? __('No connection. Changes will fail until it is back.') : __('Live updates paused. Reconnecting…') }}
       </div>

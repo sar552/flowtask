@@ -12,7 +12,16 @@ from frappe import _
 from frappe.utils import add_days, cint, get_datetime, getdate, now_datetime, strip_html
 
 from flowtask import freshness
-from flowtask.permissions import CLOSED_STATUSES, OPEN_STATUSES, access_level, is_manager, is_staff, user_today
+from flowtask.permissions import (
+	CLOSED_STATUSES,
+	OPEN_STATUSES,
+	access_level,
+	can_see_internal,
+	is_manager,
+	is_staff,
+	user_today,
+	works_tasks,
+)
 
 STATUSES = ("Inbox", "To Do", "In Progress", "Waiting", "In Review", "Done", "Cancelled")
 PRIORITIES = ("Urgent", "High", "Medium", "Low", "No Priority")
@@ -65,6 +74,12 @@ def _require_staff():
 		frappe.throw(_("Only developers and managers can do this"), frappe.PermissionError)
 
 
+def _require_worker():
+	"""Staff and workers: people who do tasks. Each task is still checked on its own."""
+	if not works_tasks():
+		frappe.throw(_("Only people who do tasks can do this"), frappe.PermissionError)
+
+
 def _json(value, default=None):
 	if value in (None, ""):
 		return default
@@ -78,7 +93,7 @@ def _json(value, default=None):
 
 def list_fields() -> list[str]:
 	fields = BASE_FIELDS + LEVEL1_FIELDS
-	if is_staff():
+	if works_tasks():
 		fields = fields + STAFF_FIELDS
 	return fields
 
@@ -97,8 +112,8 @@ def view_filters(view: str, project: str | None = None) -> list:
 	open_ = ["status", "in", list(OPEN_STATUSES)]
 	not_archived = ["archived", "=", 0]
 	# an employee's requests are everything they may read: their own and the tasks shared with them;
-	# a developer's or manager's "My requests" are the requests they made
-	mine = [["requested_by", "=", user]] if is_staff() else []
+	# a developer's, manager's or worker's "My requests" are the requests they made
+	mine = [["requested_by", "=", user]] if works_tasks() else []
 	views = {
 		"inbox": [["status", "=", "Inbox"], not_archived, ["visibility", "=", "Standard"]],
 		"my": [["assigned_to", "=", user], open_, not_archived],
@@ -116,9 +131,10 @@ def view_filters(view: str, project: str | None = None) -> list:
 	}
 	if view not in views:
 		frappe.throw(_("Unknown view"))
-	staff_only = {"inbox", "my", "today", "today_done", "upcoming", "overdue", "personal", "project", "board"}
-	if view in staff_only:
-		_require_staff()
+	if view == "inbox":
+		_require_staff()  # triage is the developers': a worker never sees other people's requests
+	elif view in {"my", "today", "today_done", "upcoming", "overdue", "personal", "project", "board"}:
+		_require_worker()
 	return [list(f) for f in views[view]]
 
 
@@ -143,7 +159,7 @@ def user_filters(filters: dict) -> list:
 		out.append(["task_type", "in", v])
 	if v := pick("requested_by"):
 		out.append(["requested_by", "in", v])
-	if is_staff():
+	if works_tasks():
 		if v := pick("priority", PRIORITIES):
 			out.append(["priority", "in", v])
 		if v := pick("project"):
@@ -205,7 +221,7 @@ def search_or_filters(text: str | None) -> list:
 	if people:
 		ors.append(["requested_by", "in", people])
 		ors.append(["assigned_to", "in", people])
-	if is_staff():
+	if works_tasks():
 		projects = frappe.get_list(
 			"FlowTask Project", filters={"project_name": ["like", like]}, pluck="name", limit=20
 		)
@@ -233,7 +249,7 @@ def _order(sort: str | None, view: str) -> str:
 		bits = chunk.strip().split()
 		if not bits or bits[0] not in SORTABLE:
 			continue
-		if bits[0] in ("priority_rank", "rank", "day_order") and not is_staff():
+		if bits[0] in ("priority_rank", "rank", "day_order") and not works_tasks():
 			continue
 		direction = "desc" if len(bits) > 1 and bits[1].lower() == "desc" else "asc"
 		parts.append(f"{bits[0]} {direction}")
@@ -443,7 +459,8 @@ def serialize(doc) -> dict:
 	from flowtask.permissions import can_work_task, can_write_task
 
 	user = frappe.session.user
-	staff = is_staff()
+	# staff and workers do tasks; what a worker may read is already limited by the permission rules
+	staff = works_tasks()
 	# the base for a later write that does not send `modified` (flowtask/freshness.py)
 	freshness.remember(doc, user)
 	doc.apply_fieldlevel_read_permissions()
@@ -489,7 +506,7 @@ def serialize(doc) -> dict:
 		# accept, change the status, complete, reopen: the assignee's alone once the task is given
 		"work": can_work,
 		"comment": True,
-		"internal": staff,
+		"internal": can_see_internal(doc, user),
 		"follow": can_write,
 		"manage_followers": can_write and staff,
 		"track_time": staff and can_write and (doc.visibility != "Private" or user == doc.owner),
@@ -519,7 +536,9 @@ def available_actions(doc, staff: bool, requester: bool, write: bool = True, wor
 	actions = []
 	if staff:
 		if s == "Inbox":
-			actions += (["accept"] if work else []) + (["duplicate", "reject"] if write else [])
+			# triage of a request (duplicate, reject) is the developers'; a worker withdraws their own
+			triage = write and is_staff()
+			actions += (["accept"] if work else []) + (["duplicate", "reject"] if triage else [])
 		if s not in ("Done", "Cancelled"):
 			if work:
 				actions += ["request_info", "complete"]
@@ -580,7 +599,7 @@ def _apply(doc, values: dict):
 
 
 def _apply_checklist(doc, items: list):
-	if not is_staff():
+	if not works_tasks():
 		frappe.throw(_("Only developers can change the checklist"), frappe.PermissionError)
 	old = {r.name: r for r in doc.checklist}
 	rows = []
@@ -607,7 +626,7 @@ def create_task(values):
 	values = _json(values, {}) or {}
 	doc = frappe.new_doc("FlowTask Task")
 	allowed = {k: v for k, v in values.items() if k in EDITABLE | {"followers", "checklist"}}
-	if not is_staff():
+	if not works_tasks():
 		allowed = {k: v for k, v in allowed.items() if k in ("title", "description", "task_type", "requested_urgency")}
 	_apply(doc, allowed)
 	# the client uploads the request's files next and then calls notify_new_request,
@@ -637,7 +656,7 @@ def update_task(name: str, values, modified: str | None = None):
 	_check_fresh(doc, modified)
 	doc.flags.base_version_unknown = not modified
 	doc.flags.status_reason = (values.pop("reason", None) or "").strip() or None
-	if not is_staff() and set(values) - REQUESTER_FIELDS:
+	if not works_tasks() and set(values) - REQUESTER_FIELDS:
 		# Frappe would quietly drop permlevel fields; refuse instead so the caller knows
 		frappe.throw(_("You cannot change this field"), frappe.PermissionError)
 	_apply(doc, values)
@@ -659,7 +678,7 @@ def task_action(name: str, action: str, reason: str | None = None, values=None, 
 def bulk_update(names, values, reason: str | None = None, modified=None):
 	"""Applies the same change to many tasks. Each task saves on its own: one refusal (no access,
 	a rule, someone else's newer edit) is reported and the rest still save."""
-	_require_staff()
+	_require_worker()
 	names = (_json(names, []) or [])[:200]
 	values = {k: v for k, v in (_json(values, {}) or {}).items() if k in ("status", "assigned_to", "priority", "due_date", "project")}
 	if not values:
@@ -731,7 +750,7 @@ def move_task(
 	reason: str | None = None,
 ):
 	"""Board drag-and-drop: `before`/`after` are the neighbours in the target column after the drop."""
-	_require_staff()
+	_require_worker()
 	if status not in STATUSES:
 		frappe.throw(_("Unknown status"))
 	doc = _load(name, "write")
@@ -788,7 +807,7 @@ def _rebalance(status: str):
 @frappe.whitelist(methods=["POST"])
 def reorder_day(names):
 	"""Saves the developer's own order of the Today list."""
-	_require_staff()
+	_require_worker()
 	names = [n for n in (_json(names, []) or [])[:300] if isinstance(n, str)]
 	mine = set(
 		frappe.get_list(
@@ -812,7 +831,7 @@ def search(q: str, limit: int = 8):
 		return []
 	rows = frappe.get_list(
 		"FlowTask Task",
-		fields=["name", "title", "status"] + (["project"] if is_staff() else []),
+		fields=["name", "title", "status"] + (["project"] if works_tasks() else []),
 		filters=[["archived", "=", 0]],
 		or_filters=search_or_filters(q),
 		order_by="modified desc",
@@ -823,7 +842,7 @@ def search(q: str, limit: int = 8):
 
 @frappe.whitelist()
 def calendar(start: str, end: str, filters=None):
-	_require_staff()
+	_require_worker()
 	start, end = getdate(start), getdate(end)
 	if (end - start).days > 62:
 		frappe.throw(_("The date range is too long"))
@@ -864,11 +883,12 @@ def counts():
 				["completed_on", ">=", str(add_days(_today(), -30))],
 			]
 		),
-		"requests_active": count([*([["requested_by", "=", user]] if is_staff() else []), open_, ["archived", "=", 0]]),
+		"requests_active": count([*([["requested_by", "=", user]] if works_tasks() else []), open_, ["archived", "=", 0]]),
 	}
 	if is_staff():
+		result["inbox"] = count([["status", "=", "Inbox"], ["archived", "=", 0], ["visibility", "=", "Standard"]])
+	if works_tasks():
 		result.update(
-			inbox=count([["status", "=", "Inbox"], ["archived", "=", 0], ["visibility", "=", "Standard"]]),
 			my=count([["assigned_to", "=", user], open_, ["archived", "=", 0]]),
 			today=count([["assigned_to", "=", user], open_, HAS_DUE, ["due_date", "<=", today], ["archived", "=", 0]]),
 			overdue=count([open_, HAS_DUE, ["due_date", "<", today], ["archived", "=", 0]]),
@@ -880,7 +900,7 @@ def counts():
 def tag_options(q: str | None = None, limit: int = 50) -> list[dict]:
 	"""Tags in use on the tasks this user can read, most used first, for the tag filter.
 	Read through the permission-aware list, so a private task's tags never show."""
-	_require_staff()
+	_require_worker()
 	counts: dict[str, int] = {}
 	rows = frappe.get_list(
 		"FlowTask Task",
@@ -903,7 +923,7 @@ def tag_options(q: str | None = None, limit: int = 50) -> list[dict]:
 def set_tags(name: str, tags=None, add=None, remove=None):
 	"""Adds or removes tags. Send `add`/`remove` so two people tagging at once both keep their tag;
 	`tags` (the whole wanted set) is still accepted."""
-	_require_staff()
+	_require_worker()
 	from frappe.desk.doctype.tag.tag import DocTags
 
 	def clean(values):

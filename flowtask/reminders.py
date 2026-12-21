@@ -7,7 +7,7 @@ import frappe
 from frappe.utils import add_days, add_to_date, getdate, now_datetime, nowdate
 
 from flowtask import notify as nt
-from flowtask.permissions import OPEN_STATUSES, is_staff
+from flowtask.permissions import OPEN_STATUSES, is_staff, works_tasks
 
 # a request created with files is announced by its client once the uploads finish;
 # after this long the scheduler announces it anyway
@@ -41,8 +41,9 @@ def _remind(name, event, flag_field, today):
 	try:
 		task = frappe.get_doc("FlowTask Task", name)
 		people = [task.assigned_to]
-		if event == "overdue" and task.owner != task.assigned_to and is_staff(task.owner):
-			people.append(task.owner)  # whoever handed the task over hears that it slipped
+		giver = task.assigned_by or task.owner
+		if event == "overdue" and giver != task.assigned_to and works_tasks(giver):
+			people.append(giver)  # whoever handed the task over hears that it slipped
 		# from the system: nobody is skipped as "the actor", Administrator's own tasks included
 		nt.notify(task, event, people, actor="Administrator", system=True)
 		frappe.db.set_value("FlowTask Task", name, flag_field, today, update_modified=False)

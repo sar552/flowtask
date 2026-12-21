@@ -8,7 +8,7 @@ export const E2E_DIR = path.dirname(fileURLToPath(import.meta.url))
 export const STATE_FILE = path.join(E2E_DIR, '.state', 'users.json')
 const BENCH = process.env.FRAPPE_BENCH_PATH || path.resolve(E2E_DIR, '../../../..')
 
-export type UserKey = 'emp_a' | 'emp_b' | 'dev_a' | 'dev_b' | 'mgr'
+export type UserKey = 'emp_a' | 'emp_b' | 'dev_a' | 'dev_b' | 'wrk' | 'mgr'
 export type TestUser = { email: string; password: string; role: string; full_name: string }
 
 export function site(): string {

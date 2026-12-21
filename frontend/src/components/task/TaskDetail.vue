@@ -49,7 +49,8 @@ const state = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
 const loadError = ref<unknown>(null)
 const busyAction = ref<string | null>(null)
 const t = computed<Task | undefined>(() => store.byName[props.name])
-const staff = session.isStaff
+// developers, managers and workers do tasks; what a worker may read is limited by the server
+const staff = session.doesWork
 const me = session.user.name
 
 const titleDraft = ref('')
@@ -458,8 +459,10 @@ defineExpose({ close })
               </template>
               <dt>{{ __('Project') }}</dt>
               <dd><ProjectPicker :project="t.project" prompt-empty :disabled="!can?.plan" @change="(p) => set({ project: p })" /></dd>
-              <dt>{{ __('Team') }}</dt>
-              <dd><TeamPicker :team="t.team" prompt-empty :disabled="!can?.plan" @change="(v) => set({ team: v })" /></dd>
+              <template v-if="session.isStaff">
+                <dt>{{ __('Team') }}</dt>
+                <dd><TeamPicker :team="t.team" prompt-empty :disabled="!can?.plan" @change="(v) => set({ team: v })" /></dd>
+              </template>
               <dt>{{ __('Followers') }}</dt>
               <dd class="flex flex-wrap items-center gap-1">
                 <span v-for="f in t.followers || []" :key="f" class="group inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pr-1.5 pl-0.5">
@@ -541,7 +544,7 @@ defineExpose({ close })
         </section>
 
         <section class="border-t border-line pt-5">
-          <Timeline ref="timeline" :task="name" />
+          <Timeline ref="timeline" :task="name" :internal="!!can?.internal" />
           <div class="sticky bottom-0 mt-4 bg-canvas pt-2 pb-3">
             <Composer ref="composer" :task="name" :can-internal="!!can?.internal" @posted="timeline?.load()" />
           </div>

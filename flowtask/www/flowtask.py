@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import cint, get_system_timezone, now_datetime
 
 from flowtask.notify import SUPPORTED_LANGS
-from flowtask.permissions import access_level, is_staff
+from flowtask.permissions import access_level, works_tasks
 
 no_cache = 1
 
@@ -88,7 +88,7 @@ def first_screen() -> dict:
 	from flowtask.api import account, tasks, time, workspace
 
 	parts = {"counts": tasks.counts, "views": account.saved_views, "unread": account.unread_count}
-	if is_staff():
+	if works_tasks():
 		parts["projects"] = lambda: workspace.list_projects(include_archived=0)
 		parts["timer"] = time.get_timer
 	out = {}

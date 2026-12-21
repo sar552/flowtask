@@ -39,6 +39,7 @@ USERS = {
 	"emp_b": ("Employee B", "FlowTask Requester"),
 	"dev_a": ("Developer A", "FlowTask Developer"),
 	"dev_b": ("Developer B", "FlowTask Developer"),
+	"wrk": ("Worker W", "FlowTask Worker"),
 	"mgr": ("Manager", "FlowTask Manager"),
 }
 SETTINGS = ("default_assignee", "default_team")

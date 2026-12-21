@@ -1,4 +1,4 @@
-export type Level = 'manager' | 'developer' | 'requester'
+export type Level = 'manager' | 'developer' | 'worker' | 'requester'
 export type Status = 'Inbox' | 'To Do' | 'In Progress' | 'Waiting' | 'In Review' | 'Done' | 'Cancelled'
 export type Priority = 'Urgent' | 'High' | 'Medium' | 'Low' | 'No Priority'
 export type Urgency = 'Low' | 'Medium' | 'High' | 'Urgent'

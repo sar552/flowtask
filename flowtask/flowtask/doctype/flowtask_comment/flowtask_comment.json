@@ -66,6 +66,14 @@
    "delete": 0,
    "permlevel": 0,
    "read": 1,
+   "role": "FlowTask Worker",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "permlevel": 0,
+   "read": 1,
    "role": "FlowTask Developer",
    "write": 1
   },

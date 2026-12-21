@@ -10,8 +10,12 @@ export const useSession = defineStore('session', () => {
   const boot = getBoot()
   const user = boot.user
   const level = boot.user.level
+  /** Developers and managers: the whole workspace (Inbox, every readable task, reports). */
   const isStaff = level === 'manager' || level === 'developer'
   const isManager = level === 'manager'
+  /** Does tasks like a developer (statuses, dates, timer, checklist) but sees only their own tasks. */
+  const isWorker = level === 'worker'
+  const doesWork = isStaff || isWorker
   const prefs = reactive<Prefs>({ ...boot.prefs })
   const settings = reactive({ ...boot.settings })
   const taskTypes = ref<TaskType[]>(boot.task_types)
@@ -70,5 +74,5 @@ export const useSession = defineStore('session', () => {
     taskTypes.value = await call('workspace.task_types')
   }
 
-  return { boot, user, level, isStaff, isManager, prefs, settings, taskTypes, typeMap, resolvedTheme, setPref, cycleTheme, reloadTypes }
+  return { boot, user, level, isStaff, isManager, isWorker, doesWork, prefs, settings, taskTypes, typeMap, resolvedTheme, setPref, cycleTheme, reloadTypes }
 })

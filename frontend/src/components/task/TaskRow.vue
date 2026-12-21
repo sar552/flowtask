@@ -25,7 +25,7 @@ const store = useTasks()
 const session = useSession()
 const ui = useUI()
 const t = computed(() => store.byName[props.name])
-const staff = session.isStaff
+const staff = session.doesWork  // developers, managers and workers do tasks
 const done = computed(() => t.value?.status === 'Done' || t.value?.status === 'Cancelled')
 /** plan the task (dates, people, project) / move it along: once it is given, the assignee's alone */
 const canWrite = computed(() => staff && t.value?.can_write !== false)

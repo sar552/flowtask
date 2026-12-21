@@ -17,7 +17,7 @@ const emit = defineEmits<{ changed: [] }>()
 const store = useTasks()
 const ui = useUI()
 const openTask = useOpenTask()
-const staff = useSession().isStaff
+const staff = useSession().doesWork
 /** each subtask carries its own rights: its assignee moves it along, whoever gave it may cancel it */
 function rights(s: Task) {
   const row = store.byName[s.name] || s

@@ -2750,3 +2750,6 @@ msgstr "Kim bergan"
 
 msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
 msgstr "Vazifani mas'ulga kim bergani. Berilgan vazifaning holatini faqat mas'ul o'zgartiradi; bergan odam va rahbar uni rejalashtiradi."
+
+msgid "Only people who do tasks can do this"
+msgstr "Buni faqat vazifa bajaradigan xodimlar qila oladi"

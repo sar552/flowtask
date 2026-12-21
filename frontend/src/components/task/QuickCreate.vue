@@ -135,8 +135,8 @@ async function retryFile(item: (typeof items.value)[number]) {
 </script>
 
 <template>
-  <Dialog :open="open" width="640px" top :label="session.isStaff ? __('New task') : __('New request')" @close="close">
-    <RequestForm v-if="!session.isStaff" in-dialog @done="close" @cancel="close" />
+  <Dialog :open="open" width="640px" top :label="session.doesWork ? __('New task') : __('New request')" @close="close">
+    <RequestForm v-if="!session.doesWork" in-dialog @done="close" @cancel="close" />
     <form
       v-else
       class="flex flex-col"

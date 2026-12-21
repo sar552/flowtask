@@ -26,7 +26,7 @@ export const useProjects = defineStore('projects', () => {
    * instead of asking again. A failure is kept in `error` for the screens to show.
    */
   function load(): Promise<void> {
-    if (!useSession().isStaff) return Promise.resolve()
+    if (!useSession().doesWork) return Promise.resolve()
     if (pending) return pending
     loading.value = true
     let mine: Promise<void> | null = null
@@ -47,7 +47,7 @@ export const useProjects = defineStore('projects', () => {
   }
 
   function loadArchived(): Promise<void> {
-    if (!useSession().isStaff) return Promise.resolve()
+    if (!useSession().doesWork) return Promise.resolve()
     if (pendingArchived) return pendingArchived
     let mine: Promise<void> | null = null
     mine = (async () => {

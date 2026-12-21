@@ -5,6 +5,7 @@ import frappe
 
 ROLES = {
 	"FlowTask Requester": 0,  # desk access off: website users can be requesters too
+	"FlowTask Worker": 1,  # does the tasks given to them, sees only their own tasks
 	"FlowTask Developer": 1,
 	"FlowTask Manager": 1,
 }

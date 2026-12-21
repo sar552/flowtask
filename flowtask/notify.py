@@ -12,7 +12,7 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html, get_fullname, get_url, strip_html
 
-from flowtask.permissions import DEVELOPER, MANAGER, can_read_task, is_staff, staff_users, team_people
+from flowtask.permissions import DEVELOPER, MANAGER, can_read_task, can_see_internal, staff_users, team_people
 
 # event -> the preference switch that controls it
 EVENT_PREFERENCE = {
@@ -120,7 +120,7 @@ def notify(
 		seen.add(user)
 		if not _enabled(user):
 			continue
-		if staff_only and not is_staff(user):
+		if staff_only and not can_see_internal(task, user):
 			continue
 		if not can_read_task(task, user) or not _allowed(user, event):
 			continue
@@ -266,10 +266,10 @@ def audience(task, staff_only=False) -> list[str]:
 		for user, lvl in staff_users().items():
 			if lvl == "manager" or not team or user in members:
 				out.add(user)
-	circle = {task.owner, task.get("assigned_to"), task.get("requested_by")}
+	circle = {task.owner, task.get("assigned_to"), task.get("requested_by"), task.get("assigned_by")}
 	circle.update(r.user for r in task.get("followers") or [])
 	for user in circle - out - {None}:
-		if (not staff_only or is_staff(user)) and can_read_task(task, user):
+		if (not staff_only or can_see_internal(task, user)) and can_read_task(task, user):
 			out.add(user)
 	return sorted(out)
 

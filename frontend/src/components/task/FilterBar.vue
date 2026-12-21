@@ -54,12 +54,12 @@ const sortLabels: Record<string, string> = {
 const facets = computed(() =>
   [
     { key: 'status', label: __('Status') },
-    session.isStaff && { key: 'priority', label: __('Priority') },
+    session.doesWork && { key: 'priority', label: __('Priority') },
     { key: 'task_type', label: __('Type') },
-    session.isStaff && { key: 'project', label: __('Project') },
-    session.isStaff && { key: 'assigned_to', label: __('Assignee') },
-    session.isStaff && { key: 'requested_by', label: __('Requester') },
-    session.isStaff && { key: 'tags', label: __('Tags') },
+    session.doesWork && { key: 'project', label: __('Project') },
+    session.doesWork && { key: 'assigned_to', label: __('Assignee') },
+    session.doesWork && { key: 'requested_by', label: __('Requester') },
+    session.doesWork && { key: 'tags', label: __('Tags') },
     { key: 'dates', label: __('More') },
   ].filter((f): f is { key: string; label: string } => !!f && !props.hide?.includes(f.key)),
 )

@@ -22,7 +22,7 @@ def may_delete(file, user: str | None = None) -> bool:
 		return True
 	if file.owner != user:
 		return False
-	if lvl == "developer" or file.attached_to_doctype != "FlowTask Task":
+	if lvl in ("developer", "worker") or file.attached_to_doctype != "FlowTask Task":
 		return True
 	return frappe.db.get_value("FlowTask Task", file.attached_to_name, "status") == "Inbox"
 

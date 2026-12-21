@@ -10,7 +10,7 @@ from frappe.utils import now_datetime
 
 from flowtask import notify as nt
 from flowtask import freshness
-from flowtask.permissions import access_level, can_work_task, can_write_task, is_manager, is_staff
+from flowtask.permissions import access_level, can_work_task, can_write_task, is_manager, is_staff, works_tasks
 from flowtask.realtime import publish_doc_update
 
 PRIORITY_RANK = {"Urgent": 1, "High": 2, "Medium": 3, "Low": 4, "No Priority": 5}
@@ -106,8 +106,8 @@ class FlowTaskTask(Document):
 	def before_insert(self):
 		user = frappe.session.user
 		lvl = access_level(user)
-		if lvl == "requester" or not self.requested_by:
-			# a requester's identity always comes from the session
+		if lvl in ("requester", "worker") or not self.requested_by:
+			# an employee's or a worker's identity always comes from the session
 			self.requested_by = user
 		if not self.rank:
 			self.rank = -time.time()
@@ -252,6 +252,14 @@ class FlowTaskTask(Document):
 			self.status = "To Do"
 		if self.visibility == "Private" and not self.assigned_to:
 			self.assigned_to = frappe.session.user
+		if lvl == "worker" and not self.assigned_to:
+			if self.parent_task:
+				# a step of the worker's own work is theirs
+				self.assigned_to = frappe.session.user
+			else:
+				# nobody chosen: a request, which developers triage from the Inbox like an employee's
+				self.status = "Inbox"
+				self.team = frappe.db.get_single_value("FlowTask Settings", "default_team")
 		if self.status == "Inbox" and self.visibility == "Private":
 			self.status = "To Do"
 		self.assigned_by = frappe.session.user if self.assigned_to and lvl != "requester" else None
@@ -328,7 +336,7 @@ class FlowTaskTask(Document):
 			return
 		if action == "undo_complete" and before == "Done" and self.flags.undo_complete:
 			return  # run_action checked it is the same person, within the window, back to where it was
-		if lvl in ("manager", "developer"):
+		if lvl in ("manager", "developer", "worker"):
 			if after not in STAFF_TRANSITIONS.get(before, set()):
 				frappe.throw(_("A task cannot move from {0} to {1}").format(_(before), _(after)))
 			# an assigned task is moved along by its assignee; the giver and managers may still
@@ -410,7 +418,7 @@ class FlowTaskTask(Document):
 					frappe.throw(_("A personal task stays with its owner"))
 			else:
 				target = access_level(self.assigned_to)
-				if target not in ("manager", "developer"):
+				if target not in ("manager", "developer", "worker"):
 					frappe.throw(_("{0} is not a developer and cannot be assigned").format(self.assigned_to))
 				if self.team and target == "developer" and self.team not in user_teams(self.assigned_to):
 					frappe.throw(
@@ -557,7 +565,8 @@ class FlowTaskTask(Document):
 	def run_action(self, action: str, reason: str | None = None, **values):
 		"""Workflow steps that set system fields. Each checks who may run it."""
 		user = frappe.session.user
-		staff = is_staff(user)
+		# who does tasks (staff and workers); can_write_task and can_work_task decide which ones
+		staff = works_tasks(user)
 		is_requester = user in (self.requested_by, self.owner)
 		self.flags.flowtask_action = action
 		self.flags.status_reason = reason

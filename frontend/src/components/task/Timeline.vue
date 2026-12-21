@@ -17,7 +17,8 @@ import { useProjects } from '@/stores/projects'
 import { useUI } from '@/stores/ui'
 import type { Status, TimelineItem, UserCard } from '@/lib/types'
 
-const props = defineProps<{ task: string }>()
+// internal: whether this user sees the task's internal notes (task.can.internal)
+const props = defineProps<{ task: string; internal?: boolean }>()
 const store = useTasks()
 const session = useSession()
 const projects = useProjects()
@@ -89,7 +90,7 @@ defineExpose({ load, editDirty, cancelEdit })
   <div>
     <div class="mb-3 flex items-center gap-1" role="tablist">
       <button
-        v-for="t in (['all', 'comments', 'history', ...(session.isStaff ? ['notes'] : [])] as const)"
+        v-for="t in (['all', 'comments', 'history', ...(internal ? ['notes'] : [])] as const)"
         :key="t"
         type="button"
         role="tab"

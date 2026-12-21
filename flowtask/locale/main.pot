@@ -2745,3 +2745,6 @@ msgstr ""
 
 msgid "Who gave the task to its assignee. An assigned task is moved along by its assignee; whoever gave it and managers plan it."
 msgstr ""
+
+msgid "Only people who do tasks can do this"
+msgstr ""

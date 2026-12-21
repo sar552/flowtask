@@ -36,13 +36,14 @@ const collapsed = computed(() => !props.mobile && !!session.prefs.sidebar_collap
 interface Item { to: string; label: string; icon: any; count?: number; alert?: boolean }
 const primary = computed<Item[]>(() => {
   const c = counts.c
-  if (!session.isStaff)
+  if (!session.doesWork)
     return [
       { to: '/requests', label: __('My Requests'), icon: FileText, count: c.requests_waiting, alert: !!c.requests_waiting },
       { to: '/activity', label: __('Activity'), icon: Activity },
     ]
   return [
-    { to: '/inbox', label: __('Inbox'), icon: Inbox, count: c.inbox },
+    // the Inbox is the developers' triage; a worker sees only their own tasks
+    ...(session.isStaff ? [{ to: '/inbox', label: __('Inbox'), icon: Inbox, count: c.inbox }] : []),
     { to: '/my', label: __('My Tasks'), icon: ListChecks, count: c.my },
     { to: '/today', label: __('Today'), icon: SunMedium, count: c.today },
     { to: '/upcoming', label: __('Upcoming'), icon: CalendarClock },
@@ -53,12 +54,12 @@ const primary = computed<Item[]>(() => {
   ]
 })
 const secondary = computed<Item[]>(() =>
-  session.isStaff
+  session.doesWork
     ? [
         { to: '/personal', label: __('Personal'), icon: Lock },
         { to: '/requests', label: __('My Requests'), icon: FileText, count: counts.c.requests_waiting },
         { to: '/time', label: __('Time'), icon: Timer },
-        { to: '/reports', label: __('Reports'), icon: BarChart3 },
+        ...(session.isStaff ? [{ to: '/reports', label: __('Reports'), icon: BarChart3 }] : []),
       ]
     : [],
 )
@@ -144,11 +145,11 @@ async function onViewMenu(v: (typeof views.list)[number], action: string) {
         type="button"
         class="flex h-8 w-full items-center gap-2 rounded-md bg-accent px-2.5 font-medium text-on-accent transition-colors hover:bg-accent-hover"
         :class="collapsed && 'justify-center px-0'"
-        :title="session.isStaff ? __('New Task') : __('New Request')"
+        :title="session.doesWork ? __('New Task') : __('New Request')"
         @click="create"
       >
         <Plus class="size-4 shrink-0" />
-        <span v-if="!collapsed" class="flex-1 text-left">{{ session.isStaff ? __('New Task') : __('New Request') }}</span>
+        <span v-if="!collapsed" class="flex-1 text-left">{{ session.doesWork ? __('New Task') : __('New Request') }}</span>
         <Kbd v-if="!collapsed && !mobile" class="!border-white/25 !bg-white/10 !text-on-accent">C</Kbd>
       </button>
     </div>
@@ -213,10 +214,11 @@ async function onViewMenu(v: (typeof views.list)[number], action: string) {
         </ul>
       </section>
 
-      <section v-if="session.isStaff && !collapsed">
+      <!-- a worker cannot create projects: the section shows only when they are a member of one -->
+      <section v-if="(session.isStaff || projects.list.length) && !collapsed">
         <h3 class="group flex h-7 items-center px-2.5 text-meta font-medium text-faint">
           <RouterLink to="/projects" class="flex-1 hover:text-ink" @click="close">{{ __('Projects') }}</RouterLink>
-          <button type="button" class="inline-flex size-6 items-center justify-center rounded text-faint hover:bg-hover hover:text-ink" :aria-label="__('New project')" :title="__('New project')" @click="projectDialog = true"><Plus class="size-3.5" /></button>
+          <button v-if="session.isStaff" type="button" class="inline-flex size-6 items-center justify-center rounded text-faint hover:bg-hover hover:text-ink" :aria-label="__('New project')" :title="__('New project')" @click="projectDialog = true"><Plus class="size-3.5" /></button>
         </h3>
         <ul class="flex flex-col gap-px">
           <li v-for="p in projects.list" :key="p.name">
@@ -226,7 +228,7 @@ async function onViewMenu(v: (typeof views.list)[number], action: string) {
               <span v-if="p.progress?.open" class="text-meta text-faint tabular">{{ p.progress.open }}</span>
             </RouterLink>
           </li>
-          <li v-if="projects.loaded && !projects.list.length">
+          <li v-if="session.isStaff && projects.loaded && !projects.list.length">
             <button type="button" class="flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-faint hover:bg-hover hover:text-ink" @click="projectDialog = true"><Plus class="size-3.5" />{{ __('Create a project') }}</button>
           </li>
         </ul>

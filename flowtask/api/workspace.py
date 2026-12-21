@@ -6,7 +6,16 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from flowtask.permissions import CLOSED_STATUSES, OPEN_STATUSES, access_level, is_manager, is_staff, staff_users
+from flowtask.permissions import (
+	CLOSED_STATUSES,
+	OPEN_STATUSES,
+	access_level,
+	can_see_internal,
+	is_manager,
+	is_staff,
+	staff_users,
+	works_tasks,
+)
 
 PROJECT_FIELDS = ("project_name", "description", "icon", "color", "project_owner", "team", "visibility", "start_date", "target_date")
 
@@ -29,7 +38,9 @@ def _require_manager():
 
 @frappe.whitelist()
 def list_projects(include_archived: int = 0, archived_only: int = 0):
-	_require_staff()
+	# a worker lists the projects they are a member of (project_query_conditions)
+	if not works_tasks():
+		_require_staff()
 	if cint(archived_only):
 		filters = {"archived": 1}
 	else:
@@ -186,7 +197,7 @@ def save_settings(values):
 def people(q: str = "", purpose: str = "assign", task: str | None = None, limit: int = 12):
 	"""People pickers.
 
-	assign: developers and managers (inside the task's team when it has one).
+	assign: developers, managers and workers (developers from the task's team when it has one).
 	follow/mention: anyone with a FlowTask role who may read the task (internal-note mentions: staff only).
 	Only developers and managers add followers, so an employee's follow search is empty.
 	Employees must type at least two letters, so the picker never lists the whole company.
@@ -208,11 +219,12 @@ def people(q: str = "", purpose: str = "assign", task: str | None = None, limit:
 	if task:
 		doc = _load(task)  # a hidden task answers like a missing one
 	if purpose in ("assign", "note"):
-		staff = staff_users()
+		# workers are given tasks too; a team limits only which developers are offered
+		staff = staff_users(workers=True)
 		candidates = list(staff)
 		if purpose == "assign" and doc is not None and doc.get("team"):
 			members = team_people(doc.get("team"))
-			candidates = [u for u, level in staff.items() if level == "manager" or u in members]
+			candidates = [u for u, level in staff.items() if level != "developer" or u in members]
 	else:
 		candidates = list(
 			set(
@@ -236,7 +248,7 @@ def people(q: str = "", purpose: str = "assign", task: str | None = None, limit:
 		# stop as soon as the picker is full instead of checking up to 200 people per keystroke
 		readable = []
 		for n in names:
-			if can_read_task(doc, n):
+			if can_read_task(doc, n) and (purpose != "note" or can_see_internal(doc, n)):
 				readable.append(n)
 				if len(readable) >= limit:
 					break

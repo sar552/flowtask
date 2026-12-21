@@ -8,7 +8,7 @@ from frappe import _
 from frappe.utils import cint, get_datetime
 
 from flowtask import notify as nt
-from flowtask.permissions import access_level, can_read_task, is_staff
+from flowtask.permissions import access_level, can_read_task, can_see_internal, works_tasks
 
 MENTION = re.compile(r"@\[[^\]\n]{1,80}\]\(([^)\s]{1,140})\)")
 
@@ -38,7 +38,7 @@ def post_comment(task, content: str, notify_event: str | None = "comment", inter
 	doc.insert()
 
 	actor = frappe.session.user
-	mentioned = [u for u in people if u != actor and can_read_task(task, u) and (not internal or is_staff(u))]
+	mentioned = [u for u in people if u != actor and can_read_task(task, u) and (not internal or can_see_internal(task, u))]
 	if mentioned:
 		nt.notify(task, "mention", mentioned, staff_only=internal)
 	if notify_event:
@@ -57,9 +57,11 @@ def add_comment(task: str, content: str = "", internal: int = 0, files: int = 0)
 	if not access_level():
 		frappe.throw(_("You do not have access to FlowTask"), frappe.PermissionError)
 	internal = bool(int(internal or 0))
-	if internal and not is_staff():
+	if internal and not works_tasks():
 		frappe.throw(_("Only developers can write internal notes"), frappe.PermissionError)
 	doc_task = _task(task)
+	if internal and not can_see_internal(doc_task):
+		frappe.throw(_("Only developers can write internal notes"), frappe.PermissionError)
 	content = (content or "").strip()
 	user = frappe.session.user
 	replying = (
@@ -112,7 +114,7 @@ def timeline(task: str):
 
 	On a very long thread the newest items are kept and `truncated` says that older ones exist."""
 	doc = _task(task)
-	staff = is_staff()
+	staff = can_see_internal(doc)
 	items = []
 	truncated = False
 	sources = [
@@ -191,7 +193,7 @@ def activity_feed(start: int = 0, limit: int = 40, mine: int = 0, before: str | 
 		limit=window + 1,
 	):
 		items.append({"kind": "comment", **row})
-	if is_staff():
+	if works_tasks():  # a worker's rows are limited to the tasks they do or gave by the query rules
 		for row in frappe.get_list(
 			"FlowTask Internal Note",
 			filters=filters,

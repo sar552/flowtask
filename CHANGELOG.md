@@ -4,6 +4,14 @@ All notable changes to FlowTask. Dates are when the version was built.
 
 ## Unreleased
 
+- New role **FlowTask Worker** for workers who are given tasks. A worker does their own tasks like
+  a developer (accept, statuses, complete, timer, checklist, subtasks) and gives tasks to any
+  developer, manager or worker, but sees only their own tasks: given to them, given or written by
+  them, followed, personal, and the projects they are a member of. No Inbox, Reports, Teams or
+  workspace Settings. A worker's task without an assignee is a request that lands in the Inbox.
+  Internal notes show on the tasks a worker does or gave, never where they only asked. The sidebar,
+  phone tab bar (My Tasks, Today) and command palette follow the role; the role is created on
+  migrate.
 - An assigned task belongs to its assignee: only they accept it, change its status, complete and
   reopen it. Whoever gave it (new field **Assigned By**), its author and requester and managers
   plan it (reassign, dates, priority, text) and may cancel it; other developers read and comment

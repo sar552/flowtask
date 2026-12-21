@@ -48,8 +48,9 @@ bench --site <site> clear-cache
 
 Then:
 
-1. Give people a role: **FlowTask Requester** for employees, **FlowTask Developer** for the people
-   who do the work, **FlowTask Manager** for whoever plans and configures it.
+1. Give people a role: **FlowTask Requester** for employees, **FlowTask Worker** for workers who
+   are given tasks (they see only their own), **FlowTask Developer** for the people who do the
+   work, **FlowTask Manager** for whoever plans and configures it. Migrate creates the Worker role.
 2. As a manager, open **Settings** in FlowTask and set the **default assignee**. New requests
    notify that person. If the request belongs to a team, the team's own default assignee comes
    first, then this setting, then the team's members. Without any of these, every user with the

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Activity, Bell, FileText, Inbox, ListChecks, Menu, Plus } from '@lucide/vue'
+import { Activity, Bell, FileText, Inbox, ListChecks, Menu, Plus, SunMedium } from '@lucide/vue'
 import { __ } from '@/lib/i18n'
 import { useSession } from '@/stores/session'
 import { useCounts } from '@/stores/counts'
@@ -19,6 +19,11 @@ const tabs = computed(() =>
     ? [
         { to: '/inbox', label: __('Inbox'), icon: Inbox, count: counts.c.inbox },
         { to: '/my', label: __('My Tasks'), icon: ListChecks, count: counts.c.my },
+      ]
+    : session.isWorker
+    ? [
+        { to: '/my', label: __('My Tasks'), icon: ListChecks, count: counts.c.my },
+        { to: '/today', label: __('Today'), icon: SunMedium, count: counts.c.today },
       ]
     : [
         { to: '/requests', label: __('Requests'), icon: FileText, count: counts.c.requests_waiting },

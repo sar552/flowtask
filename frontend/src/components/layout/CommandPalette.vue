@@ -71,15 +71,15 @@ function go(path: string) {
 
 const commands = computed<Hit[]>(() => {
   const out: Hit[] = [
-    { id: 'create', label: session.isStaff ? __('Create task') : __('New Request'), hint: 'C', icon: Plus, run: () => ((ui.palette = false), ui.openCreate()) },
+    { id: 'create', label: session.doesWork ? __('Create task') : __('New Request'), hint: 'C', icon: Plus, run: () => ((ui.palette = false), ui.openCreate()) },
   ]
-  const pages: [string, string, any][] = session.isStaff
+  const pages: [string, string, any][] = session.doesWork
     ? [
-        ['/inbox', __('Inbox'), Inbox], ['/my', __('My Tasks'), ListChecks], ['/today', __('Today'), SunMedium],
+        ...(session.isStaff ? [['/inbox', __('Inbox'), Inbox] as [string, string, any]] : []), ['/my', __('My Tasks'), ListChecks], ['/today', __('Today'), SunMedium],
         ['/upcoming', __('Upcoming'), CalendarClock], ['/overdue', __('Overdue'), CircleAlert], ['/tasks', __('All Tasks'), Layers],
         ['/calendar', __('Calendar'), Calendar], ['/activity', __('Activity'), Activity], ['/personal', __('Personal'), Lock],
         ['/requests', __('My Requests'), FileText], ['/projects', __('Projects'), FolderKanban], ['/time', __('Time'), Timer],
-        ['/reports', __('Reports'), BarChart3], ['/settings', __('Settings'), Settings],
+        ...(session.isStaff ? [['/reports', __('Reports'), BarChart3] as [string, string, any]] : []), ['/settings', __('Settings'), Settings],
       ]
     : [['/requests', __('My Requests'), FileText], ['/activity', __('Activity'), Activity], ['/settings', __('Settings'), Settings]]
   for (const [path, label, icon] of pages) out.push({ id: 'go' + path, label: __('Go to {0}', label), icon, run: () => go(path) })

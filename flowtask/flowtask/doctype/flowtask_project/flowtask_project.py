@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from flowtask.permissions import is_staff
+from flowtask.permissions import is_staff, works_tasks
 
 
 class FlowTaskProject(Document):
@@ -23,7 +23,7 @@ class FlowTaskProject(Document):
 		rows = []
 		for row in self.members:
 			if row.user and row.user not in seen:
-				if not is_staff(row.user):
+				if not works_tasks(row.user):  # workers may be members: they see the project's tasks given to them
 					frappe.throw(_("{0} is not a developer or manager").format(row.user))
 				seen.add(row.user)
 				rows.append(row)

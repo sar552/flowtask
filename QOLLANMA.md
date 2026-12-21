@@ -112,6 +112,23 @@ yuborish mumkin. Ovozli xabarlar vazifa va izoh ichida pleer bilan eshitiladi.
 Ish tugagach **«Yakunlash»** ni bosing. Xodim qayta ochishni so'rasa, vazifada belgi chiqadi:
 **«Qayta ochish»** bilan vazifa yana ishga qaytadi. Oldingi bajarilish tarixi saqlanib qoladi.
 
+### Xodim roli (ishchilar uchun)
+
+Ishchilarga ham vazifa beriladi. Ularga Desk'da **FlowTask Worker** rolini bering
+(foydalanuvchi sahifasi → **Roles** → belgilang → **Save**).
+
+- Xodim **faqat o'z vazifalarini** ko'radi: o'ziga berilgan, o'zi bergan yoki yozgan, kuzatuvchi
+  bo'lgan va shaxsiy vazifalar. Kiruvchi, boshqalarning vazifalari, hisobotlar va sozlamalar
+  unda yo'q.
+- O'ziga berilgan vazifani **dasturchidek** bajaradi: qabul qiladi, «Jarayonda» qiladi, nazorat
+  ro'yxatini belgilaydi, taymerni yoqadi va «Yakunlash» ni bosadi.
+- O'zi ham **vazifa yozib**, uni boshqa xodimga, dasturchiga yoki rahbarga bera oladi. Masalan,
+  sex boshlig'i ustaga «Ertaga 5 ta oynani o'rnat» deb beradi. Vazifani faqat usta yakunlaydi,
+  sex boshlig'i muddatini o'zgartira yoki bekor qila oladi.
+- Mas'ul tanlanmasa, vazifa **so'rov** bo'lib Kiruvchi'ga tushadi va dasturchilar taqsimlaydi.
+- Ichki eslatmalarni xodim faqat o'zi bajarayotgan yoki o'zi bergan vazifada ko'radi.
+- Telefonda pastki menyuda «Vazifalarim» va «Bugun» bor.
+
 ### Loyihalar
 
 **«Yangi loyiha»** oynasida nom, belgi, rang, tavsif, boshlanish va tugash sanasi, egasi, jamoa,

@@ -15,9 +15,9 @@ from flowtask.tests.sandbox import sandbox
 def main(site: str, pattern: str | None = None) -> int:
 	with sandbox(site, test_mode=True):
 		suite = unittest.TestSuite()
-		from flowtask.tests import test_fixes, test_workflow
+		from flowtask.tests import test_fixes, test_worker, test_workflow
 
-		for module in (test_workflow, test_fixes):
+		for module in (test_workflow, test_fixes, test_worker):
 			for test in _flatten(unittest.defaultTestLoader.loadTestsFromModule(module)):
 				if not pattern or any(p in test.id() for p in pattern.split("|")):
 					suite.addTest(test)

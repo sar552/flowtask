@@ -39,6 +39,7 @@ Nobody sees FlowTask until they have a role. Assign one of these in Desk (**User
 | Role | Who | Desk access |
 |---|---|---|
 | **FlowTask Requester** | Every employee who sends requests | Not needed (works for website users too) |
+| **FlowTask Worker** | Workers who are given tasks; they see only their own tasks | Yes |
 | **FlowTask Developer** | People who do the work | Yes |
 | **FlowTask Manager** | Leads who assign work, manage teams and settings | Yes |
 
