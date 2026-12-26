@@ -6,7 +6,7 @@ import Popover from '@/components/ui/Popover.vue'
 import { addDays, dueLabel, formatDay, isOverdue, nearDayName, useToday, weekday } from '@/lib/dates'
 import { __ } from '@/lib/i18n'
 
-const props = defineProps<{ date?: string | null; disabled?: boolean; status?: string; showEmpty?: boolean; label?: string; bulk?: boolean; promptEmpty?: boolean; noOverdue?: boolean }>()
+const props = defineProps<{ date?: string | null; disabled?: boolean; status?: string; showEmpty?: boolean; label?: string; bulk?: boolean; promptEmpty?: boolean; noOverdue?: boolean; emptyText?: string }>()
 const emit = defineEmits<{ change: [date: string | null] }>()
 const pop = ref<InstanceType<typeof Popover> | null>(null)
 const todayRef = useToday()
@@ -39,7 +39,7 @@ const overdue = computed(() => !props.noOverdue && isOverdue(props.date, props.s
           :class="overdue ? 'text-danger' : date ? 'text-muted' : 'text-faint'"
           :aria-label="(label || __('Due date')) + ': ' + (date ? formatDay(date) : __('No date'))"
         >
-          <EmptyValue v-if="!date && promptEmpty" :disabled="disabled" />
+          <EmptyValue v-if="!date && promptEmpty" :disabled="disabled" :text="emptyText" />
           <template v-else>
             <CalendarDays class="size-3.5" aria-hidden="true" />
             {{ date ? dueLabel(date) : __('No date') }}

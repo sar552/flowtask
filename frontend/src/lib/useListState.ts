@@ -14,6 +14,11 @@ const LIST_KEYS = ['status', 'priority', 'task_type', 'project', 'assigned_to', 
 const FLAG_KEYS = ['overdue', 'completed', 'archived'] as const
 const DATE_KEYS = ['created_from', 'created_to', 'due_from', 'due_to'] as const
 
+/** The layout a page shows when its URL names none: All Tasks opens as the board (the owner, 2026-12-26). */
+export function defaultLayout(path: string): ListState['layout'] {
+  return path === '/tasks' ? 'board' : 'list'
+}
+
 /** A list page's state as its URL describes it (also used to update a saved view from the screen). */
 export function parseListQuery(q: LocationQuery, defaults: Partial<ListState> = {}): ListState {
     const filters: Filters = {}
@@ -28,7 +33,7 @@ export function parseListQuery(q: LocationQuery, defaults: Partial<ListState> = 
       search: typeof q.q === 'string' ? q.q : '',
       sort: typeof q.sort === 'string' ? q.sort : defaults.sort || '',
       group: typeof q.group === 'string' ? q.group : defaults.group || 'none',
-      layout: q.layout === 'board' ? 'board' : defaults.layout || 'list',
+      layout: q.layout === 'board' || q.layout === 'list' ? q.layout : defaults.layout || 'list',
       filters,
     }
 }

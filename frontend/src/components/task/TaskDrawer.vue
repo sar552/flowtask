@@ -44,7 +44,7 @@ useShortcuts({
     <aside
       v-if="name"
       ref="panel"
-      class="fixed inset-0 z-30 flex flex-col bg-canvas md:inset-y-0 md:right-0 md:left-auto md:w-[min(680px,58vw)] md:min-w-[560px] md:border-l md:border-line md:shadow-[-16px_0_40px_-24px_rgb(0_0_0/0.25)]"
+      class="fixed inset-0 z-30 flex flex-col bg-canvas md:inset-y-0 md:right-0 md:left-auto md:w-[min(920px,72vw)] md:min-w-[560px] md:border-l md:border-line md:shadow-[-16px_0_40px_-24px_rgb(0_0_0/0.25)]"
       :aria-label="name"
       tabindex="-1"
     >

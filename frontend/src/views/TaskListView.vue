@@ -10,7 +10,7 @@ import BulkBar from '@/components/task/BulkBar.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import Btn from '@/components/ui/Btn.vue'
 import { __ } from '@/lib/i18n'
-import { useListState } from '@/lib/useListState'
+import { defaultLayout, useListState } from '@/lib/useListState'
 import { INBOX_COLUMNS, useColumns } from '@/lib/columns'
 import { useTaskList, type ListQuery } from '@/lib/useTaskList'
 import { useViews } from '@/stores/views'
@@ -45,7 +45,8 @@ const ui = useUI()
 const views = useViews()
 const cfg = computed(() => CONFIG[String(route.meta.view || 'all')])
 const columns = useColumns(cfg.value.view, cfg.value.columns)
-const { state, search, activeFilters, clear } = useListState({ group: cfg.value.group, sort: cfg.value.sort || '', layout: 'list' })
+// All Tasks opens as the board (the owner, 2026-12-26); the list stays one click away, as ?layout=list
+const { state, search, activeFilters, clear } = useListState({ group: cfg.value.group, sort: cfg.value.sort || '', layout: defaultLayout(route.path) })
 const selected = ref<string[]>([])
 const query = computed<ListQuery>(() => ({ view: cfg.value.view, filters: state.filters, search: search.value, sort: state.sort }))
 const list = useTaskList(query)

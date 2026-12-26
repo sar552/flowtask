@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { call } from '@/lib/api'
 import { __ } from '@/lib/i18n'
 import { useUI } from './ui'
+import { defaultLayout } from '@/lib/useListState'
 import type { Filters } from '@/lib/types'
 
 export interface SavedView {
@@ -93,14 +94,17 @@ export const useViews = defineStore('views', () => {
     if (q.search) query.q = q.search
     if (q.sort) query.sort = q.sort
     if (q.group && q.group !== 'none') query.group = q.group
-    if (v.view_type === 'board') query.layout = 'board'
+    const path = q.route && q.route.startsWith('/') ? q.route : '/tasks'
+    // said only where it differs from what the page shows anyway, or the view never highlights
+    const layout = v.view_type === 'board' ? 'board' : 'list'
+    if (layout !== defaultLayout(path)) query.layout = layout
     for (const [k, val] of Object.entries(q.filters || {})) {
       if (Array.isArray(val) && val.length) query[k] = val.join(',')
       else if (val === true) query[k] = '1'
       else if (val === false && k === 'completed') query[k] = '0'
       else if (typeof val === 'string' && val) query[k] = val
     }
-    return { path: q.route && q.route.startsWith('/') ? q.route : '/tasks', query }
+    return { path, query }
   }
 
   return { list, load, remove, toggleFavorite, rename, move, updateQuery, link }

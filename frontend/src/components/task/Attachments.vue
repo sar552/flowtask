@@ -63,7 +63,9 @@ async function remove(f: FileInfo) {
     ui.error(e)
   }
 }
-defineExpose({ send })
+/** browse: the panel's "+ File" button; uploading: the hidden empty section shows while files go up */
+const uploading = computed(() => uploads.items.value.length > 0)
+defineExpose({ send, browse: () => input.value?.click(), uploading })
 </script>
 
 <template>

@@ -8,7 +8,7 @@ import { PRIORITIES } from '@/lib/meta'
 import { __ } from '@/lib/i18n'
 import type { Priority } from '@/lib/types'
 
-const props = defineProps<{ priority?: Priority | null; disabled?: boolean; showLabel?: boolean; bulk?: boolean; promptEmpty?: boolean }>()
+const props = defineProps<{ priority?: Priority | null; disabled?: boolean; showLabel?: boolean; bulk?: boolean; promptEmpty?: boolean; emptyText?: string }>()
 const emit = defineEmits<{ change: [p: Priority] }>()
 const pop = ref<InstanceType<typeof Popover> | null>(null)
 const options = computed<MenuOption[]>(() => PRIORITIES.map((p) => ({ value: p, label: __(p), icon: () => h(PriorityIcon, { priority: p }) })))
@@ -23,7 +23,7 @@ function pick(v: string) {
     <template #trigger>
       <slot>
         <button type="button" :disabled="disabled" class="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-13 hover:bg-hover disabled:hover:bg-transparent" :aria-label="__('Priority') + ': ' + __(priority || 'No Priority')">
-          <EmptyValue v-if="promptEmpty && (!priority || priority === 'No Priority')" :disabled="disabled" />
+          <EmptyValue v-if="promptEmpty && (!priority || priority === 'No Priority')" :disabled="disabled" :text="emptyText" />
           <template v-else>
             <PriorityIcon :priority="priority" />
             <span v-if="showLabel" :class="!priority || priority === 'No Priority' ? 'text-faint' : ''">{{ __(priority || 'No Priority') }}</span>

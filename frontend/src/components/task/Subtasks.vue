@@ -24,6 +24,9 @@ function rights(s: Task) {
   return { status: row.status, can_work: row.can_work, can_write: row.can_write }
 }
 const title = ref('')
+const addInput = ref<HTMLInputElement | null>(null)
+/** the panel's "+ Subtask" button opens the list with the cursor here */
+defineExpose({ focus: () => addInput.value?.focus() })
 const busy = ref(false)
 
 async function add() {
@@ -65,7 +68,7 @@ async function setStatus(name: string, status: any) {
     </ul>
     <form v-if="editable" class="mt-1 flex items-center gap-2 px-1" @submit.prevent="add">
       <Plus class="size-4 text-faint" aria-hidden="true" />
-      <input v-model="title" :disabled="busy" :placeholder="__('Add a subtask')" :aria-label="__('Add a subtask')" class="h-8 flex-1 bg-transparent text-body outline-none placeholder:text-faint" />
+      <input ref="addInput" v-model="title" :disabled="busy" :placeholder="__('Add a subtask')" :aria-label="__('Add a subtask')" class="h-8 flex-1 bg-transparent text-body outline-none placeholder:text-faint" />
     </form>
   </div>
 </template>

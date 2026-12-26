@@ -2753,3 +2753,22 @@ msgstr "Кто поручил задачу ответственному. Ста�
 
 msgid "Only people who do tasks can do this"
 msgstr "Это могут делать только те, кто выполняет задачи"
+
+msgid "Subtask"
+msgstr "Подзадача"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Details"
+msgstr "Подробнее"
+
+msgid "Hide empty fields"
+msgstr "Скрыть пустые поля"
+
+msgid "1 more field"
+msgstr "Ещё 1 поле"
+
+#, python-brace-format
+msgid "{0} more fields"
+msgstr "Ещё полей: {0}"

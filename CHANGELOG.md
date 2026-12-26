@@ -4,6 +4,15 @@ All notable changes to FlowTask. Dates are when the version was built.
 
 ## Unreleased
 
+- All Tasks opens as the board. The list is one click away and keeps `?layout=list` in the link; a
+  view saved as a list still opens as a list.
+- The task panel reads work first. On a wide panel (the drawer, now up to 920 px, and the task page)
+  the work sits on the left (title, actions, description, lists, comments) and the fields in a column
+  on the right. On a narrow panel (phones, small laptops) the main fields are a row of pills under the
+  actions and the rest folds under **Details**. Organize fields left empty (start date, estimate,
+  project, team, followers, tags) stay out of sight until **N more fields** is pressed; this device
+  remembers the choice. Empty checklist, subtask and attachment sections give way to one row of small
+  **+ Checklist / + Subtask / + File** buttons. The description sits in a box right under the actions.
 - New role **FlowTask Worker** for workers who are given tasks. A worker does their own tasks like
   a developer (accept, statuses, complete, timer, checklist, subtasks) and gives tasks to any
   developer, manager or worker, but sees only their own tasks: given to them, given or written by

@@ -2753,3 +2753,22 @@ msgstr "Vazifani mas'ulga kim bergani. Berilgan vazifaning holatini faqat mas'ul
 
 msgid "Only people who do tasks can do this"
 msgstr "Buni faqat vazifa bajaradigan xodimlar qila oladi"
+
+msgid "Subtask"
+msgstr "Kichik vazifa"
+
+msgid "File"
+msgstr "Fayl"
+
+msgid "Details"
+msgstr "Batafsil"
+
+msgid "Hide empty fields"
+msgstr "Bo'sh maydonlarni yashirish"
+
+msgid "1 more field"
+msgstr "Yana 1 ta maydon"
+
+#, python-brace-format
+msgid "{0} more fields"
+msgstr "Yana {0} ta maydon"

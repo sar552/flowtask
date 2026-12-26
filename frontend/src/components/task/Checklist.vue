@@ -8,6 +8,9 @@ import type { ChecklistItem } from '@/lib/types'
 const props = defineProps<{ task: string; items: ChecklistItem[]; editable: boolean }>()
 const store = useTasks()
 const adding = ref('')
+const addInput = ref<HTMLInputElement | null>(null)
+/** the panel's "+ Checklist" button opens the list with the cursor here */
+defineExpose({ focus: () => addInput.value?.focus() })
 const done = computed(() => props.items.filter((i) => i.done).length)
 
 function save(items: ChecklistItem[]) {
@@ -52,7 +55,7 @@ function add() {
     </ul>
     <form v-if="editable" class="mt-1 flex items-center gap-2 px-1" @submit.prevent="add">
       <Plus class="size-4 text-faint" aria-hidden="true" />
-      <input v-model="adding" :placeholder="__('Add an item')" class="h-8 flex-1 bg-transparent text-body outline-none placeholder:text-faint" :aria-label="__('Add an item')" />
+      <input ref="addInput" v-model="adding" :placeholder="__('Add an item')" class="h-8 flex-1 bg-transparent text-body outline-none placeholder:text-faint" :aria-label="__('Add an item')" />
     </form>
   </div>
 </template>

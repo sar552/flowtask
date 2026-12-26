@@ -102,6 +102,8 @@ test('32-step business workflow with five users', async ({ browser }, testInfo) 
   await test.step('13. Project, priority High and a due date', async () => {
     await box(dev.page).getByRole('button', { name: /^Priority:/ }).click()
     await dev.page.getByRole('option', { name: /High/ }).click()
+    // the empty Organize fields wait behind "N more fields" (2026-12-27)
+    await box(dev.page).getByRole('button', { name: /more fields?$/ }).click()
     await box(dev.page).getByRole('button', { name: 'Project', exact: true }).click()
     await dev.page.getByRole('option', { name: projectName }).click()
     await box(dev.page).getByRole('button', { name: /^Due date:/ }).click()
@@ -154,11 +156,14 @@ test('32-step business workflow with five users', async ({ browser }, testInfo) 
   })
 
   await test.step('21–22. Checklist of three, two subtasks; the checklist is completed', async () => {
+    // empty lists are small buttons until pressed (2026-12-27)
+    await box(dev.page).getByRole('button', { name: 'Checklist', exact: true }).click()
     for (const item of ['Reproduce the error', 'Fix it', 'Test it']) {
       await box(dev.page).getByRole('textbox', { name: 'Add an item' }).fill(item)
       await box(dev.page).getByRole('textbox', { name: 'Add an item' }).press('Enter')
       await expect(dev.page.getByText(item, { exact: true })).toBeVisible()
     }
+    await box(dev.page).getByRole('button', { name: 'Subtask', exact: true }).click()
     for (const sub of ['Check the server log', 'Answer the customer']) {
       await box(dev.page).getByRole('textbox', { name: 'Add a subtask' }).fill(sub)
       await box(dev.page).getByRole('textbox', { name: 'Add a subtask' }).press('Enter')

@@ -185,6 +185,18 @@ describe('board layout from the URL', () => {
     const calls = await openList('all', '/tasks?layout=board')
     expect(calls.map((c) => c[0])).toContain('tasks.board')
   })
+
+  // The owner, 2026-12-26: "default view shu tursin doim" — All Tasks opens as the board.
+  it('opens All Tasks as the board when the URL names no layout', async () => {
+    const calls = await openList('all', '/tasks')
+    expect(calls.map((c) => c[0])).toContain('tasks.board')
+  })
+
+  it('opens the All Tasks list when the URL says layout=list', async () => {
+    const calls = await openList('all', '/tasks?layout=list')
+    expect(calls.find((c) => c[0] === 'tasks.board')).toBeUndefined()
+    expect(calls).toContainEqual(['tasks.list_tasks', 'all'])
+  })
 })
 
 describe('type scale', () => {

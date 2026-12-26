@@ -11,7 +11,7 @@ import { useTasks } from '@/stores/tasks'
 import { useSession } from '@/stores/session'
 import type { UserCard } from '@/lib/types'
 
-const props = withDefaults(defineProps<{ user?: string | null; disabled?: boolean; showLabel?: boolean; promptEmpty?: boolean; purpose?: string; task?: string; allowNone?: boolean; bulk?: boolean }>(), {
+const props = withDefaults(defineProps<{ user?: string | null; disabled?: boolean; showLabel?: boolean; promptEmpty?: boolean; purpose?: string; task?: string; allowNone?: boolean; bulk?: boolean; emptyText?: string }>(), {
   purpose: 'assign',
   allowNone: true,
 })
@@ -55,7 +55,7 @@ function pick(v: string) {
     <template #trigger>
       <slot :card="card">
         <button type="button" :disabled="disabled" class="inline-flex min-w-0 items-center gap-1.5 rounded-md px-1 py-0.5 text-13 hover:bg-hover disabled:hover:bg-transparent" :aria-label="__('Assignee') + ': ' + (card?.full_name || __('Unassigned'))">
-          <EmptyValue v-if="!user && promptEmpty" :disabled="disabled" />
+          <EmptyValue v-if="!user && promptEmpty" :disabled="disabled" :text="emptyText" />
           <template v-else>
             <Avatar v-if="user" :user="card" :name="user" :size="20" />
             <span v-else class="inline-flex size-5 items-center justify-center rounded-full border border-dashed border-line-strong text-faint"><UserRound class="size-3" /></span>

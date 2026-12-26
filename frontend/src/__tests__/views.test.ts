@@ -94,9 +94,43 @@ describe('saved views', () => {
     expect(save[1]).toMatchObject({ name: 'SV-1', values: { query: { route: '/tasks', filters: { task_type: ['Bug'], status: ['In Progress'] } } } })
   })
 
+  it('a view updated on the All Tasks board becomes a board view', async () => {
+    // no layout in the URL of All Tasks means the board (2026-12-26)
+    const { w } = await mountSidebar('/tasks?task_type=Bug&status=In%20Progress')
+    await pick(w, 'Bugs', 'Update with current filters')
+    const save = api.call.mock.calls.find(([m]) => m === 'account.save_view')!
+    expect(save[1].values.view_type).toBe('board')
+  })
+
   it('stays highlighted when the URL lists the same filters in another order', async () => {
-    const { w } = await mountSidebar('/tasks?status=To%20Do&task_type=Bug')
+    // a list view of All Tasks: the URL says layout=list since the page opens as the board (2026-12-26)
+    const { w } = await mountSidebar('/tasks?status=To%20Do&task_type=Bug&layout=list')
     const link = w.findAll('a').find((a: any) => a.text().includes('Bugs'))!
     expect(link.classes()).toContain('bg-hover')
+  })
+})
+
+describe('a saved view keeps its layout', () => {
+  // All Tasks opens as the board by default (2026-12-26), so a view saved as a list must say so.
+  it('opens a saved list view of All Tasks as the list, and its board view as the page itself', async () => {
+    const { views } = await mountSidebar('/tasks')
+    expect(views.link({ ...view('SV-1', 'Bugs', 0), view_type: 'list' } as any).query.layout).toBe('list')
+    // the page drops layout=board from its URL (its default), so the link must not carry it or it never highlights
+    expect(views.link({ ...view('SV-2', 'Board', 1), view_type: 'board' } as any).query.layout).toBeUndefined()
+    expect(views.link({ ...view('SV-4', 'P board', 3, { route: '/projects/P-0001' }), view_type: 'board' } as any).query.layout).toBe('board')
+  })
+
+  it('highlights a board view of All Tasks on the board', async () => {
+    const { w, views } = await mountSidebar('/tasks?task_type=Bug&status=To%20Do')
+    views.list[0].view_type = 'board'
+    await flushPromises()
+    const link = w.findAll('a').find((a: any) => a.text().includes('Bugs'))!
+    expect(link.classes()).toContain('bg-hover')
+  })
+
+  it('adds no layout to a list view of a page that is a list anyway', async () => {
+    // My Tasks drops layout=list from its URL (its default), so the link must not carry it or it never highlights
+    const { views } = await mountSidebar('/tasks')
+    expect(views.link({ ...view('SV-3', 'Mine', 2, { route: '/my' }), view_type: 'list' } as any).query.layout).toBeUndefined()
   })
 })

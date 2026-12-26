@@ -20,7 +20,8 @@ test('a card dragged to In Progress keeps that status after a reload', async ({ 
 
   await page.reload()
   await expect(page.locator('[data-status="In Progress"] [data-card]', { hasText: title })).toBeVisible()
-  await page.goto('/flowtask/tasks')
+  // All Tasks opens as the board (2026-12-27); the list is asked for
+  await page.goto('/flowtask/tasks?layout=list')
   await expect(page.locator('[data-task]', { hasText: title }).getByRole('button', { name: 'Status: In Progress' })).toBeVisible()
   await page.goto(`/flowtask/task/${task.name}`)
   await expect(page.getByRole('button', { name: 'Status: In Progress' }).first()).toBeVisible()

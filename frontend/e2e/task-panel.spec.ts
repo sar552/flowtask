@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test'
 import { api, login, shot, unique } from './helpers'
 
-// The task panel: fields top to bottom in three named groups; empty values read "+ Choose";
-// the start date and the estimate are picked from menus, and both survive a reload.
+// The task panel: fields in three named groups in the side column; empty Organize fields wait behind
+// "N more fields" (2026-12-27); empty values read "+ Choose"; the start date and the estimate are picked
+// from menus, and both survive a reload.
 test('task panel fields are grouped and the planning fields are kept', async ({ page }, testInfo) => {
   await login(page, 'dev_a')
   const task = await api(page, 'tasks.create_task', { values: { title: unique('E2E panel'), status: 'To Do', task_type: 'Bug' } })
   await page.goto(`/flowtask/tasks?task=${task.name}`)
   const panel = page.getByRole('dialog').or(page.locator('aside')).filter({ has: page.locator('[data-prop-group]') }).first()
   await expect(panel.locator('[data-prop-group] h3')).toHaveText(['Work', 'Request', 'Organize'])
-  await expect(panel.locator('[data-prop-group]').first().locator('dt')).toHaveText(['Status', 'Assignee', 'Priority', 'Due date', 'Start date', 'Estimate'])
+  await expect(panel.locator('[data-prop-group]').first().locator('dt')).toHaveText(['Status', 'Assignee', 'Priority', 'Due date'])
+  await panel.getByRole('button', { name: /more fields?$/ }).click()
 
   const start = panel.getByRole('button', { name: /^Start date:/ })
   const estimate = panel.getByRole('button', { name: /^Estimate:/ })

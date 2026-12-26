@@ -43,8 +43,9 @@ test('Task panel: drop a file, view pictures full screen, download the original'
   const task = await api(page, 'tasks.create_task', { values: { title: unique('E2E pictures') } })
   await page.goto(`/flowtask/my?task=${task.name}`)
   const panel = page.getByRole('complementary', { name: task.name })
-  const area = panel.locator('div.rounded-md').filter({ has: page.getByRole('button', { name: 'Attach files' }) }).first()
-  await dropFiles(area, [files.png('first.png', [91, 91, 214]), files.png('second.png', [217, 119, 6])])
+  // a task with no files shows no attachments section: files dropped anywhere on the panel are attached
+  await expect(panel.getByRole('button', { name: 'File', exact: true })).toBeVisible()
+  await dropFiles(panel.getByRole('textbox', { name: 'Title' }), [files.png('first.png', [91, 91, 214]), files.png('second.png', [217, 119, 6])])
   await expect(panel.getByRole('button', { name: 'View first.png' })).toBeVisible({ timeout: 20_000 })
   await expect(panel.getByRole('button', { name: 'View second.png' })).toBeVisible()
 

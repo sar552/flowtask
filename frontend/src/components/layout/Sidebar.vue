@@ -13,7 +13,7 @@ import Kbd from '@/components/ui/Kbd.vue'
 import ProjectDialog from './ProjectDialog.vue'
 import ProjectIcon from './ProjectIcon.vue'
 import { __ } from '@/lib/i18n'
-import { parseListQuery } from '@/lib/useListState'
+import { defaultLayout, parseListQuery } from '@/lib/useListState'
 import { useSession } from '@/stores/session'
 import { useProjects } from '@/stores/projects'
 import { useCounts } from '@/stores/counts'
@@ -106,7 +106,7 @@ async function onViewMenu(v: (typeof views.list)[number], action: string) {
   else if (action === 'delete') views.remove(v.name).catch(() => undefined)
   else if (action === 'up' || action === 'down') views.move(v, action === 'up' ? -1 : 1).catch(() => undefined)
   else if (action === 'update') {
-    const s = parseListQuery(route.query)
+    const s = parseListQuery(route.query, { layout: defaultLayout(route.path) })
     views.updateQuery(v, { route: route.path, search: s.search, sort: s.sort, group: s.group, filters: s.filters }, s.layout).catch(() => undefined)
   }
   else if (action === 'rename') {
